@@ -11,6 +11,7 @@
 
 > **📝 变更记录**
 > * `2026-11-30`｜@Hua.Yao｜V1.0｜V2 工作区验证性修复 + A/B 验证 + 正式提交
+> * `2026-11-30`｜@ClaudeCode｜V1.1｜OCR 评审整改：D19A 按用户决定回归 F195 房规（首部保留右对齐，弃尾部保留方案）；T1 保留 `dmb ish` 并修正自相矛盾注释
 
 ---
 
@@ -188,10 +189,11 @@ Probability of reproduce: 5-5
 | 2 | 121 快照顺序 | `autosar/rx/BswRta/ecu_config/bsw/gen/J6B_Dem_EcucValues.arxml` + 生成 `Dem_Cfg_EnvFreezeFrame.h` | Dem General 配置表对齐后 ISOLAR 重新生成，TypeA 顺序改为 15A0→0601→15A2 | 低：仅重排，不影响其他事件 |
 | 3 | 120 快照触发 | 同上 + 生成 `Dem_Cfg_EnvFFRecNumeration.h` | 记录触发 ON_CONFIRMED→ON_TEST_FAILED，update TRUE→FALSE | 低 |
 | 4 | 99 非 Com 帧门控 | `BswRta/integration/.../DcmAppl_DcmSesCtrlChangeIndication.c`、`T1_cfg/rx/src/T1_CanLink.c` | 进 1002 时 `CanTSyn_SetTransmissionMode(1,OFF)`、`CanNm_DisableCommunication(0)`、`T1_CanLink_SetTxEnabled(FALSE)`；退出恢复 | 低：仅编程会话生效 |
-| 5 | 1410 D19A 对齐 | `dia_cfg/.../0x22/ov_dia_0x22_read_data_by_identifier_handler.cpp` | D19A 改为右对齐（前导 0x20 pad，长度钳位） | 低：内容不变（8 字节填满） |
+| 5 | 1410 D19A 对齐 | `dia_cfg/.../0x22/ov_dia_0x22_read_data_by_identifier_handler.cpp` | D19A 改为右对齐（前导 0x20 pad），与 F193/F195/D107 房规一致：256B 缓冲、`strlen` 钳位到 8、从数组起始 `memcpy` 右移落位、输出取前 8 字节（超长时保留首部，同 F195 house pattern） | 低：当前 8 字节值内容不变 |
+| 6 | OCR 评审整改 | 同上 + `T1_cfg/rx/src/T1_CanLink.c` | T1 抑制时丢弃并按 `0u` 返回（释放 TX 缓冲，避免重试/txTimeout/GCP 复位/错误计数）；setter 保留 `dmb ish` 并修正注释（同核构造：Dcm 回调在 `Core0_OsTask_BSW_10ms`、T1 仅在 comms core `T1_COMMS_CORE_OFFSET==0` 发送，沿用本文件已有的 GCC 扩展 asm，GCC/GHS 双链可用）；D19A 按用户决定回归 F195 房规（256B 缓冲 + 首部保留右对齐），不采用尾部保留 | 低：抑制效果不变；D19A 与既有版本 DID 约定一致 |
 
 * **生成代码处理**：`Dem_Cfg_EnvFreezeFrame.h` / `Dem_Cfg_EnvFFRecNumeration.h` / `J6B_Dem_EcucValues.arxml` 均由 ISOLAR headless 从 Dem General 配置表重新生成，**无手工改动**（遵循 autosar 代码生成规格）。
-* **交接物**：feature/F4CMC-125-cmc-rx-diag-fixes @ 4ccba55cf(F4CMC-125) + fdb298cf3(CMCRXJ6B-1410)。
+* **交接物**：feature/F4CMC-125-cmc-rx-diag-fixes @ 4ccba55cf(F4CMC-125) + 518a4ee3c(CMCRXJ6B-1410) + 98adb0a13(Dem 生成输入表) + 8318e531f(OCR 第2轮整改) + 7c385ed2d(OCR 第3轮：D19A 回归 F195 房规 + T1 注释修正)。
 
 ### 5.2 预防措施(Preventive Action)
 
@@ -213,10 +215,14 @@ Probability of reproduce: 5-5
     * **F4CMC-99** comtx：基线 1002 后非 Com 帧仍发（红）；修复后 1002 期间应用/非 Com 帧停发、1001 恢复，PASS（CAN1 上 0x21/0x6D8 由现场观察确认停发）
     * **F4CMC-123**：确认 `SN_NotWritten`/`CheckSNStatus` 全仓无残留引用
 * **回归确认**：读 22 `F193/F195/D19A/D107` 返回 `' HWC.1.00'` / `' SW1.0.00'` / `'Z010v2.0'` / `'  V1.0.0'`（前导 0x20 右对齐可见，D19A 内容未变）；整体诊断无回归。
+* **OCR 整改后复验（8318e531f）**：重新编译 rx-gcc-dev + 双槽刷写，CHECK-121/120 PASS、comtx（1002 停发 / 1001 恢复）PASS、D19A 仍 `'Z010v2.0'`（8B）、F193/F195/D107 不变。
+* **OCR 第 3 轮回归复验（7c385ed2d，D19A 回归 F195 房规 + T1 注释修正）**：重新编译 rx-gcc-dev + 双槽刷写，CHECK-121 顺序 `15A0→0601→15A2` PASS、CHECK-120 engine `1→1`/`3→3` PASS、comtx（1002 停发 / 1001 恢复）PASS、DID F193=`' HWC.1.00'`/F195=`' SW1.0.00'`/D19A=`'Z010v2.0'`/D107=`'  V1.0.0'` 均正确无回归。
 * **证据日志**：
-  * `tests/harness/dcm_dem_snapshot_rx/logs/probe_20261130_150153.log`（CHECK-121/120 PASS）
-  * `tests/harness/dcm_prog_session_comtx_rx/logs/probe_*.log`（F4CMC-99 PASS）
-* **正式提交后验证**：PR #2356 合并后版本复验（待回填）。
+  * `tests/harness/dcm_dem_snapshot_rx/logs/probe_20261130_165856.log`（CHECK-121/120 PASS，第 3 轮复验）
+  * `tests/harness/dcm_prog_session_comtx_rx/logs/probe_20261130_165856_ch0.log`（F4CMC-99 PASS，第 3 轮复验）
+  * `tests/harness/dcm_dem_snapshot_rx/logs/dids_20261130_165856.log`（DID 无回归，第 3 轮复验）
+  * 早轮：`tests/harness/dcm_dem_snapshot_rx/logs/probe_20261130_161329.log`、`tests/harness/dcm_prog_session_comtx_rx/logs/probe_20261130_161401_ch0.log`、`tests/harness/dcm_dem_snapshot_rx/logs/probe_20261130_150153.log`
+* **正式提交后验证**：PR #2356 已合并入 develop（人工批准 Xiaorong.Tao + bot_ci）；Story F4CMC-125 已解决，四问题单已推进 IMPLEMENTED。RESOLVED 由测试侧回归后关。
 
 ---
 
@@ -235,8 +241,9 @@ Probability of reproduce: 5-5
 | 分析开始 | 2026-11-29 | @Hua.Yao | V2 基线建立、知识召回 |
 | 根因确认 | 2026-11-29 | @Hua.Yao | 用户确认结论 |
 | 修复验证通过 | 2026-11-30 | @Hua.Yao | V2 验证性修复，A/B 绿 |
-| 正式提交 | 2026-11-30 | @Hua.Yao | PR #2356（commit 4ccba55cf / fdb298cf3） |
-| 关闭 | 待合并 | — | 四问题单沿路线一推进 IMPLEMENTED |
+| 正式提交 | 2026-11-30 | @Hua.Yao | PR #2356（commit 4ccba55cf / 518a4ee3c / 98adb0a13） |
+| OCR 整改 | 2026-11-30 | @ClaudeCode | 第2轮 8318e531f；第3轮 7c385ed2d（D19A 回归 F195 房规），复验全绿 |
+| 合并/关闭 | 2026-11-30 | @ClaudeCode | PR #2356 合并入 develop（人工批准 Xiaorong.Tao + bot_ci）；Story F4CMC-125 已解决；四问题单沿路线一推进到 IMPLEMENTED；关联需求 CMCRXJ6B-1410 于 2026-12-01 转 Implemented |
 
 ---
 

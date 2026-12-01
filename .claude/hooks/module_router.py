@@ -24,8 +24,8 @@ def check(command: str) -> list:
         )
     if re.search(r"dcm_autogen|dem_autogen|nvm_autogen", c):
         notes.append(
-            "autosar 生成目标为 D: 本地路径（D:\\Workspace\\01_Projects\\02_Src，autosar 专用）；"
-            "产物进服务器仓库需经 Y: 拷贝同步"
+            "autosar 生成目标一律在 10.0.13.10（cp）执行（D: 本地仅作备用）；"
+            "产物同步至 10.0.12.42 走 scp/SSH，禁止经 Y: 盘写源码（详见 autosar-code-generation.md）"
         )
     return notes
 

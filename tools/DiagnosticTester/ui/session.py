@@ -11,6 +11,7 @@ from PySide6.QtCore import QObject, QTimer, Signal
 
 from DiagnosticTester import (LOGS_DIR, build_transport, config_project,
                               make_driver, new_run_dir)
+from can_sim import CanSimSender
 from flow import load_config
 from recorder import Recorder
 from uds import UdsClient
@@ -25,6 +26,7 @@ class UiSession(QObject):
     log_line = Signal(str)
     state_changed = Signal(bool)  # True=已连接
     keepalive_failed = Signal(str)
+    sim_failed = Signal(str)
     frame_received = Signal(object, bool)  # 原始帧 tee（frame, is_rx），报文页数据源
 
     def __init__(self, base_dir: Path, parent=None):
@@ -36,6 +38,7 @@ class UiSession(QObject):
         self._rec = None
         self._transport = None
         self._uds = None
+        self._sim_sender: CanSimSender | None = None
         self._timer = QTimer(self)
         self._timer.setInterval(2500)
         self._timer.timeout.connect(self._on_keepalive)
@@ -125,6 +128,7 @@ class UiSession(QObject):
         if not self.connected:
             return
         self._timer.stop()
+        self.stop_sim()
         if self._transport is not None:
             self._transport.stop()
         self._rec.close()
@@ -134,6 +138,45 @@ class UiSession(QObject):
         self._project = None
         self.log_line.emit("已断开")
         self.state_changed.emit(False)
+
+    # ---- 模拟 CAN 报文发送 ----
+    def send_raw_frame(self, frame) -> None:
+        if not self.connected:
+            raise RuntimeError("未连接")
+        self._driver.send(frame)
+        self._rec.frame(frame, False)
+        self.frame_received.emit(frame, False)
+        self.log_line.emit(f"模拟单帧 TX 0x{frame.can_id:03X}: {frame.data.hex().upper()}")
+
+    def start_sim(self, frame, cycle_ms: int, e2e_kf: tuple[int, ...] = ()) -> None:
+        if not self.connected:
+            raise RuntimeError("未连接")
+        if self._sim_sender is None:
+            self._sim_sender = CanSimSender(
+                self._driver,
+                on_sent=self._on_sim_sent,
+                on_error=lambda e: self.sim_failed.emit(f"模拟报文发送失败：{e}"),
+            )
+        self._sim_sender.start(frame, cycle_ms, e2e_kf=e2e_kf)
+        self.log_line.emit(
+            f"开始周期模拟 TX 0x{frame.can_id:03X} ({cycle_ms}ms): {frame.data.hex().upper()}")
+
+    def update_sim(self, frame, cycle_ms: int, e2e_kf: tuple[int, ...] | None = None) -> None:
+        if self._sim_sender is not None and self._sim_sender.running:
+            self._sim_sender.update(frame, cycle_ms, e2e_kf=e2e_kf)
+
+    def stop_sim(self) -> None:
+        if self._sim_sender is not None:
+            was_running = self._sim_sender.running
+            self._sim_sender.stop()
+            self._sim_sender = None
+            if was_running:
+                self.log_line.emit("已停止周期模拟报文")
+
+    def _on_sim_sent(self, frame) -> None:
+        rec = self._rec
+        if rec is not None:
+            rec.frame(frame, False)
 
     def set_keepalive(self, on: bool, period_ms: int | None = None) -> None:
         if on and (not self.connected or self.functional_id is None):

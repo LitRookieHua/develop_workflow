@@ -39,6 +39,13 @@ NVM_BLOCK_MAP = {
     0x2EE2: "Z012_ComponentZDCID",
     0xF1A3: "Z013_EcuHwVersionNumber",
     0x2A18: "Z014_PcbaSN",
+    0x2B40: "Z015_EolTargetParameters",
+    0x2B42: "Z016_FimEnableFlag",
+    0x2B4A: "Z017_HbaConfig",
+    0x04FE: "Z018_ProductionMode",
+    0x04FC: "Z019_ProductionModeDeactive",
+    0x2B20: "Z020_AftermarketCalibStatus",
+    0x2B21: "Z021_EolCalibStatus",
 }
 
 # version_did 模板 (templates/version_did.cpp.in) 中有 g_DidData_<DID>_au8 数组的 DID 集合

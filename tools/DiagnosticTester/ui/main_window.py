@@ -18,8 +18,10 @@ from dem import load_maps, run_dem
 from security import UnlockError, perform_unlock
 from uds import UdsResult
 
+from can_sim import load_presets
 from .background import (BackgroundWidget, TAB_PANE_STYLE, background_path,
                          load_icon, load_pixmap, make_translucent)
+from .can_sim_tab import CanSimTab
 from .fixed_routines_tab import FixedRoutinesTab
 from .framefmt import diagnostic_ids, format_frame_line
 from .routine_tab import RoutineTab
@@ -46,6 +48,7 @@ class MainWindow(QMainWindow):
         self._session.log_line.connect(self._append_log)
         self._session.state_changed.connect(self._on_state_changed)
         self._session.keepalive_failed.connect(self._on_keepalive_failed)
+        self._session.sim_failed.connect(self._on_sim_failed)
         self._session.frame_received.connect(self._on_frame)
 
         # 顶部工具条
@@ -71,16 +74,20 @@ class MainWindow(QMainWindow):
         bar.addWidget(self._chk_keepalive)
         bar.addWidget(self._spin_period)
 
-        # Tab 区：手动发送 / 固定例程 / 配置例程
+        # Tab 区：手动发送 / 固定例程 / 配置例程 / 模拟报文
         self._single_tab = SingleShotTab()
         self._fixed_tab = FixedRoutinesTab()
         self._routine_tab = RoutineTab()
+        self._can_sim_tab = CanSimTab()
+        self._can_sim_tab.set_presets(
+            load_presets(self._base / "configs" / "can_sim_presets.yaml"))
         self._single_tab.set_busy(True)  # 未连接
         self._fixed_tab.set_busy(True)
         tabs = QTabWidget()
         tabs.addTab(self._single_tab, "手动发送")
         tabs.addTab(self._fixed_tab, "固定例程")
         tabs.addTab(self._routine_tab, "配置例程")
+        tabs.addTab(self._can_sim_tab, "模拟报文")
         tabs.setStyleSheet(TAB_PANE_STYLE)
 
         # 底部：日志/报文 双 Tab（各自独立自动滚动/清空）
@@ -125,6 +132,10 @@ class MainWindow(QMainWindow):
         self._fixed_tab.session_requested.connect(self._change_session)
         self._fixed_tab.unlock_requested.connect(self._unlock)
         self._fixed_tab.dem_requested.connect(self._run_dem)
+        self._can_sim_tab.send_once_requested.connect(self._sim_send_once)
+        self._can_sim_tab.start_periodic_requested.connect(self._sim_start)
+        self._can_sim_tab.update_periodic_requested.connect(self._sim_update)
+        self._can_sim_tab.stop_periodic_requested.connect(self._sim_stop)
 
     # ---- 日志 ----
     @staticmethod
@@ -194,6 +205,10 @@ class MainWindow(QMainWindow):
             self._single_tab.set_busy(False)
             self._fixed_tab.set_busy(False)
             self._fixed_tab.set_status("已连接")
+            self._can_sim_tab.set_presets(
+                load_presets(self._base / "configs" / "can_sim_presets.yaml",
+                             project=self._session.project))
+            self._can_sim_tab.set_connected(True)
             has_fid = self._session.functional_id is not None
             self._chk_keepalive.setEnabled(has_fid)
             self._spin_period.setEnabled(has_fid)
@@ -212,6 +227,7 @@ class MainWindow(QMainWindow):
             self._fixed_tab.set_busy(True)
             self._fixed_tab.set_status("（未连接）")
             self._routine_tab.set_status("（未连接）")
+            self._can_sim_tab.set_connected(False)
 
     # ---- 会话保持 ----
     def _on_keepalive_toggled(self, on: bool):
@@ -223,6 +239,38 @@ class MainWindow(QMainWindow):
 
     def _on_keepalive_failed(self, msg: str):
         self._chk_keepalive.setChecked(False)
+        self.statusBar().showMessage(msg, 10000)
+
+    # ---- 模拟报文 ----
+    def _sim_send_once(self, frame):
+        try:
+            self._session.send_raw_frame(frame)
+            self._can_sim_tab.set_running(False, f"已单次发送 0x{frame.can_id:03X}")
+        except Exception as e:
+            self._can_sim_tab.set_running(False, f"发送失败：{e}")
+            self.statusBar().showMessage(f"模拟发送失败：{e}", 5000)
+
+    def _sim_start(self, frame, cycle_ms: int, e2e_kf: tuple[int, ...] = ()):
+        try:
+            self._session.start_sim(frame, cycle_ms, e2e_kf=e2e_kf)
+            self._can_sim_tab.set_running(
+                True, f"周期发送中 0x{frame.can_id:03X} ({cycle_ms}ms)")
+        except Exception as e:
+            self._can_sim_tab.set_running(False, f"启动失败：{e}")
+            self.statusBar().showMessage(f"模拟启动失败：{e}", 5000)
+
+    def _sim_update(self, frame, cycle_ms: int, e2e_kf: tuple[int, ...] = ()):
+        self._session.update_sim(frame, cycle_ms, e2e_kf=e2e_kf)
+        self._can_sim_tab.set_running(
+            True, f"周期发送中 0x{frame.can_id:03X} ({cycle_ms}ms)")
+
+    def _sim_stop(self):
+        self._session.stop_sim()
+        self._can_sim_tab.set_running(False, "已停止")
+
+    def _on_sim_failed(self, msg: str):
+        self._session.stop_sim()
+        self._can_sim_tab.set_running(False, msg)
         self.statusBar().showMessage(msg, 10000)
 
     def _set_tabs_busy(self, busy: bool):
