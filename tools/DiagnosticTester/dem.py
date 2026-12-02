@@ -17,6 +17,7 @@ DEFAULT_DIDS = {
     "event_cycle": 0x2A0E,
     "event_history": 0x2A0F,
     "fimfid_current": 0x2A1D,
+    "enable_condition": 0x2A82,
 }
 
 DTC_STATUS_BITS = [
@@ -134,6 +135,7 @@ def load_maps(config_dir) -> dict:
         "dtc_map": _load_table(d, "dtc_map", nibbles=6, min_key=None),
         "event_map": _load_table(d, "event_map", nibbles=8, min_key=1),
         "fimfid_map": _load_table(d, "fimfid_map", nibbles=8, min_key=1),
+        "enable_condition_map": _load_table(d, "enable_condition_map", nibbles=8, min_key=0),
     }
 
 
@@ -238,6 +240,41 @@ def _dem_bitmap(uds, maps, emit, did_key: str, table_key: str,
     return True
 
 
+def _emit_enable_conditions(payload: bytes, maps: dict, emit):
+    ec_map = maps.get("enable_condition_map", {})
+    if ec_map:
+        for idx in sorted(ec_map):
+            if idx < len(payload):
+                val = payload[idx]
+                state = "1 (满足)" if val else "0 (未满足)"
+                emit(f"  [{idx}] {ec_map[idx]}: {state}")
+            else:
+                emit(f"  [{idx}] {ec_map[idx]}: (超出响应长度 {len(payload)})")
+    else:
+        non_zero = [(i, b) for i, b in enumerate(payload) if b != 0]
+        if not non_zero:
+            emit("  （全部 enable condition 未置位 / 无 enable_condition_map）")
+        for i, b in non_zero:
+            emit(f"  [{i}]: 0x{b:02X}")
+
+
+def _dem_enable_condition(uds, maps, emit) -> bool:
+    did = maps["dids"]["enable_condition"]
+    request = bytes([0x22, did >> 8, did & 0xFF])
+    r = _request(uds, emit, request, "Dem Enable Condition")
+    if r is None:
+        return False
+    if r.response[0] != 0x62 or r.response[1:3] != request[1:3]:
+        emit(f"  响应不是预期的 62 {did:04X}")
+        return False
+    payload = r.response[3:]
+    if not payload:
+        emit("  (空数据)")
+        return False
+    _emit_enable_conditions(payload, maps, emit)
+    return True
+
+
 def run_dem(uds, maps, emit, unlock=None) -> int:
     """执行五项故障拉取，逐行 emit 报告；返回退出码（全正响应 0，否则 1）。
 
@@ -280,6 +317,10 @@ def run_dem(uds, maps, emit, unlock=None) -> int:
     if not _dem_bitmap(uds, maps, emit, "fimfid_current", "fimfid_map",
                        "当前 fimfid", "（无置位 fimfid）"):
         ok = False
+    if maps.get("enable_condition_map"):
+        emit("")
+        if not _dem_enable_condition(uds, maps, emit):
+            ok = False
     emit("=====================")
     return 0 if ok and unlock_ok else 1
 
@@ -295,6 +336,8 @@ _MANUAL_ITEMS = [
      "（无置位 event）"),
     ("FiMFIDStatus(222A1D)", "bitmap", "fimfid_current", "fimfid_map",
      "（无置位 fimfid）"),
+    ("EnableConditionStatus(222A82)", "ec", "enable_condition", "enable_condition_map",
+     "（无 enable condition）"),
 ]
 
 
@@ -343,6 +386,13 @@ def run_dem_manual(maps, emit) -> int:
                 ok = False
                 continue
             _emit_dtc_records(records, maps, emit)
+        elif kind == "ec":
+            did = maps["dids"][did_key]
+            payload = _manual_bitmap_payload(data, did)
+            if not payload:
+                emit("  (空数据)")
+                continue
+            _emit_enable_conditions(payload, maps, emit)
         else:
             did = maps["dids"][did_key]
             payload = _manual_bitmap_payload(data, did)

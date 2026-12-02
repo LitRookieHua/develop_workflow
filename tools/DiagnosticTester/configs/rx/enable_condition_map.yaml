@@ -1,0 +1,6 @@
+0: EC_FRCANBusNormal
+1: EC_ACANBusNormal
+2: EC_NetDiagStart_FRCAN
+3: EC_NetDiagStart_ACAN
+4: EC_DiagStart
+5: DemEnableCondition_VoltageNormal

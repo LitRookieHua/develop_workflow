@@ -175,6 +175,13 @@ def cmd_unlock(args):
 def cmd_dem(args):
     cfg = load_config(args.config)
     maps = load_maps(Path(args.config).parent)
+    unlock = None
+    if args.unlock:
+        levels = cfg["security_levels"]
+        if args.unlock not in levels:
+            print(f"未知安全等级 {args.unlock!r}，可选 {sorted(levels)}", file=sys.stderr)
+            return 2
+        unlock = levels[args.unlock]
     with open_session(cfg, config_project(args.config), "dem") as (_driver, rec, _transport, uds):
         def emit(msg):
             print(msg)
@@ -182,7 +189,7 @@ def cmd_dem(args):
                 rec.event(msg)
             else:
                 rec.blank()  # 节间空行：落盘不带时间戳前缀
-        return run_dem(uds, maps, emit)
+        return run_dem(uds, maps, emit, unlock=unlock)
 
 
 def cmd_dem_map(args):
@@ -276,8 +283,10 @@ def main(argv=None):
                                         "develop 内置）")
     p_unlock.set_defaults(func=cmd_unlock)
 
-    p_dem = sub.add_parser("dem", help="拉取 DTC/event/fimfid 故障报告")
+    p_dem = sub.add_parser("dem", help="拉取 DTC/event/fimfid/enable_condition 故障报告")
     p_dem.add_argument("--config", required=True)
+    p_dem.add_argument("--unlock", default=None,
+                       help="可选安全解锁等级（如 develop），用于读取需解锁的 DID")
     p_dem.set_defaults(func=cmd_dem)
 
     p_demmap = sub.add_parser("dem-map", help="手动粘贴响应离线解析 DEM map（不连 ECU）")

@@ -350,3 +350,50 @@ def test_run_dem_no_unlock_unchanged():
     code = dem.run_dem(_ok_uds(), _maps(), lines.append)
     assert code == 0
     assert not any("解锁" in l for l in lines)
+
+
+# ---------- enable condition (22 2A82) ----------
+
+def test_load_maps_enable_condition_allows_zero_key(tmp_path):
+    (tmp_path / "enable_condition_map.yaml").write_text(
+        "0: EC_FRCANBusNormal\n5: DemEnableCondition_VoltageNormal\n",
+        encoding="utf-8",
+    )
+    maps = dem.load_maps(tmp_path)
+    assert maps["enable_condition_map"] == {
+        0: "EC_FRCANBusNormal",
+        5: "DemEnableCondition_VoltageNormal",
+    }
+
+
+def test_run_dem_enable_condition_read():
+    lines = []
+    maps = _maps()
+    maps["enable_condition_map"] = {
+        0: "EC_FRCANBusNormal",
+        1: "EC_ACANBusNormal",
+        2: "DemEnableCondition_VoltageNormal",
+    }
+    uds = _ok_uds()
+    # 32 bytes payload: idx 0 = 0x00, idx 1 = 0x01, idx 2 = 0x01, rest 0x00
+    ec_payload = bytes([0x00, 0x01, 0x01]) + bytes(29)
+    uds.responses[bytes.fromhex("222A82")] = UdsResult(
+        response=bytes.fromhex("622A82") + ec_payload
+    )
+    code = dem.run_dem(uds, maps, lines.append)
+    assert code == 0
+    text = "\n".join(lines)
+    assert "[Dem Enable Condition]" in text
+    assert "[0] EC_FRCANBusNormal: 0 (未满足)" in text
+    assert "[1] EC_ACANBusNormal: 1 (满足)" in text
+    assert "[2] DemEnableCondition_VoltageNormal: 1 (满足)" in text
+
+
+def test_run_dem_skips_enable_condition_when_map_empty():
+    lines = []
+    uds = _ok_uds()
+    # 222A82 not scripted -> would fail with timeout/code 1 if called
+    code = dem.run_dem(uds, _maps(), lines.append)
+    assert code == 0
+    assert not any("[Dem Enable Condition]" in l for l in lines)
+

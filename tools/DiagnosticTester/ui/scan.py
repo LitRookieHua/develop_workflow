@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 # dem 子命令的 map 文件不是项目配置，扫描时排除
-MAP_FILES = {"dtc_map.yaml", "event_map.yaml", "fimfid_map.yaml", "dem_dids.yaml"}
+MAP_FILES = {"dtc_map.yaml", "event_map.yaml", "fimfid_map.yaml", "enable_condition_map.yaml", "dem_dids.yaml"}
 
 
 def scan_configs(configs_dir) -> list[tuple[str, Path]]:
