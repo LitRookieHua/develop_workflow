@@ -7,6 +7,10 @@
   python DiagnosticTester.py unlock --config <config.yaml> app             0x27 安全解锁
   python DiagnosticTester.py dem --config <config.yaml>                    故障检测报告（DTC/event/fimfid）
   python DiagnosticTester.py dem-map --config <config.yaml>                手动粘贴响应离线解析 DEM map
+  python DiagnosticTester.py report plan --questionnaire <q.xlsx> --dir <dir>   阶段1：生成测试项目清单
+  python DiagnosticTester.py report gen --dir <dir> [--config <config.yaml>]    阶段2：生成测试用例
+  python DiagnosticTester.py report run --dir <dir> --config <config.yaml>      阶段3：跑用例并出三格式报告
+  python DiagnosticTester.py report render --dir <dir>                          离线重渲染三格式报告
 """
 from __future__ import annotations
 
@@ -20,6 +24,7 @@ from dem import load_maps, run_dem, run_dem_manual
 from flow import ConfigError, load_config, load_testcase, parse_hex_bytes, run_flow
 from isotp import IsoTpError, IsoTpTransport
 from recorder import Recorder
+from report import generate_testcases, plan_from_questionnaire, render_reports, run_report
 from security import UnlockError, perform_unlock
 from uds import UdsClient
 
@@ -199,6 +204,57 @@ def cmd_dem_map(args):
     return run_dem_manual(maps, print)
 
 
+def cmd_report_plan(args):
+    yaml_p, md_p, plan = plan_from_questionnaire(
+        args.questionnaire, args.dir, project=args.project
+    )
+    s = plan["meta"]["summary"]
+    print(f"阶段 1 完成（{plan['meta']['project']}）：共 {s['total']} 项"
+          f"（启用 {s['enabled']} / 跳过 {s['disabled']}）")
+    print(f"  YAML 清单：{yaml_p}")
+    print(f"  审阅文档 ：{md_p}")
+    return 0
+
+
+def cmd_report_gen(args):
+    tc_p, suite = generate_testcases(args.dir, config_path=args.config)
+    m = suite["meta"]
+    print(f"阶段 2 完成（{m.get('project', '')}）：共 {m['case_count']} 项"
+          f"（启用 {m['enabled_cases']} 项，{m['total_steps']} 个步骤）")
+    print(f"  测试用例：{tc_p}")
+    return 0
+
+
+def cmd_report_run(args):
+    cfg = load_config(args.config)
+    driver = make_driver(cfg)
+    mods = [m.strip() for m in args.modules.split(",") if m.strip()] if args.modules else None
+    try:
+        res_p, data = run_report(
+            args.dir, cfg, driver, config_path=args.config, modules=mods
+        )
+    finally:
+        driver.close()
+    s = data["summary"]
+    out = res_p.parent
+    print(f"阶段 3 完成（{data['meta'].get('project', '')}）："
+          f"PASS {s['pass']} / FAIL {s['fail']} / TIMEOUT {s['timeout']} / SKIP {s['skip']} "
+          f"（通过率 {s['pass_rate']}%）")
+    print(f"  HTML 报告：{out / 'report.html'}")
+    print(f"  Excel报告：{out / 'report.xlsx'}")
+    print(f"  MD   报告：{out / 'report.md'}")
+    return 0 if s["fail"] == 0 and s["timeout"] == 0 else 1
+
+
+def cmd_report_render(args):
+    html_p, xlsx_p, md_p = render_reports(args.dir)
+    print("报告已重新渲染：")
+    print(f"  HTML 报告：{html_p}")
+    print(f"  Excel报告：{xlsx_p}")
+    print(f"  MD   报告：{md_p}")
+    return 0
+
+
 def cmd_chat(args):
     cfg = load_config(args.config)
     levels = cfg["security_levels"]
@@ -293,10 +349,34 @@ def main(argv=None):
     p_demmap.add_argument("--config", required=True)
     p_demmap.set_defaults(func=cmd_dem_map)
 
+    p_rep = sub.add_parser("report", help="诊断测试报告三阶段工作流（plan / gen / run / render）")
+    rep_sub = p_rep.add_subparsers(dest="report_cmd", required=True)
+
+    p_rp = rep_sub.add_parser("plan", help="阶段1：从诊断问卷生成待测项目清单（01_test_items.yaml/.md）")
+    p_rp.add_argument("--questionnaire", required=True, help="诊断问卷 Excel 路径")
+    p_rp.add_argument("--dir", required=True, help="输出目录（三阶段所有产物同目录存放）")
+    p_rp.add_argument("--project", default=None, help="项目名（可选，默认从问卷文件名推断）")
+    p_rp.set_defaults(func=cmd_report_plan)
+
+    p_rg = rep_sub.add_parser("gen", help="阶段2：根据 01_test_items.yaml 生成 02_testcases.yaml")
+    p_rg.add_argument("--dir", required=True, help="报告工作目录（含 01_test_items.yaml）")
+    p_rg.add_argument("--config", default=None, help="项目配置 yaml（可选，记录进元信息）")
+    p_rg.set_defaults(func=cmd_report_gen)
+
+    p_rr = rep_sub.add_parser("run", help="阶段3：执行 02_testcases.yaml 并输出 HTML/Excel/MD 报告")
+    p_rr.add_argument("--dir", required=True, help="报告工作目录（含 02_testcases.yaml）")
+    p_rr.add_argument("--config", required=True, help="项目配置 yaml")
+    p_rr.add_argument("--modules", default=None, help="仅执行指定模块，逗号分隔（如 session_comm,did_read）")
+    p_rr.set_defaults(func=cmd_report_run)
+
+    p_rnd = rep_sub.add_parser("render", help="离线重新渲染 HTML/Excel/MD 报告（读取 03_results.json）")
+    p_rnd.add_argument("--dir", required=True, help="报告工作目录（含 03_results.json）")
+    p_rnd.set_defaults(func=cmd_report_render)
+
     args = parser.parse_args(argv)
     try:
         return args.func(args)
-    except ConfigError as e:
+    except (ConfigError, FileNotFoundError) as e:
         print(f"配置错误：{e}", file=sys.stderr)
         return 2
     except (TimeoutError, RuntimeError, IsoTpError) as e:

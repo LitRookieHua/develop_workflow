@@ -1,0 +1,3577 @@
+meta:
+  project: J02
+  questionnaire_path: D:\Workspace\01_Projects\02_Src\11_AI\develop_workflow\tools\autosar_gen\Dcm_AutoGen\UDS_Diagnostic_Questionnaire\J02\UDS_Diagnostic_Questionnaire_J02.xlsx
+  questionnaire_file: UDS_Diagnostic_Questionnaire_J02.xlsx
+  questionnaire_version: V1.8
+  questionnaire_date: '2026-12-01'
+  created_at: '2026-12-02 15:55:50'
+  summary:
+    total: 164
+    enabled: 144
+    disabled: 20
+  config_path: D:\Workspace\01_Projects\02_Src\11_AI\develop_workflow\tools\DiagnosticTester\configs\j02\j02_cx.yaml
+  generated_at: '2026-12-02 15:55:52'
+  case_count: 164
+  enabled_cases: 144
+  total_steps: 390
+cases:
+- id: TC-001
+  module: '0x10'
+  category: nrc
+  title: NRC 0x13（最小长度）：短包 10 -> 7F 10 13
+  ref: 0x10 NRC 13 (MinLen)
+  kind: raw_nrc
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: NRC 0x13（最小长度）：短包 10 -> 7F 10 13
+    is_check: true
+    request: '10'
+    expect: 7F1013
+- id: TC-002
+  module: '0x10'
+  category: nrc
+  title: NRC 0x12：不支持的子功能 (10 7F -> 7F 10 12)
+  ref: 0x10 NRC 12
+  kind: raw_nrc
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: NRC 0x12：不支持的子功能 (10 7F -> 7F 10 12)
+    is_check: true
+    request: 107F
+    expect: 7F1012
+- id: TC-003
+  module: '0x10'
+  category: nrc
+  title: 'NRC 0x12 优先级校验：10 7F 00（ISO 14229: 12 > 总长度 13 -> 7F 10 12）'
+  ref: 0x10 NRC 12>13
+  kind: raw_nrc
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 'NRC 0x12 优先级校验：10 7F 00（ISO 14229: 12 > 总长度 13 -> 7F 10 12）'
+    is_check: true
+    request: 107F00
+    expect: 7F1012
+- id: TC-004
+  module: '0x10'
+  category: nrc
+  title: NRC 0x7E：默认会话禁止直接切编程会话 (10 02 -> 7F 10 7E)
+  ref: 0x10 02 (Def=N)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+  - name: 默认会话发 10 02 -> NRC 0x7E
+    is_check: true
+    request: '1002'
+    expect: 7F107E
+- id: TC-005
+  module: '0x10'
+  category: nrc
+  title: NRC 0x13（总长度）：长包 10 01 00 -> 7F 10 13
+  ref: 0x10 NRC 13 (TotalLen)
+  kind: raw_nrc
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: NRC 0x13（总长度）：长包 10 01 00 -> 7F 10 13
+    is_check: true
+    request: '100100'
+    expect: 7F1013
+- id: TC-006
+  module: '0x10'
+  category: nrc
+  title: NRC 0x22：会话切换前提条件不满足（车速/电压超限等）
+  ref: 0x10 NRC 22
+  kind: raw_nrc
+  enabled: false
+  skip_reason: 需配合 can_sim 或外部电源构造车速/电压超限条件
+  exec_order: 100
+  steps: []
+- id: TC-007
+  module: '0x10'
+  category: functional
+  title: 功能寻址 10 01 / 10 03 连通性
+  ref: 0x10 (P/F)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 功能寻址 10 01 -> 50 01
+    is_check: true
+    request: '1001'
+    expect: '5001'
+    addressing: functional
+  - name: 功能寻址 10 03 -> 50 03
+    is_check: true
+    request: '1003'
+    expect: '5003'
+    addressing: functional
+  - name: 切回默认会话 10 01
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-008
+  module: '0x10'
+  category: sprmib
+  title: SPRMIB 抑制肯定响应 (10 81 / 10 83 -> 无响应)
+  ref: 0x10 (SPRMIB=Y)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 10 81 抑制肯定响应（无回复）
+    is_check: true
+    request: '1081'
+    expect_no_response: true
+    timeout_ms: 250
+  - name: 10 83 抑制肯定响应（无回复）
+    is_check: true
+    request: '1083'
+    expect_no_response: true
+    timeout_ms: 250
+  - name: 切回默认会话 10 01
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-009
+  module: '0x10'
+  category: positive
+  title: 默认会话切换 (10 01) 与 P2/P2* 参数回显
+  ref: 0x10 01 / DcmDspSession
+  kind: session_default
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 进入默认会话 10 01
+    is_check: true
+    request: '1001'
+    expect: '5001'
+    expect_len: 6
+- id: TC-010
+  module: '0x10'
+  category: positive
+  title: 扩展会话切换 (10 03) 与 P2/P2* 参数回显
+  ref: 0x10 03 / DcmDspSession
+  kind: session_extended
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 进入扩展会话 10 03
+    is_check: true
+    request: '1003'
+    expect: '5003'
+    expect_len: 6
+  - name: 切回默认会话 10 01
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-011
+  module: '0x10'
+  category: positive
+  title: 活动会话 DID 0xF186 一致性校验（默认=01，扩展=03）
+  ref: 0x10 / DID 0xF186
+  kind: active_session_f186
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+  - name: 默认会话读 0xF186 = 01
+    is_check: true
+    request: 22F186
+    expect: 62F18601
+    expect_len: 4
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 扩展会话读 0xF186 = 03
+    is_check: true
+    request: 22F186
+    expect: 62F18603
+    expect_len: 4
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-012
+  module: '0x10'
+  category: positive
+  title: 扩展会话切编程会话 10 02 并切回默认会话（末尾执行）
+  ref: 0x10 02 (Ext=Y)
+  kind: prog_session_check
+  enabled: true
+  skip_reason: ''
+  exec_order: 920
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 扩展会话发 10 02 -> 50 02
+    is_check: true
+    request: '1002'
+    expect: '5002'
+    delay_after_ms: 500
+  - name: 切回默认会话（确保退出编程会话回到 App）
+    is_check: false
+    request: '1001'
+    expect: '5001'
+    timeout_ms: 1000
+    delay_after_ms: 3000
+- id: TC-013
+  module: '0x10'
+  category: timing_persistence
+  title: S3 会话超时校验（扩展+解锁后静默 5.5s 自动回默认会话并重新上锁）
+  ref: 0x10 S3Server=5000ms
+  kind: s3_timeout_check
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: App 级解锁后静默等待 5500ms（超 S3Server=5000ms）
+    is_check: false
+    security_access: app
+    delay_after_ms: 5500
+  - name: S3 超时后读 0xF186 应自动回退默认会话 (01)
+    is_check: true
+    request: 22F186
+    expect: 62F18601
+    expect_len: 4
+  - name: S3 超时后发 27 03 应拒绝 (NRC 0x7F，确认已回默认会话并重新上锁)
+    is_check: true
+    request: '2703'
+    expect: 7F277F
+- id: TC-014
+  module: '0x11'
+  category: nrc
+  title: NRC 0x7F：默认会话禁止 0x11 复位 (11 01 -> 7F 11 7F)
+  ref: 0x11 (Def=N)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+  - name: 默认会话发 11 01 -> NRC 0x7F
+    is_check: true
+    request: '1101'
+    expect: 7F117F
+- id: TC-015
+  module: '0x11'
+  category: nrc
+  title: NRC 0x13（最小长度）：短包 11 -> 7F 11 13
+  ref: 0x11 NRC 13 (MinLen)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: App 级解锁
+    is_check: false
+    security_access: app
+  - name: 短包 11 -> NRC 0x13
+    is_check: true
+    request: '11'
+    expect: 7F1113
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-016
+  module: '0x11'
+  category: nrc
+  title: NRC 0x12：不支持的子功能 (11 7F -> 7F 11 12)
+  ref: 0x11 NRC 12
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: App 级解锁
+    is_check: false
+    security_access: app
+  - name: 发 11 7F -> NRC 0x12
+    is_check: true
+    request: 117F
+    expect: 7F1112
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-017
+  module: '0x11'
+  category: nrc
+  title: NRC 0x13（总长度）：长包 11 01 00 -> 7F 11 13
+  ref: 0x11 NRC 13 (TotalLen)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: App 级解锁
+    is_check: false
+    security_access: app
+  - name: 长包 11 01 00 -> NRC 0x13
+    is_check: true
+    request: '110100'
+    expect: 7F1113
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-018
+  module: '0x11'
+  category: nrc
+  title: NRC 0x33：扩展会话未解锁禁止 0x11 复位 (11 01 -> 7F 11 33)
+  ref: 0x11 (Locked=N)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 未解锁发 11 01 -> NRC 0x33
+    is_check: true
+    request: '1101'
+    expect: 7F1133
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-019
+  module: '0x11'
+  category: nrc
+  title: NRC 0x22：ECU 复位前提条件不满足（车速超限等）
+  ref: 0x11 NRC 22
+  kind: raw_nrc
+  enabled: false
+  skip_reason: 需配合 can_sim 注入车速超限等非允许复位条件
+  exec_order: 100
+  steps: []
+- id: TC-020
+  module: '0x11'
+  category: sprmib
+  title: SPRMIB 抑制肯定响应 (11 81 无响应复位并恢复通讯，末尾执行)
+  ref: 0x11 01 (SPRMIB=Y)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 915
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: App 级解锁
+    is_check: false
+    security_access: app
+  - name: 发 11 81 抑制肯定响应（无回复并复位）
+    is_check: true
+    request: '1181'
+    expect_no_response: true
+    timeout_ms: 300
+    delay_after_ms: 4000
+  - name: 重启后通讯恢复确认 (10 01 -> 50 01)
+    is_check: true
+    request: '1001'
+    expect: '5001'
+    timeout_ms: 1000
+- id: TC-021
+  module: '0x11'
+  category: positive
+  title: 0x11 01 硬件复位执行与重启恢复通讯（末尾执行）
+  ref: 0x11 01
+  kind: ecu_reset
+  enabled: true
+  skip_reason: ''
+  exec_order: 900
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: App 级解锁
+    is_check: false
+    security_access: app
+  - name: 执行 ECU Reset 11 01 -> 51 01（等待 4000ms 重启）
+    is_check: true
+    request: '1101'
+    expect: '5101'
+    delay_after_ms: 4000
+  - name: 重启后通讯恢复确认 (10 01 -> 50 01)
+    is_check: true
+    request: '1001'
+    expect: '5001'
+    timeout_ms: 1000
+- id: TC-022
+  module: '0x11'
+  category: positive
+  title: 0x11 02 KL15 复位执行与重启恢复通讯（末尾执行）
+  ref: 0x11 02
+  kind: ecu_reset
+  enabled: true
+  skip_reason: ''
+  exec_order: 910
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: App 级解锁
+    is_check: false
+    security_access: app
+  - name: 执行 ECU Reset 11 02 -> 51 02（等待 4000ms 重启）
+    is_check: true
+    request: '1102'
+    expect: '5102'
+    delay_after_ms: 4000
+  - name: 重启后通讯恢复确认 (10 01 -> 50 01)
+    is_check: true
+    request: '1001'
+    expect: '5001'
+    timeout_ms: 1000
+- id: TC-023
+  module: '0x14'
+  category: nrc
+  title: NRC 0x13（最小长度）：短包 14 FF -> 7F 14 13
+  ref: 0x14 NRC 13 (MinLen)
+  kind: raw_nrc
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: NRC 0x13（最小长度）：短包 14 FF -> 7F 14 13
+    is_check: true
+    request: 14FF
+    expect: 7F1413
+- id: TC-024
+  module: '0x14'
+  category: nrc
+  title: NRC 0x13（总长度）：长包 14 FF FF FF 00 00 (6B) -> 7F 14 13
+  ref: 0x14 NRC 13 (TotalLen)
+  kind: raw_nrc
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: NRC 0x13（总长度）：长包 14 FF FF FF 00 00 (6B) -> 7F 14 13
+    is_check: true
+    request: 14FFFFFF0000
+    expect: 7F1413
+- id: TC-025
+  module: '0x14'
+  category: nrc
+  title: NRC 0x31：不支持的 DTC 组号 (14 12 34 56 -> 7F 14 31)
+  ref: 0x14 NRC 31
+  kind: raw_nrc
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: NRC 0x31：不支持的 DTC 组号 (14 12 34 56 -> 7F 14 31)
+    is_check: true
+    request: '14123456'
+    expect: 7F1431
+- id: TC-026
+  module: '0x14'
+  category: nrc
+  title: NRC 0x22：清故障前提条件不满足
+  ref: 0x14 NRC 22
+  kind: raw_nrc
+  enabled: false
+  skip_reason: 需构造不允许清除 DTC 的外部车辆条件
+  exec_order: 100
+  steps: []
+- id: TC-027
+  module: '0x14'
+  category: nrc
+  title: NRC 0x72：清故障写 NVM 失败 (GeneralProgrammingFailure)
+  ref: 0x14 NRC 72
+  kind: raw_nrc
+  enabled: false
+  skip_reason: 需 NVM 硬件故障注入，常规台架不触发
+  exec_order: 100
+  steps: []
+- id: TC-028
+  module: '0x14'
+  category: functional
+  title: 功能寻址清除诊断故障信息 (0x7DF 14 FF FF FF -> 54)
+  ref: 0x14 (P/F)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 功能寻址 14 FF FF FF -> 54
+    is_check: true
+    request: 14FFFFFF
+    expect: '54'
+    addressing: functional
+    delay_after_ms: 300
+- id: TC-029
+  module: '0x14'
+  category: positive
+  title: 物理寻址清除全部诊断故障信息 (14 FF FF FF -> 54)
+  ref: '0x14'
+  kind: dem_14_clear
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 清除诊断故障信息 (14 FF FF FF)
+    is_check: true
+    request: 14FFFFFF
+    expect: '54'
+    delay_after_ms: 300
+- id: TC-030
+  module: '0x19'
+  category: nrc
+  title: NRC 0x13（最小长度）：短包 19 -> 7F 19 13
+  ref: 0x19 NRC 13 (MinLen)
+  kind: raw_nrc
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: NRC 0x13（最小长度）：短包 19 -> 7F 19 13
+    is_check: true
+    request: '19'
+    expect: 7F1913
+- id: TC-031
+  module: '0x19'
+  category: nrc
+  title: NRC 0x12：不支持的子功能 (19 7F -> 7F 19 12)
+  ref: 0x19 NRC 12
+  kind: raw_nrc
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: NRC 0x12：不支持的子功能 (19 7F -> 7F 19 12)
+    is_check: true
+    request: 197F
+    expect: 7F1912
+- id: TC-032
+  module: '0x19'
+  category: nrc
+  title: NRC 0x13（总长度）：缺掩码 19 02 / 长包 19 02 09 00 -> 7F 19 13
+  ref: 0x19 NRC 13 (TotalLen)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 缺掩码 19 02 -> NRC 0x13
+    is_check: true
+    request: '1902'
+    expect: 7F1913
+  - name: 多字节 19 02 09 00 -> NRC 0x13
+    is_check: true
+    request: '19020900'
+    expect: 7F1913
+- id: TC-033
+  module: '0x19'
+  category: nrc
+  title: NRC 0x31：查询不存在的 DTC 快照/扩展数据 (19 04/06 123456 FF -> 7F 19 31)
+  ref: 0x19 04/06 NRC 31
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 19 04 不存在 DTC -> NRC 0x31
+    is_check: true
+    request: 1904123456FF
+    expect: 7F1931
+  - name: 19 06 不存在 DTC -> NRC 0x31
+    is_check: true
+    request: 1906123456FF
+    expect: 7F1931
+- id: TC-034
+  module: '0x19'
+  category: positive
+  title: 0x19 01 读取当前故障数量 (19 01 FF -> 59 01)
+  ref: 0x19 01
+  kind: dem_19_01
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DTC 数量 (19 01 FF)
+    is_check: true
+    request: 1901FF
+    expect: '5901'
+    expect_len: 6
+- id: TC-035
+  module: '0x19'
+  category: positive
+  title: 0x19 02 读取当前/历史 DTC 列表 (19 02 09，联动 dtc_map)
+  ref: 0x19 02
+  kind: dem_19_02
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DTC 列表 (19 02 09)
+    is_check: true
+    request: '190209'
+    expect: '5902'
+    data_type: DTC_LIST
+- id: TC-036
+  module: '0x19'
+  category: positive
+  title: 0x19 0A 读取支持的所有 DTC 列表 (19 0A -> 59 0A)
+  ref: 0x19 0A
+  kind: dem_19_0a
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取支持的 DTC 列表 (19 0A)
+    is_check: true
+    request: 190A
+    expect: 590A
+    data_type: DTC_LIST
+- id: TC-037
+  module: '0x22'
+  category: nrc
+  title: NRC 0x13（最小长度）：短包 22 / 22 F1 -> 7F 22 13
+  ref: 0x22 NRC 13 (MinLen)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 短包 22 -> NRC 0x13
+    is_check: true
+    request: '22'
+    expect: 7F2213
+  - name: 奇数长度 22 F1 -> NRC 0x13
+    is_check: true
+    request: 22F1
+    expect: 7F2213
+- id: TC-038
+  module: '0x22'
+  category: nrc
+  title: NRC 0x31：读取不存在的 DID (22 FF FE -> 7F 22 31)
+  ref: 0x22 NRC 31
+  kind: raw_nrc
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: NRC 0x31：读取不存在的 DID (22 FF FE -> 7F 22 31)
+    is_check: true
+    request: 22FFFE
+    expect: 7F2231
+- id: TC-039
+  module: '0x22'
+  category: nrc
+  title: NRC 0x31：不可读 DID 0xF15A Fingerprint 读拒绝校验 (22 F15A -> 7F 22 31)
+  ref: DID 0xF15A (Support $22=No)
+  kind: did_read_unsupported
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取不支持 $22 的 DID 0xF15A -> NRC 0x31
+    is_check: true
+    request: 22F15A
+    expect: 7F2231
+- id: TC-040
+  module: '0x22'
+  category: nrc
+  title: NRC 0x33：受安全保护 DID 在锁态读取拒绝
+  ref: 0x22 NRC 33
+  kind: raw_nrc
+  enabled: false
+  skip_reason: 当前问卷可读 DID 在 Locked 态均开放读取，暂无锁态拒读 DID
+  exec_order: 100
+  steps: []
+- id: TC-041
+  module: '0x22'
+  category: nrc
+  title: NRC 0x22：读 DID 前提条件不满足
+  ref: 0x22 NRC 22
+  kind: raw_nrc
+  enabled: false
+  skip_reason: 需构造特定外部条件不满足场景
+  exec_order: 100
+  steps: []
+- id: TC-042
+  module: '0x22'
+  category: nrc
+  title: NRC 0x14：多 DID 拼接响应长度超限 (ResponseTooLong -> 7F 22 14)
+  ref: 0x22 NRC 14
+  kind: raw_nrc
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: NRC 0x14：多 DID 拼接响应长度超限 (ResponseTooLong -> 7F 22 14)
+    is_check: true
+    request: 222A0D2A0E2A0F2A0BF195F2892A0CF19E2A1DF18C2A0D2A0E2A0F2A0BF195F2892A0CF19E2A1DF18C
+    expect: 7F2214
+- id: TC-043
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x2A0B Internal Voltage Cluster (50B, Hex)
+  ref: DID 0x2A0B (iMotionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x2A0B (Internal Voltage Cluster)
+    is_check: true
+    request: 222A0B
+    expect: 622A0B
+    expect_len: 53
+    did_hex: 2A0B
+    data_type: Hex
+- id: TC-044
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x2A0C Internal Temperature Cluster (30B, Hex)
+  ref: DID 0x2A0C (iMotionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x2A0C (Internal Temperature Cluster)
+    is_check: true
+    request: 222A0C
+    expect: 622A0C
+    expect_len: 33
+    did_hex: 2A0C
+    data_type: Hex
+- id: TC-045
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x2A0D Dem Event Current Status (225B, Hex)
+  ref: DID 0x2A0D (iMotionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x2A0D (Dem Event Current Status)
+    is_check: true
+    request: 222A0D
+    expect: 622A0D
+    expect_len: 228
+    did_hex: 2A0D
+    data_type: Hex
+- id: TC-046
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x2A0E Dem Event Current OperationCycle Status (225B, Hex)
+  ref: DID 0x2A0E (iMotionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x2A0E (Dem Event Current OperationCycle Status)
+    is_check: true
+    request: 222A0E
+    expect: 622A0E
+    expect_len: 228
+    did_hex: 2A0E
+    data_type: Hex
+- id: TC-047
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x2A0F Dem Event History Status (225B, Hex)
+  ref: DID 0x2A0F (iMotionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x2A0F (Dem Event History Status)
+    is_check: true
+    request: 222A0F
+    expect: 622A0F
+    expect_len: 228
+    did_hex: 2A0F
+    data_type: Hex
+- id: TC-048
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x2A18 IMotion PCBA SN (12B, ASCII)
+  ref: DID 0x2A18 (NvmDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x2A18 (IMotion PCBA SN)
+    is_check: true
+    request: 222A18
+    expect: 622A18
+    expect_len: 15
+    did_hex: 2A18
+    data_type: ASCII
+- id: TC-049
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x2A1D FimFid Current Status (25B, Hex)
+  ref: DID 0x2A1D (iMotionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x2A1D (FimFid Current Status)
+    is_check: true
+    request: 222A1D
+    expect: 622A1D
+    expect_len: 28
+    did_hex: 2A1D
+    data_type: Hex
+- id: TC-050
+  module: '0x22'
+  category: positive
+  title: 读 DID 0xF289 Supplier Inner Software Version Number (32B, ASCII)
+  ref: DID 0xF289 (iMotionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0xF289 (Supplier Inner Software Version Number)
+    is_check: true
+    request: 22F289
+    expect: 62F289
+    expect_len: 35
+    did_hex: F289
+    data_type: ASCII
+- id: TC-051
+  module: '0x22'
+  category: positive
+  title: 读 DID 0xF19E ECU Variant ID (26B, ASCII)
+  ref: DID 0xF19E (VersionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0xF19E (ECU Variant ID)
+    is_check: true
+    request: 22F19E
+    expect: 62F19E
+    expect_len: 29
+    did_hex: F19E
+    data_type: ASCII
+- id: TC-052
+  module: '0x22'
+  category: positive
+  title: 读 DID 0xF1A2 ODX File Version (3B, ASCII)
+  ref: DID 0xF1A2 (VersionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0xF1A2 (ODX File Version)
+    is_check: true
+    request: 22F1A2
+    expect: 62F1A2
+    expect_len: 6
+    did_hex: F1A2
+    data_type: ASCII
+- id: TC-053
+  module: '0x22'
+  category: positive
+  title: 读 DID 0xF187 VW Spare Part Number (11B, ASCII)
+  ref: DID 0xF187 (VersionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0xF187 (VW Spare Part Number)
+    is_check: true
+    request: 22F187
+    expect: 62F187
+    expect_len: 14
+    did_hex: F187
+    data_type: ASCII
+- id: TC-054
+  module: '0x22'
+  category: positive
+  title: 读 DID 0xF15B Fingerprint And Programming Date (10B, BCD)
+  ref: DID 0xF15B (NvmDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0xF15B (Fingerprint And Programming Date)
+    is_check: true
+    request: 22F15B
+    expect: 62F15B
+    expect_len: 13
+    did_hex: F15B
+    data_type: BCD
+- id: TC-055
+  module: '0x22'
+  category: positive
+  title: 读 DID 0xF189 VW Application Software Version Number (4B, ASCII)
+  ref: DID 0xF189 (VersionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0xF189 (VW Application Software Version Number)
+    is_check: true
+    request: 22F189
+    expect: 62F189
+    expect_len: 7
+    did_hex: F189
+    data_type: ASCII
+- id: TC-056
+  module: '0x22'
+  category: positive
+  title: 读 DID 0xF191 VW ECU Hardware Number (11B, ASCII)
+  ref: DID 0xF191 (VersionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0xF191 (VW ECU Hardware Number)
+    is_check: true
+    request: 22F191
+    expect: 62F191
+    expect_len: 14
+    did_hex: F191
+    data_type: ASCII
+- id: TC-057
+  module: '0x22'
+  category: positive
+  title: 读 DID 0xF197 VW System Name (13B, ASCII)
+  ref: DID 0xF197 (VersionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0xF197 (VW System Name)
+    is_check: true
+    request: 22F197
+    expect: 62F197
+    expect_len: 16
+    did_hex: F197
+    data_type: ASCII
+- id: TC-058
+  module: '0x22'
+  category: positive
+  title: 读 DID 0xF1A3 VW ECU Hardware Version Number (3B, ASCII)
+  ref: DID 0xF1A3 (NvmDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0xF1A3 (VW ECU Hardware Version Number)
+    is_check: true
+    request: 22F1A3
+    expect: 62F1A3
+    expect_len: 6
+    did_hex: F1A3
+    data_type: ASCII
+- id: TC-059
+  module: '0x22'
+  category: positive
+  title: 读 DID 0xF1D5 FDS_project_information (5B, Hex)
+  ref: DID 0xF1D5 (VersionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0xF1D5 (FDS_project_information)
+    is_check: true
+    request: 22F1D5
+    expect: 62F1D5
+    expect_len: 8
+    did_hex: F1D5
+    data_type: Hex
+- id: TC-060
+  module: '0x22'
+  category: positive
+  title: 读 DID 0xF186 Active Diagnostic Session (1B, Hex)
+  ref: DID 0xF186 (DynamicDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0xF186 (Active Diagnostic Session)
+    is_check: true
+    request: 22F186
+    expect: 62F186
+    expect_len: 4
+    did_hex: F186
+    data_type: Hex
+- id: TC-061
+  module: '0x22'
+  category: positive
+  title: 读 DID 0xF190 VIN (17B, ASCII)
+  ref: DID 0xF190 (NvmDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0xF190 (VIN)
+    is_check: true
+    request: 22F190
+    expect: 62F190
+    expect_len: 20
+    did_hex: F190
+    data_type: ASCII
+- id: TC-062
+  module: '0x22'
+  category: positive
+  title: 读 DID 0xF18C ECU Serial Number (20B, ASCII)
+  ref: DID 0xF18C (NvmDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0xF18C (ECU Serial Number)
+    is_check: true
+    request: 22F18C
+    expect: 62F18C
+    expect_len: 23
+    did_hex: F18C
+    data_type: ASCII
+- id: TC-063
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x2EE2 Component_ZDC_ID (11B, ASCII)
+  ref: DID 0x2EE2 (NvmDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x2EE2 (Component_ZDC_ID)
+    is_check: true
+    request: 222EE2
+    expect: 622EE2
+    expect_len: 14
+    did_hex: 2EE2
+    data_type: ASCII
+- id: TC-064
+  module: '0x22'
+  category: positive
+  title: 读 DID 0xF192 System Supplier ECU Hardware Number (4B, ASCII)
+  ref: DID 0xF192 (VersionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0xF192 (System Supplier ECU Hardware Number)
+    is_check: true
+    request: 22F192
+    expect: 62F192
+    expect_len: 7
+    did_hex: F192
+    data_type: ASCII
+- id: TC-065
+  module: '0x22'
+  category: positive
+  title: 读 DID 0xF193 System Supplier ECU Hardware Version Number (4B, ASCII)
+  ref: DID 0xF193 (DynamicDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0xF193 (System Supplier ECU Hardware Version Number)
+    is_check: true
+    request: 22F193
+    expect: 62F193
+    expect_len: 7
+    did_hex: F193
+    data_type: ASCII
+- id: TC-066
+  module: '0x22'
+  category: positive
+  title: 读 DID 0xF194 System Supplier ECU Software Number (4B, ASCII)
+  ref: DID 0xF194 (VersionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0xF194 (System Supplier ECU Software Number)
+    is_check: true
+    request: 22F194
+    expect: 62F194
+    expect_len: 7
+    did_hex: F194
+    data_type: ASCII
+- id: TC-067
+  module: '0x22'
+  category: positive
+  title: 读 DID 0xF195 System Supplier ECU Software Version Number (48B, ASCII)
+  ref: DID 0xF195 (VersionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0xF195 (System Supplier ECU Software Version Number)
+    is_check: true
+    request: 22F195
+    expect: 62F195
+    expect_len: 51
+    did_hex: F195
+    data_type: ASCII
+- id: TC-068
+  module: '0x22'
+  category: positive
+  title: 读 DID 0xF180 VW BootSoftware Identification (4B, ASCII)
+  ref: DID 0xF180 (VersionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0xF180 (VW BootSoftware Identification)
+    is_check: true
+    request: 22F180
+    expect: 62F180
+    expect_len: 7
+    did_hex: F180
+    data_type: ASCII
+- id: TC-069
+  module: '0x22'
+  category: positive
+  title: 读 DID 0xF1DF ECU Programming Information (1B, Hex)
+  ref: DID 0xF1DF (DynamicDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0xF1DF (ECU Programming Information)
+    is_check: true
+    request: 22F1DF
+    expect: 62F1DF
+    expect_len: 4
+    did_hex: F1DF
+    data_type: Hex
+- id: TC-070
+  module: '0x22'
+  category: positive
+  title: 读 DID 0xF1E9 Type Certifacation Software Version (4B, ASCII)
+  ref: DID 0xF1E9 (VersionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0xF1E9 (Type Certifacation Software Version)
+    is_check: true
+    request: 22F1E9
+    expect: 62F1E9
+    expect_len: 7
+    did_hex: F1E9
+    data_type: ASCII
+- id: TC-071
+  module: '0x22'
+  category: positive
+  title: 读 DID 0xF1E8 Anonymization Algorithm Software Version (4B, ASCII)
+  ref: DID 0xF1E8 (VersionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0xF1E8 (Anonymization Algorithm Software Version)
+    is_check: true
+    request: 22F1E8
+    expect: 62F1E8
+    expect_len: 7
+    did_hex: F1E8
+    data_type: ASCII
+- id: TC-072
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x4635 E2E Config (2B, Unsigned)
+  ref: DID 0x4635 (VersionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x4635 (E2E Config)
+    is_check: true
+    request: '224635'
+    expect: '624635'
+    expect_len: 5
+    did_hex: '4635'
+    data_type: Unsigned
+- id: TC-073
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x019C Production mode (1B, Hex)
+  ref: DID 0x019C (iMotionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x019C (Production mode)
+    is_check: true
+    request: 22019C
+    expect: 62019C
+    expect_len: 4
+    did_hex: 019C
+    data_type: Hex
+- id: TC-074
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x2B37 Transport mode (1B, Hex)
+  ref: DID 0x2B37 (iMotionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x2B37 (Transport mode)
+    is_check: true
+    request: 222B37
+    expect: 622B37
+    expect_len: 4
+    did_hex: 2B37
+    data_type: Hex
+- id: TC-075
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x2B38 Showroom mode (1B, Hex)
+  ref: DID 0x2B38 (iMotionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x2B38 (Showroom mode)
+    is_check: true
+    request: 222B38
+    expect: 622B38
+    expect_len: 4
+    did_hex: 2B38
+    data_type: Hex
+- id: TC-076
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x2B39 Dynamometer mode (1B, Hex)
+  ref: DID 0x2B39 (iMotionDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x2B39 (Dynamometer mode)
+    is_check: true
+    request: 222B39
+    expect: 622B39
+    expect_len: 4
+    did_hex: 2B39
+    data_type: Hex
+- id: TC-077
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x04FC Production mode deactive (3B, Hex)
+  ref: DID 0x04FC (NvmDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x04FC (Production mode deactive)
+    is_check: true
+    request: 2204FC
+    expect: 6204FC
+    expect_len: 6
+    did_hex: 04FC
+    data_type: Hex
+- id: TC-078
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x04FE Production mode (3B, Hex)
+  ref: DID 0x04FE (NvmDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x04FE (Production mode)
+    is_check: true
+    request: 2204FE
+    expect: 6204FE
+    expect_len: 6
+    did_hex: 04FE
+    data_type: Hex
+- id: TC-079
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x2B20 Aftermarket calibration status (15B, Hex)
+  ref: DID 0x2B20 (NvmDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x2B20 (Aftermarket calibration status)
+    is_check: true
+    request: 222B20
+    expect: 622B20
+    expect_len: 18
+    did_hex: 2B20
+    data_type: Hex
+- id: TC-080
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x2B21 EOL calibration status (15B, Hex)
+  ref: DID 0x2B21 (NvmDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x2B21 (EOL calibration status)
+    is_check: true
+    request: 222B21
+    expect: 622B21
+    expect_len: 18
+    did_hex: 2B21
+    data_type: Hex
+- id: TC-081
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x2B40 EOL Target Parameters (14B, Unsigned)
+  ref: DID 0x2B40 (NvmDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x2B40 (EOL Target Parameters)
+    is_check: true
+    request: 222B40
+    expect: 622B40
+    expect_len: 17
+    did_hex: 2B40
+    data_type: Unsigned
+- id: TC-082
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x2B42 FIM Enable Flag (1B, Hex)
+  ref: DID 0x2B42 (NvmDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x2B42 (FIM Enable Flag)
+    is_check: true
+    request: 222B42
+    expect: 622B42
+    expect_len: 4
+    did_hex: 2B42
+    data_type: Hex
+- id: TC-083
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x2B4A HBAConfig (3B, Unsigned)
+  ref: DID 0x2B4A (NvmDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x2B4A (HBAConfig)
+    is_check: true
+    request: 222B4A
+    expect: 622B4A
+    expect_len: 6
+    did_hex: 2B4A
+    data_type: Unsigned
+- id: TC-084
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x2B50 Supply voltage (2B, Unsigned)
+  ref: DID 0x2B50 (DynamicDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x2B50 (Supply voltage)
+    is_check: true
+    request: 222B50
+    expect: 622B50
+    expect_len: 5
+    did_hex: 2B50
+    data_type: Unsigned
+- id: TC-085
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x2B51 Vehicle Speed (2B, Unsigned)
+  ref: DID 0x2B51 (DynamicDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x2B51 (Vehicle Speed)
+    is_check: true
+    request: 222B51
+    expect: 622B51
+    expect_len: 5
+    did_hex: 2B51
+    data_type: Unsigned
+- id: TC-086
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x2B52 Odometer (3B, Unsigned)
+  ref: DID 0x2B52 (DynamicDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x2B52 (Odometer)
+    is_check: true
+    request: 222B52
+    expect: 622B52
+    expect_len: 6
+    did_hex: 2B52
+    data_type: Unsigned
+- id: TC-087
+  module: '0x22'
+  category: positive
+  title: 读 DID 0x2B53 Date&Time (5B, Unsigned)
+  ref: DID 0x2B53 (DynamicDid)
+  kind: did_read
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 读取 DID 0x2B53 (Date&Time)
+    is_check: true
+    request: 222B53
+    expect: 622B53
+    expect_len: 8
+    did_hex: 2B53
+    data_type: Unsigned
+- id: TC-088
+  module: '0x27'
+  category: nrc
+  title: NRC 0x7F：默认会话禁止 0x27 安全访问 (27 03 -> 7F 27 7F)
+  ref: 0x27 (Default=N)
+  kind: sec_default_rejected
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+  - name: 默认会话发 27 03 -> NRC 0x7F
+    is_check: true
+    request: '2703'
+    expect: 7F277F
+- id: TC-089
+  module: '0x27'
+  category: nrc
+  title: NRC 0x13（最小长度）：短包 27 -> 7F 27 13
+  ref: 0x27 NRC 13 (MinLen)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 短包 27 -> NRC 0x13
+    is_check: true
+    request: '27'
+    expect: 7F2713
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-090
+  module: '0x27'
+  category: nrc
+  title: NRC 0x12：不支持的子功能 (27 7F -> 7F 27 12)
+  ref: 0x27 NRC 12
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 发 27 7F -> NRC 0x12
+    is_check: true
+    request: 277F
+    expect: 7F2712
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-091
+  module: '0x27'
+  category: nrc
+  title: NRC 0x7E：扩展会话禁止 Boot 级取种子 (27 11 -> 7F 27 7E)
+  ref: 0x27 11 (Ext=N, Prog=Y)
+  kind: sec_boot_in_ext_rejected
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 扩展会话发 Boot 取种子 27 11 -> NRC 0x7E
+    is_check: true
+    request: '2711'
+    expect: 7F277E
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-092
+  module: '0x27'
+  category: nrc
+  title: NRC 0x13（总长度）：长包 27 03 00 与取种子后错长度密钥 27 04 00 -> 7F 27 13
+  ref: 0x27 NRC 13 (TotalLen)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 长包 27 03 00 -> NRC 0x13
+    is_check: true
+    request: '270300'
+    expect: 7F2713
+  - name: 先取种子 27 03
+    is_check: false
+    request: '2703'
+    expect: '6703'
+  - name: 错长度密钥 27 04 00 -> NRC 0x13
+    is_check: true
+    request: '270400'
+    expect: 7F2713
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-093
+  module: '0x27'
+  category: nrc
+  title: NRC 0x22：安全访问前提条件不满足
+  ref: 0x27 NRC 22
+  kind: raw_nrc
+  enabled: false
+  skip_reason: 需构造不允许安全访问的外部前提条件
+  exec_order: 100
+  steps: []
+- id: TC-094
+  module: '0x27'
+  category: nrc
+  title: NRC 0x24：未取种子直接发密钥 (27 04 <12B> -> 7F 27 24)
+  ref: 0x27 NRC 24
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 未取种子直接发 27 04 -> NRC 0x24
+    is_check: true
+    request: '2704000000000000000000000000'
+    expect: 7F2724
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-095
+  module: '0x27'
+  category: nrc
+  title: NRC 0x35：单次错误密钥拒绝 + 立即正常解锁清零计数（无损）
+  ref: 0x27 NRC 35
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 取种子 27 03
+    is_check: false
+    request: '2703'
+    expect: '6703'
+  - name: 发 1 次错密钥 27 04 -> NRC 0x35
+    is_check: true
+    request: '2704000000000000000000000000'
+    expect: 7F2735
+  - name: 立即正常解锁清零错误计数
+    is_check: true
+    security_access: app
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-096
+  module: '0x27'
+  category: nrc
+  title: NRC 0x36/0x37：连续 3 次错密钥超次锁定验证 (延时 600s)
+  ref: 0x27 NRC 36/37
+  kind: sec_wrong_key_lockout
+  enabled: false
+  skip_reason: 连续 3 次错密钥后 ECU 锁定 600s，默认关闭；专门测延时锁时再开启
+  exec_order: 100
+  steps: []
+- id: TC-097
+  module: '0x27'
+  category: positive
+  title: App 级安全解锁 (27 03/04) + 已解锁再取种子返回全 0
+  ref: 0x27 03/04
+  kind: sec_unlock_verify
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 执行 app 级安全解锁
+    is_check: true
+    security_access: app
+  - name: app 已解锁再取种子 (27 03) 返回全 0 (12B)
+    is_check: true
+    request: '2703'
+    expect: '6703000000000000000000000000'
+    expect_len: 14
+  - name: 切回默认会话重新上锁
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-098
+  module: '0x27'
+  category: positive
+  title: Develop 级安全解锁 (27 61/62)
+  ref: 0x27 61/62
+  kind: sec_unlock_verify
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 执行 develop 级安全解锁
+    is_check: true
+    security_access: develop
+  - name: 切回默认会话重新上锁
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-099
+  module: '0x28'
+  category: nrc
+  title: NRC 0x7F：默认会话禁止 0x28 通讯控制 (28 01 01 -> 7F 28 7F)
+  ref: 0x28 (Def=N)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+  - name: 默认会话发 28 01 01 -> NRC 0x7F
+    is_check: true
+    request: '280101'
+    expect: 7F287F
+- id: TC-100
+  module: '0x28'
+  category: nrc
+  title: NRC 0x13（最小长度）：短包 28 -> 7F 28 13
+  ref: 0x28 NRC 13 (MinLen)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 短包 28 -> NRC 0x13
+    is_check: true
+    request: '28'
+    expect: 7F2813
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-101
+  module: '0x28'
+  category: nrc
+  title: NRC 0x12：不支持的子功能 (28 7F 01 -> 7F 28 12)
+  ref: 0x28 NRC 12
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 发 28 7F 01 -> NRC 0x12
+    is_check: true
+    request: 287F01
+    expect: 7F2812
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-102
+  module: '0x28'
+  category: nrc
+  title: NRC 0x13（总长度）：缺字节 28 00 / 长包 28 00 01 00 -> 7F 28 13
+  ref: 0x28 NRC 13 (TotalLen)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 缺字节 28 00 -> NRC 0x13
+    is_check: true
+    request: '2800'
+    expect: 7F2813
+  - name: 长包 28 00 01 00 -> NRC 0x13
+    is_check: true
+    request: '28000100'
+    expect: 7F2813
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-103
+  module: '0x28'
+  category: nrc
+  title: NRC 0x31：非法通讯类型 (28 00 FF -> 7F 28 31)
+  ref: 0x28 NRC 31
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 非法通讯类型 28 00 FF -> NRC 0x31
+    is_check: true
+    request: 2800FF
+    expect: 7F2831
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-104
+  module: '0x28'
+  category: nrc
+  title: NRC 0x22：通讯控制前提条件不满足（车速超限等）
+  ref: 0x28 NRC 22
+  kind: raw_nrc
+  enabled: false
+  skip_reason: 需配合 can_sim 注入车速超限等非允许停发条件
+  exec_order: 100
+  steps: []
+- id: TC-105
+  module: '0x28'
+  category: functional
+  title: 功能寻址 28 01 01 与 28 00 01 恢复
+  ref: 0x28 (P/F)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 功能寻址 28 01 01 -> 68 01
+    is_check: true
+    request: '280101'
+    expect: '6801'
+    addressing: functional
+  - name: 功能寻址 28 00 01 -> 68 00
+    is_check: true
+    request: '280001'
+    expect: '6800'
+    addressing: functional
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-106
+  module: '0x28'
+  category: sprmib
+  title: SPRMIB 抑制肯定响应 (28 80 01 -> 无响应)
+  ref: 0x28 (SPRMIB=Y)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 28 80 01 抑制肯定响应（无回复）
+    is_check: true
+    request: '288001'
+    expect_no_response: true
+    timeout_ms: 250
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-107
+  module: '0x28'
+  category: positive
+  title: 扩展会话 28 01 01 / 28 03 01 与 28 00 01 恢复
+  ref: 0x28 00/01/03
+  kind: service_28_comm_ctrl
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 扩展会话禁止发送 28 01 01 -> 68 01
+    is_check: true
+    request: '280101'
+    expect: '6801'
+  - name: 扩展会话禁止收发 28 03 01 -> 68 03
+    is_check: true
+    request: '280301'
+    expect: '6803'
+  - name: 扩展会话恢复收发 28 00 01 -> 68 00
+    is_check: true
+    request: '280001'
+    expect: '6800'
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-108
+  module: '0x2E'
+  category: nrc
+  title: NRC 0x7F：默认会话禁止 0x2E 写入 (2E F190 -> 7F 2E 7F)
+  ref: 0x2E (Def=N)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+  - name: 默认会话写 0xF190 -> NRC 0x7F
+    is_check: true
+    request: 2EF1900000000000000000000000000000000000
+    expect: 7F2E7F
+- id: TC-109
+  module: '0x2E'
+  category: nrc
+  title: NRC 0x13（最小长度）：短包 2E / 2E F1 -> 7F 2E 13
+  ref: 0x2E NRC 13 (MinLen)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: App 级解锁
+    is_check: false
+    security_access: app
+  - name: 短包 2E -> NRC 0x13
+    is_check: true
+    request: 2E
+    expect: 7F2E13
+  - name: 短包 2E F1 -> NRC 0x13
+    is_check: true
+    request: 2EF1
+    expect: 7F2E13
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-110
+  module: '0x2E'
+  category: nrc
+  title: NRC 0x31：写入不存在的 DID (2E FF FE 00 -> 7F 2E 31)
+  ref: 0x2E NRC 31
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: App 级解锁
+    is_check: false
+    security_access: app
+  - name: 写不存在 DID 0xFFFE -> NRC 0x31
+    is_check: true
+    request: 2EFFFE00
+    expect: 7F2E31
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-111
+  module: '0x2E'
+  category: nrc
+  title: NRC 0x31：只读 DID 0xF1A2 ODX File Version 禁止写入 (7F 2E 31)
+  ref: DID 0xF1A2 (Support $2E=No)
+  kind: did_write_readonly_rejected
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: App 级解锁
+    is_check: false
+    security_access: app
+  - name: 尝试写只读 DID 0xF1A2 -> NRC 0x31
+    is_check: true
+    request: 2EF1A2000000
+    expect: 7F2E31
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-112
+  module: '0x2E'
+  category: nrc
+  title: NRC 0x31：编程专用写 DID 0xF15A Fingerprint 扩展会话写拒绝校验 (7F 2E 31)
+  ref: DID 0xF15A (Ext 2E=No)
+  kind: did_write_session_rejected
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: App 级解锁
+    is_check: false
+    security_access: app
+  - name: 扩展会话写编程专用 DID 0xF15A -> NRC 0x31
+    is_check: true
+    request: 2EF15A000000000000000000
+    expect: 7F2E31
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-113
+  module: '0x2E'
+  category: nrc
+  title: NRC 0x33：扩展会话未解锁禁止写 DID 0xF190 (2E F190 -> 7F 2E 33)
+  ref: 0x2E NRC 33 (Locked=N)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 未解锁写 0xF190 -> NRC 0x33
+    is_check: true
+    request: 2EF1900000000000000000000000000000000000
+    expect: 7F2E33
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-114
+  module: '0x2E'
+  category: nrc
+  title: NRC 0x13（总长度）：写入长度不匹配 2E F190 (18B) -> 7F 2E 13
+  ref: 0x2E NRC 13 (TotalLen)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: App 级解锁
+    is_check: false
+    security_access: app
+  - name: 错长度写 0xF190 -> NRC 0x13
+    is_check: true
+    request: 2EF190000000000000000000000000000000000000
+    expect: 7F2E13
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-115
+  module: '0x2E'
+  category: nrc
+  title: NRC 0x22：写入 DID 前提条件不满足
+  ref: 0x2E NRC 22
+  kind: raw_nrc
+  enabled: false
+  skip_reason: 需构造不允许写入的外部车辆条件
+  exec_order: 100
+  steps: []
+- id: TC-116
+  module: '0x2E'
+  category: nrc
+  title: NRC 0x72：NVM 写入失败 (GeneralProgrammingFailure)
+  ref: 0x2E NRC 72
+  kind: raw_nrc
+  enabled: false
+  skip_reason: 需 NVM/Flash 硬件故障注入，常规台架不触发
+  exec_order: 100
+  steps: []
+- id: TC-117
+  module: '0x2E'
+  category: positive
+  title: '写 DID 0x2A18 IMotion PCBA SN (12B, develop解锁: NRC33锁态拒绝→写→回读→恢复原值)'
+  ref: DID 0x2A18 (NvmDid)
+  kind: did_write_restore
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 备份 DID 0x2A18 原值
+    is_check: true
+    request: 222A18
+    expect: 622A18
+    expect_len: 15
+    save_payload_var: orig_2A18
+    did_hex: 2A18
+    data_type: ASCII
+  - name: 未解锁写 DID 0x2A18 -> NRC 0x33
+    is_check: true
+    request: 2E2A18000000000000000000000000
+    expect: 7F2E33
+  - name: develop 级解锁
+    is_check: false
+    security_access: develop
+  - name: 写入 DID 0x2A18 测试值
+    is_check: true
+    expect: 6E2A18
+    save_payload_var: mod_2A18
+    write_modified_from: orig_2A18
+    did_hex: 2A18
+    data_type: ASCII
+  - name: 回读 DID 0x2A18 核对写入值一致
+    is_check: true
+    request: 222A18
+    expect: 622A18
+    expect_len: 15
+    verify_equals_var: mod_2A18
+    did_hex: 2A18
+    data_type: ASCII
+  - name: 恢复 DID 0x2A18 原值
+    is_check: true
+    expect: 6E2A18
+    restore_from_var: orig_2A18
+    did_hex: 2A18
+    data_type: ASCII
+  - name: 回读 DID 0x2A18 确认原值已恢复
+    is_check: true
+    request: 222A18
+    expect: 622A18
+    expect_len: 15
+    verify_equals_var: orig_2A18
+    did_hex: 2A18
+    data_type: ASCII
+  - name: 切回默认会话重新上锁
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-118
+  module: '0x2E'
+  category: positive
+  title: '写 DID 0xF1A3 VW ECU Hardware Version Number (3B, develop解锁: NRC33锁态拒绝→写→回读→恢复原值)'
+  ref: DID 0xF1A3 (NvmDid)
+  kind: did_write_restore
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 备份 DID 0xF1A3 原值
+    is_check: true
+    request: 22F1A3
+    expect: 62F1A3
+    expect_len: 6
+    save_payload_var: orig_F1A3
+    did_hex: F1A3
+    data_type: ASCII
+  - name: 未解锁写 DID 0xF1A3 -> NRC 0x33
+    is_check: true
+    request: 2EF1A3000000
+    expect: 7F2E33
+  - name: develop 级解锁
+    is_check: false
+    security_access: develop
+  - name: 写入 DID 0xF1A3 测试值
+    is_check: true
+    expect: 6EF1A3
+    save_payload_var: mod_F1A3
+    write_modified_from: orig_F1A3
+    did_hex: F1A3
+    data_type: ASCII
+  - name: 回读 DID 0xF1A3 核对写入值一致
+    is_check: true
+    request: 22F1A3
+    expect: 62F1A3
+    expect_len: 6
+    verify_equals_var: mod_F1A3
+    did_hex: F1A3
+    data_type: ASCII
+  - name: 恢复 DID 0xF1A3 原值
+    is_check: true
+    expect: 6EF1A3
+    restore_from_var: orig_F1A3
+    did_hex: F1A3
+    data_type: ASCII
+  - name: 回读 DID 0xF1A3 确认原值已恢复
+    is_check: true
+    request: 22F1A3
+    expect: 62F1A3
+    expect_len: 6
+    verify_equals_var: orig_F1A3
+    did_hex: F1A3
+    data_type: ASCII
+  - name: 切回默认会话重新上锁
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-119
+  module: '0x2E'
+  category: positive
+  title: '写 DID 0xF190 VIN (17B, app解锁: NRC33锁态拒绝→写→回读→恢复原值)'
+  ref: DID 0xF190 (NvmDid)
+  kind: did_write_restore
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 备份 DID 0xF190 原值
+    is_check: true
+    request: 22F190
+    expect: 62F190
+    expect_len: 20
+    save_payload_var: orig_F190
+    did_hex: F190
+    data_type: ASCII
+  - name: 未解锁写 DID 0xF190 -> NRC 0x33
+    is_check: true
+    request: 2EF1900000000000000000000000000000000000
+    expect: 7F2E33
+  - name: app 级解锁
+    is_check: false
+    security_access: app
+  - name: 写入 DID 0xF190 测试值
+    is_check: true
+    expect: 6EF190
+    save_payload_var: mod_F190
+    write_modified_from: orig_F190
+    did_hex: F190
+    data_type: ASCII
+  - name: 回读 DID 0xF190 核对写入值一致
+    is_check: true
+    request: 22F190
+    expect: 62F190
+    expect_len: 20
+    verify_equals_var: mod_F190
+    did_hex: F190
+    data_type: ASCII
+  - name: 恢复 DID 0xF190 原值
+    is_check: true
+    expect: 6EF190
+    restore_from_var: orig_F190
+    did_hex: F190
+    data_type: ASCII
+  - name: 回读 DID 0xF190 确认原值已恢复
+    is_check: true
+    request: 22F190
+    expect: 62F190
+    expect_len: 20
+    verify_equals_var: orig_F190
+    did_hex: F190
+    data_type: ASCII
+  - name: 切回默认会话重新上锁
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-120
+  module: '0x2E'
+  category: positive
+  title: '写 DID 0xF18C ECU Serial Number (20B, develop解锁: NRC33锁态拒绝→写→回读→恢复原值)'
+  ref: DID 0xF18C (NvmDid)
+  kind: did_write_restore
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 备份 DID 0xF18C 原值
+    is_check: true
+    request: 22F18C
+    expect: 62F18C
+    expect_len: 23
+    save_payload_var: orig_F18C
+    did_hex: F18C
+    data_type: ASCII
+  - name: 未解锁写 DID 0xF18C -> NRC 0x33
+    is_check: true
+    request: 2EF18C0000000000000000000000000000000000000000
+    expect: 7F2E33
+  - name: develop 级解锁
+    is_check: false
+    security_access: develop
+  - name: 写入 DID 0xF18C 测试值
+    is_check: true
+    expect: 6EF18C
+    save_payload_var: mod_F18C
+    write_modified_from: orig_F18C
+    did_hex: F18C
+    data_type: ASCII
+  - name: 回读 DID 0xF18C 核对写入值一致
+    is_check: true
+    request: 22F18C
+    expect: 62F18C
+    expect_len: 23
+    verify_equals_var: mod_F18C
+    did_hex: F18C
+    data_type: ASCII
+  - name: 恢复 DID 0xF18C 原值
+    is_check: true
+    expect: 6EF18C
+    restore_from_var: orig_F18C
+    did_hex: F18C
+    data_type: ASCII
+  - name: 回读 DID 0xF18C 确认原值已恢复
+    is_check: true
+    request: 22F18C
+    expect: 62F18C
+    expect_len: 23
+    verify_equals_var: orig_F18C
+    did_hex: F18C
+    data_type: ASCII
+  - name: 切回默认会话重新上锁
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-121
+  module: '0x2E'
+  category: positive
+  title: '写 DID 0x2EE2 Component_ZDC_ID (11B, app解锁: NRC33锁态拒绝→写→回读→恢复原值)'
+  ref: DID 0x2EE2 (NvmDid)
+  kind: did_write_restore
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 备份 DID 0x2EE2 原值
+    is_check: true
+    request: 222EE2
+    expect: 622EE2
+    expect_len: 14
+    save_payload_var: orig_2EE2
+    did_hex: 2EE2
+    data_type: ASCII
+  - name: 未解锁写 DID 0x2EE2 -> NRC 0x33
+    is_check: true
+    request: 2E2EE20000000000000000000000
+    expect: 7F2E33
+  - name: app 级解锁
+    is_check: false
+    security_access: app
+  - name: 写入 DID 0x2EE2 测试值
+    is_check: true
+    expect: 6E2EE2
+    save_payload_var: mod_2EE2
+    write_modified_from: orig_2EE2
+    did_hex: 2EE2
+    data_type: ASCII
+  - name: 回读 DID 0x2EE2 核对写入值一致
+    is_check: true
+    request: 222EE2
+    expect: 622EE2
+    expect_len: 14
+    verify_equals_var: mod_2EE2
+    did_hex: 2EE2
+    data_type: ASCII
+  - name: 恢复 DID 0x2EE2 原值
+    is_check: true
+    expect: 6E2EE2
+    restore_from_var: orig_2EE2
+    did_hex: 2EE2
+    data_type: ASCII
+  - name: 回读 DID 0x2EE2 确认原值已恢复
+    is_check: true
+    request: 222EE2
+    expect: 622EE2
+    expect_len: 14
+    verify_equals_var: orig_2EE2
+    did_hex: 2EE2
+    data_type: ASCII
+  - name: 切回默认会话重新上锁
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-122
+  module: '0x2E'
+  category: positive
+  title: '写 DID 0x4635 E2E Config (2B, app解锁: NRC33锁态拒绝→写→回读→恢复原值)'
+  ref: DID 0x4635 (VersionDid)
+  kind: did_write_restore
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 备份 DID 0x4635 原值
+    is_check: true
+    request: '224635'
+    expect: '624635'
+    expect_len: 5
+    save_payload_var: orig_4635
+    did_hex: '4635'
+    data_type: Unsigned
+  - name: 未解锁写 DID 0x4635 -> NRC 0x33
+    is_check: true
+    request: 2E46350000
+    expect: 7F2E33
+  - name: app 级解锁
+    is_check: false
+    security_access: app
+  - name: 写入 DID 0x4635 测试值
+    is_check: true
+    expect: 6E4635
+    save_payload_var: mod_4635
+    write_modified_from: orig_4635
+    did_hex: '4635'
+    data_type: Unsigned
+  - name: 回读 DID 0x4635 核对写入值一致
+    is_check: true
+    request: '224635'
+    expect: '624635'
+    expect_len: 5
+    verify_equals_var: mod_4635
+    did_hex: '4635'
+    data_type: Unsigned
+  - name: 恢复 DID 0x4635 原值
+    is_check: true
+    expect: 6E4635
+    restore_from_var: orig_4635
+    did_hex: '4635'
+    data_type: Unsigned
+  - name: 回读 DID 0x4635 确认原值已恢复
+    is_check: true
+    request: '224635'
+    expect: '624635'
+    expect_len: 5
+    verify_equals_var: orig_4635
+    did_hex: '4635'
+    data_type: Unsigned
+  - name: 切回默认会话重新上锁
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-123
+  module: '0x2E'
+  category: positive
+  title: '写 DID 0x04FC Production mode deactive (3B, app解锁: NRC33锁态拒绝→写→回读→恢复原值)'
+  ref: DID 0x04FC (NvmDid)
+  kind: did_write_restore
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 备份 DID 0x04FC 原值
+    is_check: true
+    request: 2204FC
+    expect: 6204FC
+    expect_len: 6
+    save_payload_var: orig_04FC
+    did_hex: 04FC
+    data_type: Hex
+  - name: 未解锁写 DID 0x04FC -> NRC 0x33
+    is_check: true
+    request: 2E04FC000000
+    expect: 7F2E33
+  - name: app 级解锁
+    is_check: false
+    security_access: app
+  - name: 写入 DID 0x04FC 测试值
+    is_check: true
+    expect: 6E04FC
+    save_payload_var: mod_04FC
+    write_modified_from: orig_04FC
+    did_hex: 04FC
+    data_type: Hex
+  - name: 回读 DID 0x04FC 核对写入值一致
+    is_check: true
+    request: 2204FC
+    expect: 6204FC
+    expect_len: 6
+    verify_equals_var: mod_04FC
+    did_hex: 04FC
+    data_type: Hex
+  - name: 恢复 DID 0x04FC 原值
+    is_check: true
+    expect: 6E04FC
+    restore_from_var: orig_04FC
+    did_hex: 04FC
+    data_type: Hex
+  - name: 回读 DID 0x04FC 确认原值已恢复
+    is_check: true
+    request: 2204FC
+    expect: 6204FC
+    expect_len: 6
+    verify_equals_var: orig_04FC
+    did_hex: 04FC
+    data_type: Hex
+  - name: 切回默认会话重新上锁
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-124
+  module: '0x2E'
+  category: positive
+  title: '写 DID 0x04FE Production mode (3B, app解锁: NRC33锁态拒绝→写→回读→恢复原值)'
+  ref: DID 0x04FE (NvmDid)
+  kind: did_write_restore
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 备份 DID 0x04FE 原值
+    is_check: true
+    request: 2204FE
+    expect: 6204FE
+    expect_len: 6
+    save_payload_var: orig_04FE
+    did_hex: 04FE
+    data_type: Hex
+  - name: 未解锁写 DID 0x04FE -> NRC 0x33
+    is_check: true
+    request: 2E04FE000000
+    expect: 7F2E33
+  - name: app 级解锁
+    is_check: false
+    security_access: app
+  - name: 写入 DID 0x04FE 测试值
+    is_check: true
+    expect: 6E04FE
+    save_payload_var: mod_04FE
+    write_modified_from: orig_04FE
+    did_hex: 04FE
+    data_type: Hex
+  - name: 回读 DID 0x04FE 核对写入值一致
+    is_check: true
+    request: 2204FE
+    expect: 6204FE
+    expect_len: 6
+    verify_equals_var: mod_04FE
+    did_hex: 04FE
+    data_type: Hex
+  - name: 恢复 DID 0x04FE 原值
+    is_check: true
+    expect: 6E04FE
+    restore_from_var: orig_04FE
+    did_hex: 04FE
+    data_type: Hex
+  - name: 回读 DID 0x04FE 确认原值已恢复
+    is_check: true
+    request: 2204FE
+    expect: 6204FE
+    expect_len: 6
+    verify_equals_var: orig_04FE
+    did_hex: 04FE
+    data_type: Hex
+  - name: 切回默认会话重新上锁
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-125
+  module: '0x2E'
+  category: positive
+  title: '写 DID 0x2B40 EOL Target Parameters (14B, app解锁: NRC33锁态拒绝→写→回读→恢复原值)'
+  ref: DID 0x2B40 (NvmDid)
+  kind: did_write_restore
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 备份 DID 0x2B40 原值
+    is_check: true
+    request: 222B40
+    expect: 622B40
+    expect_len: 17
+    save_payload_var: orig_2B40
+    did_hex: 2B40
+    data_type: Unsigned
+  - name: 未解锁写 DID 0x2B40 -> NRC 0x33
+    is_check: true
+    request: 2E2B400000000000000000000000000000
+    expect: 7F2E33
+  - name: app 级解锁
+    is_check: false
+    security_access: app
+  - name: 写入 DID 0x2B40 测试值
+    is_check: true
+    expect: 6E2B40
+    save_payload_var: mod_2B40
+    write_modified_from: orig_2B40
+    did_hex: 2B40
+    data_type: Unsigned
+  - name: 回读 DID 0x2B40 核对写入值一致
+    is_check: true
+    request: 222B40
+    expect: 622B40
+    expect_len: 17
+    verify_equals_var: mod_2B40
+    did_hex: 2B40
+    data_type: Unsigned
+  - name: 恢复 DID 0x2B40 原值
+    is_check: true
+    expect: 6E2B40
+    restore_from_var: orig_2B40
+    did_hex: 2B40
+    data_type: Unsigned
+  - name: 回读 DID 0x2B40 确认原值已恢复
+    is_check: true
+    request: 222B40
+    expect: 622B40
+    expect_len: 17
+    verify_equals_var: orig_2B40
+    did_hex: 2B40
+    data_type: Unsigned
+  - name: 切回默认会话重新上锁
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-126
+  module: '0x2E'
+  category: positive
+  title: '写 DID 0x2B42 FIM Enable Flag (1B, app解锁: NRC33锁态拒绝→写→回读→恢复原值)'
+  ref: DID 0x2B42 (NvmDid)
+  kind: did_write_restore
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 备份 DID 0x2B42 原值
+    is_check: true
+    request: 222B42
+    expect: 622B42
+    expect_len: 4
+    save_payload_var: orig_2B42
+    did_hex: 2B42
+    data_type: Hex
+  - name: 未解锁写 DID 0x2B42 -> NRC 0x33
+    is_check: true
+    request: 2E2B4200
+    expect: 7F2E33
+  - name: app 级解锁
+    is_check: false
+    security_access: app
+  - name: 写入 DID 0x2B42 测试值
+    is_check: true
+    expect: 6E2B42
+    save_payload_var: mod_2B42
+    write_modified_from: orig_2B42
+    did_hex: 2B42
+    data_type: Hex
+  - name: 回读 DID 0x2B42 核对写入值一致
+    is_check: true
+    request: 222B42
+    expect: 622B42
+    expect_len: 4
+    verify_equals_var: mod_2B42
+    did_hex: 2B42
+    data_type: Hex
+  - name: 恢复 DID 0x2B42 原值
+    is_check: true
+    expect: 6E2B42
+    restore_from_var: orig_2B42
+    did_hex: 2B42
+    data_type: Hex
+  - name: 回读 DID 0x2B42 确认原值已恢复
+    is_check: true
+    request: 222B42
+    expect: 622B42
+    expect_len: 4
+    verify_equals_var: orig_2B42
+    did_hex: 2B42
+    data_type: Hex
+  - name: 切回默认会话重新上锁
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-127
+  module: '0x2E'
+  category: positive
+  title: '写 DID 0x2B4A HBAConfig (3B, app解锁: NRC33锁态拒绝→写→回读→恢复原值)'
+  ref: DID 0x2B4A (NvmDid)
+  kind: did_write_restore
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 备份 DID 0x2B4A 原值
+    is_check: true
+    request: 222B4A
+    expect: 622B4A
+    expect_len: 6
+    save_payload_var: orig_2B4A
+    did_hex: 2B4A
+    data_type: Unsigned
+  - name: 未解锁写 DID 0x2B4A -> NRC 0x33
+    is_check: true
+    request: 2E2B4A000000
+    expect: 7F2E33
+  - name: app 级解锁
+    is_check: false
+    security_access: app
+  - name: 写入 DID 0x2B4A 测试值
+    is_check: true
+    expect: 6E2B4A
+    save_payload_var: mod_2B4A
+    write_modified_from: orig_2B4A
+    did_hex: 2B4A
+    data_type: Unsigned
+  - name: 回读 DID 0x2B4A 核对写入值一致
+    is_check: true
+    request: 222B4A
+    expect: 622B4A
+    expect_len: 6
+    verify_equals_var: mod_2B4A
+    did_hex: 2B4A
+    data_type: Unsigned
+  - name: 恢复 DID 0x2B4A 原值
+    is_check: true
+    expect: 6E2B4A
+    restore_from_var: orig_2B4A
+    did_hex: 2B4A
+    data_type: Unsigned
+  - name: 回读 DID 0x2B4A 确认原值已恢复
+    is_check: true
+    request: 222B4A
+    expect: 622B4A
+    expect_len: 6
+    verify_equals_var: orig_2B4A
+    did_hex: 2B4A
+    data_type: Unsigned
+  - name: 切回默认会话重新上锁
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-128
+  module: '0x2E'
+  category: timing_persistence
+  title: NVM 复位持久性校验：写 DID 0x04FC Production mode deactive → 11 01 复位重启 → 回读确认持久 → 恢复原值（末尾执行）
+  ref: DID 0x04FC (NvmDid Persistence)
+  kind: nvm_reset_persistence
+  enabled: true
+  skip_reason: ''
+  exec_order: 890
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 备份 DID 0x04FC 原值
+    is_check: true
+    request: 2204FC
+    expect: 6204FC
+    expect_len: 6
+    save_payload_var: persist_orig_04FC
+    did_hex: 04FC
+    data_type: Hex
+  - name: App 级解锁
+    is_check: false
+    security_access: app
+  - name: 写入 DID 0x04FC 持久性测试值
+    is_check: true
+    expect: 6E04FC
+    save_payload_var: persist_mod_04FC
+    write_modified_from: persist_orig_04FC
+    did_hex: 04FC
+    data_type: Hex
+  - name: 执行硬件复位 11 01（等待 4000ms 重启）
+    is_check: true
+    request: '1101'
+    expect: '5101'
+    delay_after_ms: 4000
+  - name: 重启后回读 DID 0x04FC 核对数据未丢失
+    is_check: true
+    request: 2204FC
+    expect: 6204FC
+    expect_len: 6
+    timeout_ms: 1000
+    verify_equals_var: persist_mod_04FC
+    did_hex: 04FC
+    data_type: Hex
+  - name: 切扩展会话准备恢复原值
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: App 级解锁准备恢复原值
+    is_check: false
+    security_access: app
+  - name: 恢复 DID 0x04FC 原值
+    is_check: true
+    expect: 6E04FC
+    restore_from_var: persist_orig_04FC
+    did_hex: 04FC
+    data_type: Hex
+  - name: 回读 DID 0x04FC 确认原值已恢复
+    is_check: true
+    request: 2204FC
+    expect: 6204FC
+    expect_len: 6
+    verify_equals_var: persist_orig_04FC
+    did_hex: 04FC
+    data_type: Hex
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-129
+  module: '0x31'
+  category: nrc
+  title: NRC 0x7F：RID 0x8510 EOL Calibration 默认会话拒绝 (7F 31 7F)
+  ref: RID 0x8510 (Def=N)
+  kind: rid_default_rejected
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+  - name: 默认会话执行 RID 0x8510 -> NRC 0x7F
+    is_check: true
+    request: '3101851000'
+    expect: 7F317F
+- id: TC-130
+  module: '0x31'
+  category: nrc
+  title: NRC 0x7F：RID 0x8511 Aftermarket Calibration 默认会话拒绝 (7F 31 7F)
+  ref: RID 0x8511 (Def=N)
+  kind: rid_default_rejected
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+  - name: 默认会话执行 RID 0x8511 -> NRC 0x7F
+    is_check: true
+    request: '3101851100'
+    expect: 7F317F
+- id: TC-131
+  module: '0x31'
+  category: nrc
+  title: NRC 0x7F：RID 0x0203 Check Programming Preconditions 默认会话拒绝 (7F 31 7F)
+  ref: RID 0x0203 (Def=N)
+  kind: rid_default_rejected
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+  - name: 默认会话执行 RID 0x0203 -> NRC 0x7F
+    is_check: true
+    request: '31010203'
+    expect: 7F317F
+- id: TC-132
+  module: '0x31'
+  category: nrc
+  title: NRC 0x13（最小长度）：短包 31 / 31 01 / 31 01 02 -> 7F 31 13
+  ref: 0x31 NRC 13 (MinLen)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 短包 31 -> NRC 0x13
+    is_check: true
+    request: '31'
+    expect: 7F3113
+  - name: 短包 31 01 -> NRC 0x13
+    is_check: true
+    request: '3101'
+    expect: 7F3113
+  - name: 短包 31 01 02 -> NRC 0x13
+    is_check: true
+    request: '310102'
+    expect: 7F3113
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-133
+  module: '0x31'
+  category: nrc
+  title: NRC 0x12：不支持的子功能 (31 7F 02 03 -> 7F 31 12)
+  ref: 0x31 NRC 12
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 发 31 7F 02 03 -> NRC 0x12
+    is_check: true
+    request: 317F0203
+    expect: 7F3112
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-134
+  module: '0x31'
+  category: nrc
+  title: NRC 0x31：不支持的 RID (31 01 FF FE -> 7F 31 31)
+  ref: 0x31 NRC 31
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: App 级解锁
+    is_check: false
+    security_access: app
+  - name: 不存在 RID 31 01 FF FE -> NRC 0x31
+    is_check: true
+    request: 3101FFFE
+    expect: 7F3131
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-135
+  module: '0x31'
+  category: nrc
+  title: NRC 0x33：RID 0x8510 EOL Calibration 扩展会话未解锁拒绝 (7F 31 33)
+  ref: RID 0x8510 (Locked=N)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 未解锁执行 RID 0x8510 -> NRC 0x33
+    is_check: true
+    request: '3101851000'
+    expect: 7F3133
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-136
+  module: '0x31'
+  category: nrc
+  title: NRC 0x33：RID 0x8511 Aftermarket Calibration 扩展会话未解锁拒绝 (7F 31 33)
+  ref: RID 0x8511 (Locked=N)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 未解锁执行 RID 0x8511 -> NRC 0x33
+    is_check: true
+    request: '3101851100'
+    expect: 7F3133
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-137
+  module: '0x31'
+  category: nrc
+  title: NRC 0x13（总长度）：长包 31 01 0203 00 -> 7F 31 13
+  ref: 0x31 NRC 13 (TotalLen, RID 0x0203)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 长包 31 01 0203 00 -> NRC 0x13
+    is_check: true
+    request: '3101020300'
+    expect: 7F3113
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-138
+  module: '0x31'
+  category: nrc
+  title: NRC 0x24：未 Start 直接查询例程结果 (31 03 8510 -> 7F 31 24)
+  ref: 0x31 NRC 24 (RID 0x8510)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: App 级解锁
+    is_check: false
+    security_access: app
+  - name: 未 Start 直接发 31 03 8510 -> NRC 0x24
+    is_check: true
+    request: '31038510'
+    expect: 7F3124
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-139
+  module: '0x31'
+  category: nrc
+  title: NRC 0x22：例程执行前提条件不满足
+  ref: 0x31 NRC 22
+  kind: raw_nrc
+  enabled: false
+  skip_reason: 需构造例程前提条件不满足的外部信号状态
+  exec_order: 100
+  steps: []
+- id: TC-140
+  module: '0x31'
+  category: nrc
+  title: NRC 0x72：例程执行/写 NVM 失败 (GeneralProgrammingFailure)
+  ref: 0x31 NRC 72
+  kind: raw_nrc
+  enabled: false
+  skip_reason: 需硬件故障注入，常规台架不触发
+  exec_order: 100
+  steps: []
+- id: TC-141
+  module: '0x31'
+  category: positive
+  title: RID 0x8510 EOL Calibration (0x31 01) 正向执行
+  ref: RID 0x8510 sub=0x01
+  kind: rid_execute
+  enabled: false
+  skip_reason: 涉及摄像头硬件标定动作，默认关闭；台架需测标定时可开启
+  exec_order: 100
+  steps: []
+- id: TC-142
+  module: '0x31'
+  category: positive
+  title: RID 0x8510 EOL Calibration (0x31 03) 正向执行
+  ref: RID 0x8510 sub=0x03
+  kind: rid_execute
+  enabled: false
+  skip_reason: 涉及摄像头硬件标定动作，默认关闭；台架需测标定时可开启
+  exec_order: 100
+  steps: []
+- id: TC-143
+  module: '0x31'
+  category: positive
+  title: RID 0x8511 Aftermarket Calibration (0x31 01) 正向执行
+  ref: RID 0x8511 sub=0x01
+  kind: rid_execute
+  enabled: false
+  skip_reason: 涉及摄像头硬件标定动作，默认关闭；台架需测标定时可开启
+  exec_order: 100
+  steps: []
+- id: TC-144
+  module: '0x31'
+  category: positive
+  title: RID 0x8511 Aftermarket Calibration (0x31 03) 正向执行
+  ref: RID 0x8511 sub=0x03
+  kind: rid_execute
+  enabled: false
+  skip_reason: 涉及摄像头硬件标定动作，默认关闭；台架需测标定时可开启
+  exec_order: 100
+  steps: []
+- id: TC-145
+  module: '0x31'
+  category: positive
+  title: RID 0x0203 Check Programming Preconditions (0x31 01) 正向执行
+  ref: RID 0x0203 sub=0x01
+  kind: rid_execute
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 执行 RID 0x0203 (31 01 0203)
+    is_check: true
+    request: '31010203'
+    expect: '71010203'
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-146
+  module: '0x36_38'
+  category: nrc
+  title: NRC 0x7F：刷写传输服务 (0x36/0x37/0x38) 在扩展会话拒绝
+  ref: Service 0x36/0x37/0x38 (Prog Only)
+  kind: service_prog_only_rejected
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 扩展会话发 0x36 -> NRC 0x7F
+    is_check: true
+    request: '360100'
+    expect: 7F367F
+  - name: 扩展会话发 0x37 -> NRC 0x7F
+    is_check: true
+    request: '37'
+    expect: 7F377F
+  - name: 扩展会话发 0x38 -> NRC 0x7F
+    is_check: true
+    request: '3801'
+    expect: 7F387F
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-147
+  module: '0x36_38'
+  category: nrc
+  title: NRC 0x70/0x71/0x72/0x73：刷写传输过程异常 NRC（Bootloader 编程会话专用）
+  ref: 0x36/0x37/0x38 NRC 70/71/72/73
+  kind: raw_nrc
+  enabled: false
+  skip_reason: 需在 Bootloader 编程会话下按完整刷写流程测试
+  exec_order: 100
+  steps: []
+- id: TC-148
+  module: '0x3E'
+  category: nrc
+  title: NRC 0x13（最小长度）：短包 3E -> 7F 3E 13
+  ref: 0x3E NRC 13 (MinLen)
+  kind: raw_nrc
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: NRC 0x13（最小长度）：短包 3E -> 7F 3E 13
+    is_check: true
+    request: 3E
+    expect: 7F3E13
+- id: TC-149
+  module: '0x3E'
+  category: nrc
+  title: NRC 0x12：不支持的子功能 (3E 01 -> 7F 3E 12)
+  ref: 0x3E NRC 12
+  kind: raw_nrc
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: NRC 0x12：不支持的子功能 (3E 01 -> 7F 3E 12)
+    is_check: true
+    request: 3E01
+    expect: 7F3E12
+- id: TC-150
+  module: '0x3E'
+  category: nrc
+  title: NRC 0x13（总长度）：长包 3E 00 00 -> 7F 3E 13
+  ref: 0x3E NRC 13 (TotalLen)
+  kind: raw_nrc
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: NRC 0x13（总长度）：长包 3E 00 00 -> 7F 3E 13
+    is_check: true
+    request: 3E0000
+    expect: 7F3E13
+- id: TC-151
+  module: '0x3E'
+  category: functional
+  title: TesterPresent 功能寻址 (0x7DF 3E 00 -> 7E 00)
+  ref: 0x3E (P/F)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 功能寻址 3E 00 -> 7E 00
+    is_check: true
+    request: 3E00
+    expect: 7E00
+    addressing: functional
+- id: TC-152
+  module: '0x3E'
+  category: sprmib
+  title: SPRMIB 抑制肯定响应（物理 3E 80 & 功能寻址 3E 80 均无回复）
+  ref: 0x3E 00 (SPRMIB=Y)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 物理寻址 3E 80 无响应
+    is_check: true
+    request: 3E80
+    expect_no_response: true
+    timeout_ms: 250
+  - name: 功能寻址 3E 80 无响应
+    is_check: true
+    request: 3E80
+    expect_no_response: true
+    addressing: functional
+    timeout_ms: 250
+- id: TC-153
+  module: '0x3E'
+  category: positive
+  title: TesterPresent 物理寻址正响应 (3E 00 -> 7E 00)
+  ref: 0x3E 00
+  kind: tester_present_pos
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: TesterPresent 3E 00 -> 7E 00
+    is_check: true
+    request: 3E00
+    expect: 7E00
+    expect_len: 2
+- id: TC-154
+  module: '0x85'
+  category: nrc
+  title: NRC 0x7F：默认会话禁止 0x85 控制 DTC 设置 (85 02 -> 7F 85 7F)
+  ref: 0x85 (Def=N)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+  - name: 默认会话发 85 02 -> NRC 0x7F
+    is_check: true
+    request: '8502'
+    expect: 7F857F
+- id: TC-155
+  module: '0x85'
+  category: nrc
+  title: NRC 0x13（最小长度）：短包 85 -> 7F 85 13
+  ref: 0x85 NRC 13 (MinLen)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 短包 85 -> NRC 0x13
+    is_check: true
+    request: '85'
+    expect: 7F8513
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-156
+  module: '0x85'
+  category: nrc
+  title: NRC 0x12：不支持的子功能 (85 7F -> 7F 85 12)
+  ref: 0x85 NRC 12
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 发 85 7F -> NRC 0x12
+    is_check: true
+    request: 857F
+    expect: 7F8512
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-157
+  module: '0x85'
+  category: nrc
+  title: NRC 0x13（总长度）：长包 85 01 00 -> 7F 85 13
+  ref: 0x85 NRC 13 (TotalLen)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 长包 85 01 00 -> NRC 0x13
+    is_check: true
+    request: '850100'
+    expect: 7F8513
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-158
+  module: '0x85'
+  category: nrc
+  title: NRC 0x31：非法 DTCSettingControlOptionRecord 超范围
+  ref: 0x85 NRC 31
+  kind: raw_nrc
+  enabled: false
+  skip_reason: 仅在支持可选 DTCSettingControlOptionRecord 参数时适用
+  exec_order: 100
+  steps: []
+- id: TC-159
+  module: '0x85'
+  category: nrc
+  title: NRC 0x22：控制 DTC 设置前提条件不满足
+  ref: 0x85 NRC 22
+  kind: raw_nrc
+  enabled: false
+  skip_reason: 需构造不允许关闭 DTC 设置的外部车辆条件
+  exec_order: 100
+  steps: []
+- id: TC-160
+  module: '0x85'
+  category: functional
+  title: 功能寻址 85 02 关闭与 85 01 开启恢复
+  ref: 0x85 (P/F)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 功能寻址 85 02 -> C5 02
+    is_check: true
+    request: '8502'
+    expect: C502
+    addressing: functional
+  - name: 功能寻址 85 01 -> C5 01
+    is_check: true
+    request: '8501'
+    expect: C501
+    addressing: functional
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-161
+  module: '0x85'
+  category: sprmib
+  title: SPRMIB 抑制肯定响应 (85 82 / 85 81 -> 无响应)
+  ref: 0x85 (SPRMIB=Y)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 85 82 抑制肯定响应（无回复）
+    is_check: true
+    request: '8582'
+    expect_no_response: true
+    timeout_ms: 250
+  - name: 85 81 抑制肯定响应恢复（无回复）
+    is_check: true
+    request: '8581'
+    expect_no_response: true
+    timeout_ms: 250
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-162
+  module: '0x85'
+  category: positive
+  title: 扩展会话关闭/开启 DTC 设置 (85 02 -> C5 02, 85 01 -> C5 01)
+  ref: 0x85 01/02
+  kind: service_85_dtc_setting
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 扩展会话关闭 DTC 设置 85 02 -> C5 02
+    is_check: true
+    request: '8502'
+    expect: C502
+  - name: 扩展会话开启 DTC 设置 85 01 -> C5 01
+    is_check: true
+    request: '8501'
+    expect: C501
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-163
+  module: general_nrc
+  category: nrc
+  title: NRC 0x11：物理寻址不支持的服务 (AA 01 -> 7F AA 11)
+  ref: ISO 14229 NRC 11
+  kind: raw_nrc
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: NRC 0x11：物理寻址不支持的服务 (AA 01 -> 7F AA 11)
+    is_check: true
+    request: AA01
+    expect: 7FAA11
+- id: TC-164
+  module: general_nrc
+  category: functional
+  title: 功能寻址 NRC 抑制校验（0x7DF 触发 NRC 11/12/31/7E/7F 均应静默无回复）
+  ref: ISO 14229 Functional NRC Suppression
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+  - name: 功能寻址不支持服务 AA 01 (NRC 11 抑制)
+    is_check: true
+    request: AA01
+    expect_no_response: true
+    addressing: functional
+    timeout_ms: 200
+  - name: 功能寻址不支持子功能 10 7F (NRC 12 抑制)
+    is_check: true
+    request: 107F
+    expect_no_response: true
+    addressing: functional
+    timeout_ms: 200
+  - name: 功能寻址非法组号 14 12 34 56 (NRC 31 抑制)
+    is_check: true
+    request: '14123456'
+    expect_no_response: true
+    addressing: functional
+    timeout_ms: 200
+  - name: 功能寻址默认会话 10 02 (NRC 7E 抑制)
+    is_check: true
+    request: '1002'
+    expect_no_response: true
+    addressing: functional
+    timeout_ms: 200
+  - name: 功能寻址默认会话 85 02 (NRC 7F 抑制)
+    is_check: true
+    request: '8502'
+    expect_no_response: true
+    addressing: functional
+    timeout_ms: 200

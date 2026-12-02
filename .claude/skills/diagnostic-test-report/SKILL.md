@@ -1,0 +1,113 @@
+---
+name: diagnostic-test-report
+description: UDS 诊断测试报告全流程工作流（3 阶段同目录落盘）：阶段 1 解析诊断问卷生成待测项目清单（01_test_items.yaml/.md）→ 阶段 2 根据项目清单生成可执行测试用例（02_testcases.yaml）→ 阶段 3 调用 tools/DiagnosticTester 执行测试并输出 HTML + Excel + Markdown 三格式诊断测试报告及原始日志（run.log/result.csv/trace.blf）。当用户提到 诊断测试报告、生成测试报告、跑诊断报告、针对诊断问卷写测试报告、诊断回归报告 时使用，即使用户只提到其中某一个阶段。
+---
+
+# 诊断测试报告工作流（Diagnostic Test Report）
+
+本 skill 负责编排并调用 `tools/DiagnosticTester/DiagnosticTester.py report` 完成 UDS 诊断测试报告的**三阶段生成与执行**。
+
+## 核心约定
+
+1. **所有逻辑与执行脚本归口 `tools/DiagnosticTester/`**：skill 只负责参数确认、分阶段调度、结果审阅与交付汇报，不重写解析/测试/渲染脚本。
+2. **三阶段产物全部落在同一个目录 `<report_dir>`**（推荐路径：`tools/DiagnosticTester/reports/<项目名>/<日期或批次>/`，例如 `tools/DiagnosticTester/reports/j02/20261202_v4/`）：
+   ```text
+   <report_dir>/
+   ├── 01_test_items.yaml    # 阶段 1：测试项目清单（可人工编辑 enabled: true/false）
+   ├── 01_test_items.md      # 阶段 1：人读版测试项目清单（审阅确认用）
+   ├── 02_testcases.yaml     # 阶段 2：可执行测试用例集（可微调）
+   ├── run.log               # 阶段 3：UDS 收发流水日志
+   ├── result.csv            # 阶段 3：逐步骤原始结果表
+   ├── trace.blf             # 阶段 3：CAN 原始报文（CANoe 可回放）
+   ├── 03_results.json       # 阶段 3：结构化结果（支持离线重渲染）
+   ├── report.html           # 阶段 3：交互式 HTML 报告
+   ├── report.xlsx           # 阶段 3：多 Sheet Excel 交付报告
+   └── report.md             # 阶段 3：Markdown 汇总报告
+   ```
+3. **CAN 卡优先策略**：按 `tools/DiagnosticTester/README.md`，优先使用创芯卡配置（`configs/<项目>/<项目>_cx.yaml`），不可用时再切周立功卡（`_zlg.yaml`）。
+
+---
+
+## 阶段 0：确定输入（问卷、配置、输出目录）
+
+确认三项输入（缺省时按项目名自动定位）：
+
+| 输入 | 查找位置 | J02 示例 |
+| :--- | :--- | :--- |
+| 诊断问卷（`.xlsx`） | `tools/autosar_gen/Dcm_AutoGen/UDS_Diagnostic_Questionnaire/<项目>/` | `.../J02/UDS_Diagnostic_Questionnaire_J02.xlsx` |
+| 工具配置（`.yaml`） | `tools/DiagnosticTester/configs/<项目>/` | `tools/DiagnosticTester/configs/j02/j02_cx.yaml` |
+| 报告目录（`<report_dir>`） | `tools/DiagnosticTester/reports/<项目>/<YYYYMMDD>_<标签>/` | `tools/DiagnosticTester/reports/j02/20261202_baseline/` |
+
+---
+
+## 阶段 1：出测试项目清单（`report plan`）
+
+```powershell
+python tools/DiagnosticTester/DiagnosticTester.py report plan `
+  --questionnaire <问卷.xlsx> `
+  --dir <report_dir> `
+  --project <项目名>
+```
+
+- 产出 `<report_dir>/01_test_items.yaml` 与 `<report_dir>/01_test_items.md`。
+- **检查点**：向用户展示模块汇总与默认跳过项（如 600s 错密钥锁、硬件摄像头标定 RID），确认是否需要编辑 `01_test_items.yaml` 增减或启停测试项。
+
+---
+
+## 阶段 2：根据测试项目写对应 Case（`report gen`）
+
+```powershell
+python tools/DiagnosticTester/DiagnosticTester.py report gen `
+  --dir <report_dir> `
+  --config <config.yaml>
+```
+
+- 读取 `<report_dir>/01_test_items.yaml`，产出 `<report_dir>/02_testcases.yaml`。
+- 覆盖规则：
+  - 可写 DID 自动采用**备份原值 → 锁态拒绝 → 对应安全等级解锁 → 写入测试值 → 回读核对 → 恢复原值 → 回读确认**闭环，保护台架数据。
+  - `0x11 01/02` ECU 复位与 `0x10 02` 编程会话自动排在末尾，并自带重启等待与通讯恢复确认步骤。
+  - `0x28` / `0x85` 均配对恢复（`28 00` / `85 01`）。
+
+---
+
+## 阶段 3：上电 → 跑 Case 出三格式报告 → 下电（`report run` / `report render`）
+
+### 3.1 台架上电（必做）
+
+先确认程控电源串口（KORAD KA3005P 默认 `COM44`，漂移时按 `.claude/references/serial-port-identification.md` 查 `VID:PID=0416:5011`），上电并等待约 4 秒待 ECU 启动：
+
+```powershell
+python tools/PowerControl/power_control.py --port COM44 on
+Start-Sleep -Seconds 4
+```
+
+### 3.2 执行测试并生成三格式报告
+
+```powershell
+python tools/DiagnosticTester/DiagnosticTester.py report run `
+  --dir <report_dir> `
+  --config <config.yaml>
+```
+
+- 工具开头自带 ECU 连通性预检（发 `10 01`，不通则秒级中止报错）。
+- 可选参数：`--modules 0x10,0x22`（只跑指定服务，其余自动记 `SKIP`）。
+- 退出码：`0` 全通过；`1` 有 FAIL 或 TIMEOUT；`2` 配置/文件错误；`3` CAN 驱动/预检/传输异常。
+- 如需离线调整或重生成三格式报告（不重连硬件、无需上电）：
+  ```powershell
+  python tools/DiagnosticTester/DiagnosticTester.py report render --dir <report_dir>
+  ```
+
+### 3.3 台架下电（必做）
+
+无论测试全部通过还是有失败/异常，执行结束后统一给台架下电：
+
+```powershell
+python tools/PowerControl/power_control.py --port COM44 off
+```
+
+## 阶段 3 交付汇报
+
+向用户汇报：
+1. 总体汇总（PASS / FAIL / TIMEOUT / SKIP / 通过率 / 耗时）；
+2. 若有 FAIL/TIMEOUT 项，列出失败摘要与 NRC 含义；
+3. 给出同目录下 `report.html`、`report.xlsx`、`report.md` 及 `trace.blf` 的可点击链接。
