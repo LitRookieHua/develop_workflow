@@ -13,12 +13,32 @@ from openpyxl.utils import get_column_letter
 from .planner import CATEGORY_LABELS, MODULE_LABELS, service_sort_key
 
 
+def _sw_version_summary(meta: dict[str, Any]) -> str:
+    """拼装报告顶部醒目的软件版本摘要（优先显示手工 --sw-version + ECU 自动读取的软件版本 DID）。"""
+    parts = []
+    if meta.get("sw_version"):
+        parts.append(str(meta["sw_version"]))
+    ecu = meta.get("ecu_info") or {}
+    for key_prefix, tag in (
+        ("0xF289", "MCU编译时间"),
+        ("0xF195", "供应商SW"),
+        ("0xF189", "AppSW"),
+        ("0xF180", "BootSW"),
+    ):
+        for k, v in ecu.items():
+            if k.startswith(key_prefix) and v:
+                parts.append(f"{tag}:{v}")
+                break
+    return " / ".join(parts) if parts else "N/A"
+
+
 def _render_markdown(data: dict[str, Any]) -> str:
     meta = data["meta"]
     summary = data["summary"]
     env = meta.get("environment", {})
     ecu = meta.get("ecu_info", {})
     cases = data.get("cases", [])
+    sw_summary = _sw_version_summary(meta)
 
     lines = [
         f"# {meta.get('project', 'ECU')} UDS 诊断测试报告",
@@ -28,6 +48,7 @@ def _render_markdown(data: dict[str, Any]) -> str:
         "| 项目 | 内容 |",
         "| :--- | :--- |",
         f"| 项目名称 | **{meta.get('project', '')}** |",
+        f"| 软件版本 | `{sw_summary}` |",
         f"| 诊断问卷 | `{meta.get('questionnaire_file', '')}`（版本 `{meta.get('questionnaire_version', 'N/A')}`） |",
         f"| 执行时间 | {meta.get('executed_at', '')}（耗时 {meta.get('duration_s', 0)}s） |",
         f"| CAN 设备 | `{env.get('device', '')}` ch{env.get('channel', 0)} ({'CAN FD' if env.get('fd') else 'CAN'}, {env.get('baudrate', '')}/{env.get('data_baudrate', '')}) |",
@@ -158,6 +179,7 @@ def _render_html(data: dict[str, Any]) -> str:
     rate = summary["pass_rate"]
     bar_color = "#16a34a" if summary["fail"] == 0 and summary["timeout"] == 0 else ("#d97706" if rate >= 80 else "#dc2626")
 
+    sw_summary = _sw_version_summary(meta)
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -205,6 +227,7 @@ def _render_html(data: dict[str, Any]) -> str:
 <div class="wrap">
   <h1>{esc(meta.get('project', 'ECU'))} UDS 诊断测试报告</h1>
   <div class="sub">
+    软件版本：<code>{esc(sw_summary)}</code> ｜
     问卷：{esc(meta.get('questionnaire_file', ''))}（{esc(meta.get('questionnaire_version', 'N/A'))}） ｜
     执行时间：{esc(meta.get('executed_at', ''))} ｜ 总耗时：{meta.get('duration_s', 0)}s ｜
     原始日志：<code>run.log</code> / <code>result.csv</code> / <code>trace.blf</code>
@@ -308,6 +331,7 @@ def _render_excel(data: dict[str, Any], out_path: Path):
 
     info_rows = [
         ("项目名称", meta.get("project", "")),
+        ("软件版本", _sw_version_summary(meta)),
         ("诊断问卷", f"{meta.get('questionnaire_file', '')} ({meta.get('questionnaire_version', 'N/A')})"),
         ("执行时间", f"{meta.get('executed_at', '')} (耗时 {meta.get('duration_s', 0)}s)"),
         ("CAN 设备", f"{env.get('device', '')} ch{env.get('channel', 0)} ({'CAN FD' if env.get('fd') else 'CAN'}, {env.get('baudrate', '')}/{env.get('data_baudrate', '')})"),
@@ -384,12 +408,26 @@ def _render_excel(data: dict[str, Any], out_path: Path):
     wb.save(out_path)
 
 
+def _resolve_results_dir(target_dir: str | Path) -> Path:
+    """支持传入具体运行目录 (<dir>/runs/<ts>) 或报告根目录 (<dir>，自动取最新一次 runs 子目录)。"""
+    p = Path(target_dir).resolve()
+    if (p / "03_results.json").is_file():
+        return p
+    runs_dir = p / "runs"
+    if runs_dir.is_dir():
+        candidates = sorted(
+            (d for d in runs_dir.iterdir() if d.is_dir() and (d / "03_results.json").is_file()),
+            key=lambda d: d.name,
+        )
+        if candidates:
+            return candidates[-1]
+    raise FileNotFoundError(f"未找到执行结果文件 03_results.json：{p}（请先运行 report run）")
+
+
 def render_reports(report_dir: str | Path) -> tuple[Path, Path, Path]:
-    """阶段 3b 入口：读取 <report_dir>/03_results.json -> 生成 report.html / report.xlsx / report.md。"""
-    out = Path(report_dir).resolve()
+    """阶段 3b 入口：读取 03_results.json -> 生成 report.html / report.xlsx / report.md。"""
+    out = _resolve_results_dir(report_dir)
     res_path = out / "03_results.json"
-    if not res_path.is_file():
-        raise FileNotFoundError(f"未找到执行结果文件：{res_path}（请先运行 report run）")
 
     data = json.loads(res_path.read_text(encoding="utf-8"))
     html_path = out / "report.html"

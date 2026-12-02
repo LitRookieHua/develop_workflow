@@ -42,11 +42,13 @@ NRC_NAMES = {
 }
 
 _ECU_INFO_DIDS = {
-    "F187": "VW Spare Part Number",
-    "F189": "Application SW Version",
-    "F191": "ECU Hardware Number",
-    "F1A3": "ECU Hardware Version",
-    "F195": "Supplier SW Version",
+    "F289": "MCU 编译时间 (Build Time)",
+    "F195": "供应商软件版本 (Supplier SW)",
+    "F189": "客户应用软件版本 (App SW)",
+    "F180": "Boot 软件版本 (Boot SW)",
+    "F1A3": "硬件版本 (HW Version)",
+    "F187": "零件号 (Spare Part No.)",
+    "F191": "硬件号 (ECU HW No.)",
     "F190": "VIN",
 }
 
@@ -303,18 +305,37 @@ def _exec_single_step(
     }
 
 
+def _new_run_subdir(report_dir: Path) -> Path:
+    """在 <report_dir>/runs/<YYYYMMDD_HHMMSS>/ 建独立运行目录，每次运行往后追加不覆盖历史。"""
+    runs_root = report_dir / "runs"
+    runs_root.mkdir(parents=True, exist_ok=True)
+    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+    for i in range(100):
+        name = ts if i == 0 else f"{ts}_{i}"
+        d = runs_root / name
+        try:
+            d.mkdir(parents=False, exist_ok=False)
+            return d
+        except FileExistsError:
+            continue
+    raise RuntimeError(f"运行目录碰撞超过 100 个候选：{runs_root}")
+
+
 def run_report(
     report_dir: str | Path,
     cfg: dict[str, Any],
     driver: Any,
     config_path: str | Path | None = None,
     modules: list[str] | None = None,
+    sw_version: str | None = None,
 ) -> tuple[Path, dict[str, Any]]:
-    """阶段 3a 入口：执行 <report_dir>/02_testcases.yaml，落盘所有日志并生成三格式报告。"""
-    out = Path(report_dir).resolve()
-    tc_path = out / "02_testcases.yaml"
+    """阶段 3a 入口：执行 <report_dir>/02_testcases.yaml，产物追加落盘到 <report_dir>/runs/<时间戳>/ 并生成三格式报告。"""
+    base = Path(report_dir).resolve()
+    tc_path = base / "02_testcases.yaml"
     if not tc_path.is_file():
         raise FileNotFoundError(f"未找到阶段 2 测试用例：{tc_path}（请先运行 report gen）")
+
+    out = _new_run_subdir(base)
 
     with open(tc_path, "r", encoding="utf-8") as f:
         suite = yaml.safe_load(f)
@@ -360,6 +381,16 @@ def run_report(
                         f"Resp=0x{diag['response_id']:X}，设备={can_cfg['device']} ch{can_cfg['channel']}）。"
                         f"请检查台架上电、CAN 接线与通道配置。"
                     )
+                # 主动读取 ECU 核心软硬件版本 DID，确保即使用 --modules 只跑单个服务也有完整版本头
+                for did_h, label in _ECU_INFO_DIDS.items():
+                    v_res = uds.request(bytes.fromhex(f"22{did_h}"), timeout_ms=300)
+                    if (v_res.response is not None
+                            and v_res.response.hex().upper().startswith(f"62{did_h}")):
+                        raw_p = v_res.response[3:]
+                        txt = "".join(chr(b) if 32 <= b < 127 else "." for b in raw_p).rstrip("\x00 ")
+                        ecu_info[f"0x{did_h} {label}"] = txt or raw_p.hex().upper()
+                if ecu_info:
+                    rec.event("[Preflight] ECU 版本信息：" + " | ".join(f"{k}={v}" for k, v in ecu_info.items()))
 
             # 按 (exec_order, 原顺序) 执行：确保 0x11 复位与 0x10 02 编程会话在最后执行
             indexed_cases = list(enumerate(suite.get("cases", [])))
@@ -458,6 +489,7 @@ def run_report(
     report_data = {
         "meta": {
             **suite.get("meta", {}),
+            "sw_version": sw_version or "",
             "executed_at": started_at.strftime("%Y-%m-%d %H:%M:%S"),
             "duration_s": total_s,
             "report_dir": str(out),

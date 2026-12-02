@@ -231,7 +231,8 @@ def cmd_report_run(args):
     mods = [m.strip() for m in args.modules.split(",") if m.strip()] if args.modules else None
     try:
         res_p, data = run_report(
-            args.dir, cfg, driver, config_path=args.config, modules=mods
+            args.dir, cfg, driver, config_path=args.config,
+            modules=mods, sw_version=args.sw_version,
         )
     finally:
         driver.close()
@@ -240,6 +241,7 @@ def cmd_report_run(args):
     print(f"阶段 3 完成（{data['meta'].get('project', '')}）："
           f"PASS {s['pass']} / FAIL {s['fail']} / TIMEOUT {s['timeout']} / SKIP {s['skip']} "
           f"（通过率 {s['pass_rate']}%）")
+    print(f"  运行目录 ：{out}")
     print(f"  HTML 报告：{out / 'report.html'}")
     print(f"  Excel报告：{out / 'report.xlsx'}")
     print(f"  MD   报告：{out / 'report.md'}")
@@ -366,7 +368,8 @@ def main(argv=None):
     p_rr = rep_sub.add_parser("run", help="阶段3：执行 02_testcases.yaml 并输出 HTML/Excel/MD 报告")
     p_rr.add_argument("--dir", required=True, help="报告工作目录（含 02_testcases.yaml）")
     p_rr.add_argument("--config", required=True, help="项目配置 yaml")
-    p_rr.add_argument("--modules", default=None, help="仅执行指定模块，逗号分隔（如 session_comm,did_read）")
+    p_rr.add_argument("--modules", default=None, help="仅执行指定模块，逗号分隔（如 0x10,0x22）")
+    p_rr.add_argument("--sw-version", default=None, help="可选：手动补充软件版本号/分支/构建号，与 ECU 版本 DID 一并写入报告头")
     p_rr.set_defaults(func=cmd_report_run)
 
     p_rnd = rep_sub.add_parser("render", help="离线重新渲染 HTML/Excel/MD 报告（读取 03_results.json）")

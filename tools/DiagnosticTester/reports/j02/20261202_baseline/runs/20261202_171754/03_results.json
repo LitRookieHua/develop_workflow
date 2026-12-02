@@ -16,9 +16,10 @@
     "case_count": 164,
     "enabled_cases": 144,
     "total_steps": 390,
-    "executed_at": "2026-12-02 15:58:01",
-    "duration_s": 80.4,
-    "report_dir": "D:\\Workspace\\01_Projects\\02_Src\\11_AI\\develop_workflow\\tools\\DiagnosticTester\\reports\\j02\\20261202_baseline",
+    "sw_version": "",
+    "executed_at": "2026-12-02 17:17:55",
+    "duration_s": 80.44,
+    "report_dir": "D:\\Workspace\\01_Projects\\02_Src\\11_AI\\develop_workflow\\tools\\DiagnosticTester\\reports\\j02\\20261202_baseline\\runs\\20261202_171754",
     "environment": {
       "device": "CX-USBCANFD",
       "channel": 0,
@@ -30,22 +31,24 @@
       "functional_id": "0x7DF"
     },
     "ecu_info": {
-      "0xF187 VW Spare Part Number": "JP2980653",
-      "0xF189 Application SW Version": "D001",
-      "0xF191 ECU Hardware Number": "JP2980653",
-      "0xF1A3 ECU Hardware Version": "H01",
-      "0xF190 VIN": "-----------------",
-      "0xF195 Supplier SW Version": "I210v2"
+      "0xF289 MCU 编译时间 (Build Time)": "2026-12-01 19:50",
+      "0xF195 供应商软件版本 (Supplier SW)": "I210v2",
+      "0xF189 客户应用软件版本 (App SW)": "D001",
+      "0xF180 Boot 软件版本 (Boot SW)": "0001",
+      "0xF1A3 硬件版本 (HW Version)": "H01",
+      "0xF187 零件号 (Spare Part No.)": "JP2980653",
+      "0xF191 硬件号 (ECU HW No.)": "JP2980653",
+      "0xF190 VIN": "-----------------"
     }
   },
   "summary": {
     "total": 164,
-    "pass": 133,
-    "fail": 11,
+    "pass": 134,
+    "fail": 10,
     "timeout": 0,
     "skip": 20,
     "executed": 144,
-    "pass_rate": 92.4,
+    "pass_rate": 93.1,
     "modules": [
       {
         "module": "0x10",
@@ -60,8 +63,8 @@
         "module": "0x11",
         "label": "0x11 ECU 复位 (ECUReset)",
         "total": 9,
-        "pass": 6,
-        "fail": 2,
+        "pass": 7,
+        "fail": 1,
         "timeout": 0,
         "skip": 1
       },
@@ -175,7 +178,7 @@
       "ref": "0x10 NRC 13 (MinLen)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 121.4,
+      "elapsed_ms": 121.7,
       "summary_req": "10",
       "summary_expect": "7F1013",
       "summary_resp": "7F1013",
@@ -194,7 +197,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -208,7 +211,7 @@
       "ref": "0x10 NRC 12",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 124.8,
+      "elapsed_ms": 144.5,
       "summary_req": "107F",
       "summary_expect": "7F1012",
       "summary_resp": "7F1012",
@@ -227,7 +230,7 @@
           "decoded": "NRC 0x12 (subFunctionNotSupported)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -241,7 +244,7 @@
       "ref": "0x10 NRC 12>13",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 115.0,
+      "elapsed_ms": 128.6,
       "summary_req": "107F00",
       "summary_expect": "7F1012",
       "summary_resp": "7F1012",
@@ -260,7 +263,7 @@
           "decoded": "NRC 0x12 (subFunctionNotSupported)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 32.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -274,7 +277,7 @@
       "ref": "0x10 02 (Def=N)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 239.2,
+      "elapsed_ms": 245.5,
       "summary_req": "1002",
       "summary_expect": "7F107E",
       "summary_resp": "7F107E",
@@ -293,7 +296,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -308,7 +311,7 @@
           "decoded": "NRC 0x7E (subFunctionNotSupportedInActiveSession)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 0.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -322,7 +325,7 @@
       "ref": "0x10 NRC 13 (TotalLen)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 127.2,
+      "elapsed_ms": 123.2,
       "summary_req": "100100",
       "summary_expect": "7F1013",
       "summary_resp": "7F1013",
@@ -341,7 +344,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -372,7 +375,7 @@
       "ref": "0x10 (P/F)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 364.1,
+      "elapsed_ms": 361.8,
       "summary_req": "1003",
       "summary_expect": "5003",
       "summary_resp": "5003003201F4",
@@ -391,7 +394,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -406,7 +409,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 0.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -421,7 +424,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -435,7 +438,7 @@
       "ref": "0x10 (SPRMIB=Y)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 828.8,
+      "elapsed_ms": 843.2,
       "summary_req": "1083",
       "summary_expect": "(无响应)",
       "summary_resp": "",
@@ -454,7 +457,7 @@
           "decoded": "",
           "verdict": "PASS",
           "note": "按预期无响应",
-          "elapsed_ms": 266.0,
+          "elapsed_ms": 265.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -469,7 +472,7 @@
           "decoded": "",
           "verdict": "PASS",
           "note": "按预期无响应",
-          "elapsed_ms": 250.0,
+          "elapsed_ms": 266.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -484,7 +487,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -498,7 +501,7 @@
       "ref": "0x10 01 / DcmDspSession",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 125.3,
+      "elapsed_ms": 125.6,
       "summary_req": "1001",
       "summary_expect": "5001 (6B)",
       "summary_resp": "5001003201F4",
@@ -517,7 +520,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -531,7 +534,7 @@
       "ref": "0x10 03 / DcmDspSession",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 249.1,
+      "elapsed_ms": 249.9,
       "summary_req": "1003",
       "summary_expect": "5003 (6B)",
       "summary_resp": "5003003201F4",
@@ -550,7 +553,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -565,7 +568,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -579,7 +582,7 @@
       "ref": "0x10 / DID 0xF186",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 677.2,
+      "elapsed_ms": 610.4,
       "summary_req": "22F186",
       "summary_expect": "62F18603 (4B)",
       "summary_resp": "62F18603",
@@ -598,7 +601,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -613,7 +616,7 @@
           "decoded": "4B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -628,7 +631,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -643,7 +646,7 @@
           "decoded": "4B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -658,7 +661,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -672,7 +675,7 @@
       "ref": "0x10 02 (Ext=Y)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 3674.1,
+      "elapsed_ms": 3670.9,
       "summary_req": "1002",
       "summary_expect": "5002",
       "summary_resp": "5002003201F4",
@@ -691,7 +694,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -706,7 +709,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -721,7 +724,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -735,7 +738,7 @@
       "ref": "0x10 S3Server=5000ms",
       "verdict": "FAIL",
       "skip_reason": "",
-      "elapsed_ms": 5930.3,
+      "elapsed_ms": 5943.5,
       "summary_req": "2703",
       "summary_expect": "7F277F",
       "summary_resp": "7F277E",
@@ -754,7 +757,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -813,7 +816,7 @@
       "ref": "0x11 (Def=N)",
       "verdict": "FAIL",
       "skip_reason": "",
-      "elapsed_ms": 250.0,
+      "elapsed_ms": 240.8,
       "summary_req": "1101",
       "summary_expect": "7F117F",
       "summary_resp": "7F117E",
@@ -832,7 +835,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -847,7 +850,7 @@
           "decoded": "NRC 0x7E (subFunctionNotSupportedInActiveSession)",
           "verdict": "FAIL",
           "note": "期望前缀 7F117F，实际 7F117E",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -861,7 +864,7 @@
       "ref": "0x11 NRC 13 (MinLen)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 501.5,
+      "elapsed_ms": 499.7,
       "summary_req": "11",
       "summary_expect": "7F1113",
       "summary_resp": "7F1113",
@@ -925,7 +928,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -939,7 +942,7 @@
       "ref": "0x11 NRC 12",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 502.1,
+      "elapsed_ms": 514.0,
       "summary_req": "117F",
       "summary_expect": "7F1112",
       "summary_resp": "7F1112",
@@ -988,7 +991,7 @@
           "decoded": "NRC 0x12 (subFunctionNotSupported)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -1003,7 +1006,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -1017,7 +1020,7 @@
       "ref": "0x11 NRC 13 (TotalLen)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 506.2,
+      "elapsed_ms": 523.6,
       "summary_req": "110100",
       "summary_expect": "7F1113",
       "summary_resp": "7F1113",
@@ -1036,7 +1039,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -1066,7 +1069,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -1081,7 +1084,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -1095,7 +1098,7 @@
       "ref": "0x11 (Locked=N)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 372.0,
+      "elapsed_ms": 365.9,
       "summary_req": "1101",
       "summary_expect": "7F1133",
       "summary_resp": "7F1133",
@@ -1114,7 +1117,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -1129,7 +1132,7 @@
           "decoded": "NRC 0x33 (securityAccessDenied)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -1144,7 +1147,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -1173,15 +1176,15 @@
       "category": "sprmib",
       "title": "SPRMIB 抑制肯定响应 (11 81 无响应复位并恢复通讯，末尾执行)",
       "ref": "0x11 01 (SPRMIB=Y)",
-      "verdict": "FAIL",
+      "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 5206.9,
-      "summary_req": "1181",
-      "summary_expect": "(无响应)",
-      "summary_resp": "5101",
+      "elapsed_ms": 5197.8,
+      "summary_req": "1001",
+      "summary_expect": "5001",
+      "summary_resp": "5001003201F4",
       "summary_nrc": "",
-      "summary_decoded": "2B",
-      "summary_note": "预期无响应，实际收到 5101",
+      "summary_decoded": "6B",
+      "summary_note": "",
       "steps": [
         {
           "seq": 384,
@@ -1194,7 +1197,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -1209,7 +1212,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -1222,9 +1225,9 @@
           "response": "5101",
           "nrc": "",
           "decoded": "2B",
-          "verdict": "FAIL",
-          "note": "预期无响应，实际收到 5101",
-          "elapsed_ms": 812.0,
+          "verdict": "PASS",
+          "note": "经 1 次 NRC 0x78 后按 ISO 14229 返回肯定响应 5101",
+          "elapsed_ms": 828.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -1239,7 +1242,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -1253,7 +1256,7 @@
       "ref": "0x11 01",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 5213.4,
+      "elapsed_ms": 5219.5,
       "summary_req": "1001",
       "summary_expect": "5001",
       "summary_resp": "5001003201F4",
@@ -1272,7 +1275,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -1317,7 +1320,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -1331,7 +1334,7 @@
       "ref": "0x11 02",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 5206.0,
+      "elapsed_ms": 5207.9,
       "summary_req": "1001",
       "summary_expect": "5001",
       "summary_resp": "5001003201F4",
@@ -1350,7 +1353,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 0.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -1365,7 +1368,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -1395,7 +1398,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -1409,7 +1412,7 @@
       "ref": "0x14 NRC 13 (MinLen)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 119.2,
+      "elapsed_ms": 114.2,
       "summary_req": "14FF",
       "summary_expect": "7F1413",
       "summary_resp": "7F1413",
@@ -1428,7 +1431,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 0.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -1442,7 +1445,7 @@
       "ref": "0x14 NRC 13 (TotalLen)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 125.5,
+      "elapsed_ms": 124.9,
       "summary_req": "14FFFFFF0000",
       "summary_expect": "7F1413",
       "summary_resp": "7F1413",
@@ -1461,7 +1464,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -1475,7 +1478,7 @@
       "ref": "0x14 NRC 31",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 126.8,
+      "elapsed_ms": 134.4,
       "summary_req": "14123456",
       "summary_expect": "7F1431",
       "summary_resp": "7F1431",
@@ -1494,7 +1497,7 @@
           "decoded": "NRC 0x31 (requestOutOfRange)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -1542,7 +1545,7 @@
       "ref": "0x14 (P/F)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 398.5,
+      "elapsed_ms": 396.8,
       "summary_req": "14FFFFFF",
       "summary_expect": "54",
       "summary_resp": "54",
@@ -1561,7 +1564,7 @@
           "decoded": "1B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 110.0,
+          "elapsed_ms": 109.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -1575,7 +1578,7 @@
       "ref": "0x14",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 385.7,
+      "elapsed_ms": 384.4,
       "summary_req": "14FFFFFF",
       "summary_expect": "54",
       "summary_resp": "54",
@@ -1608,7 +1611,7 @@
       "ref": "0x19 NRC 13 (MinLen)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 125.2,
+      "elapsed_ms": 124.8,
       "summary_req": "19",
       "summary_expect": "7F1913",
       "summary_resp": "7F1913",
@@ -1627,7 +1630,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -1641,7 +1644,7 @@
       "ref": "0x19 NRC 12",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 114.1,
+      "elapsed_ms": 115.8,
       "summary_req": "197F",
       "summary_expect": "7F1912",
       "summary_resp": "7F1912",
@@ -1660,7 +1663,7 @@
           "decoded": "NRC 0x12 (subFunctionNotSupported)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 0.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -1674,7 +1677,7 @@
       "ref": "0x19 NRC 13 (TotalLen)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 241.5,
+      "elapsed_ms": 240.9,
       "summary_req": "19020900",
       "summary_expect": "7F1913",
       "summary_resp": "7F1913",
@@ -1693,7 +1696,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -1708,7 +1711,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -1722,7 +1725,7 @@
       "ref": "0x19 04/06 NRC 31",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 260.7,
+      "elapsed_ms": 270.8,
       "summary_req": "1906123456FF",
       "summary_expect": "7F1931",
       "summary_resp": "7F1931",
@@ -1741,7 +1744,7 @@
           "decoded": "NRC 0x31 (requestOutOfRange)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 47.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -1770,7 +1773,7 @@
       "ref": "0x19 01",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 187.7,
+      "elapsed_ms": 187.4,
       "summary_req": "1901FF",
       "summary_expect": "5901 (6B)",
       "summary_resp": "5901FF010026",
@@ -1789,7 +1792,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 93.0,
+          "elapsed_ms": 78.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -1803,7 +1806,7 @@
       "ref": "0x19 02",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 178.7,
+      "elapsed_ms": 177.6,
       "summary_req": "190209",
       "summary_expect": "5902",
       "summary_resp": "5902FF",
@@ -1836,7 +1839,7 @@
       "ref": "0x19 0A",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 627.2,
+      "elapsed_ms": 629.4,
       "summary_req": "190A",
       "summary_expect": "590A",
       "summary_resp": "590AFF9B8017009B8116009B8255509B8355509B8455509B8555509B865400D5808850D5818800D5828750D5838350D5848250D5858750D5868350D5878250D5888750D5898350D58A8250D58B8750D58C8350D58D8250D58E8750D58F8350D5908250D5918750D5928350D5938250D5948750D5958350D5968250D5978750D5988350D5998250D59A8750D59B8350D59C8250D59D8750D59E8350D59F8250D5A08750D5A18350D5A28250",
@@ -1869,7 +1872,7 @@
       "ref": "0x22 NRC 13 (MinLen)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 237.6,
+      "elapsed_ms": 250.6,
       "summary_req": "22F1",
       "summary_expect": "7F2213",
       "summary_resp": "7F2213",
@@ -1888,7 +1891,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -1903,7 +1906,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 0.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -1917,7 +1920,7 @@
       "ref": "0x22 NRC 31",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 125.3,
+      "elapsed_ms": 116.3,
       "summary_req": "22FFFE",
       "summary_expect": "7F2231",
       "summary_resp": "7F2231",
@@ -1950,7 +1953,7 @@
       "ref": "DID 0xF15A (Support $22=No)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 115.4,
+      "elapsed_ms": 126.5,
       "summary_req": "22F15A",
       "summary_expect": "7F2231",
       "summary_resp": "7F2231",
@@ -2017,7 +2020,7 @@
       "ref": "0x22 NRC 14",
       "verdict": "FAIL",
       "skip_reason": "",
-      "elapsed_ms": 123.5,
+      "elapsed_ms": 114.1,
       "summary_req": "222A0D2A0E2A0F2A0BF195F2892A0CF19E2A1DF18C2A0D2A0E2A0F2A0BF195F2892A0CF19E2A1DF18C",
       "summary_expect": "7F2214",
       "summary_resp": "7F2213",
@@ -2036,7 +2039,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "FAIL",
           "note": "期望前缀 7F2214，实际 7F2213",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -2050,10 +2053,10 @@
       "ref": "DID 0x2A0B (iMotionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 126.2,
+      "elapsed_ms": 127.0,
       "summary_req": "222A0B",
       "summary_expect": "622A0B (53B)",
-      "summary_resp": "622A0B0498049A01F2014B00B300080005043A00000000000000000000000000000000000000000000000000000000000000000000",
+      "summary_resp": "622A0B049C049C01F2014B00B300080005043800000000000000000000000000000000000000000000000000000000000000000000",
       "summary_nrc": "",
       "summary_decoded": "50B",
       "summary_note": "",
@@ -2064,12 +2067,12 @@
           "addressing": "physical",
           "request": "222A0B",
           "expect": "622A0B (53B)",
-          "response": "622A0B0498049A01F2014B00B300080005043A00000000000000000000000000000000000000000000000000000000000000000000",
+          "response": "622A0B049C049C01F2014B00B300080005043800000000000000000000000000000000000000000000000000000000000000000000",
           "nrc": "",
           "decoded": "50B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": "2A0B"
         }
@@ -2083,10 +2086,10 @@
       "ref": "DID 0x2A0C (iMotionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 113.6,
+      "elapsed_ms": 115.7,
       "summary_req": "222A0C",
       "summary_expect": "622A0C (33B)",
-      "summary_resp": "622A0C0B540C210C600BFE0CE5EC78EC7800000000000000000000000000000000",
+      "summary_resp": "622A0C0AF00C0F0C3A0BEB0CC7EC78EC7800000000000000000000000000000000",
       "summary_nrc": "",
       "summary_decoded": "30B",
       "summary_note": "",
@@ -2097,12 +2100,12 @@
           "addressing": "physical",
           "request": "222A0C",
           "expect": "622A0C (33B)",
-          "response": "622A0C0B540C210C600BFE0CE5EC78EC7800000000000000000000000000000000",
+          "response": "622A0C0AF00C0F0C3A0BEB0CC7EC78EC7800000000000000000000000000000000",
           "nrc": "",
           "decoded": "30B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": "2A0C"
         }
@@ -2116,7 +2119,7 @@
       "ref": "DID 0x2A0D (iMotionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 155.9,
+      "elapsed_ms": 157.6,
       "summary_req": "222A0D",
       "summary_expect": "622A0D (228B)",
       "summary_resp": "622A0D000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
@@ -2135,7 +2138,7 @@
           "decoded": "225B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 62.0,
+          "elapsed_ms": 46.0,
           "is_check": true,
           "did_hex": "2A0D"
         }
@@ -2149,7 +2152,7 @@
       "ref": "DID 0x2A0E (iMotionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 146.3,
+      "elapsed_ms": 147.0,
       "summary_req": "222A0E",
       "summary_expect": "622A0E (228B)",
       "summary_resp": "622A0E000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
@@ -2182,7 +2185,7 @@
       "ref": "DID 0x2A0F (iMotionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 156.9,
+      "elapsed_ms": 157.5,
       "summary_req": "222A0F",
       "summary_expect": "622A0F (228B)",
       "summary_resp": "622A0F000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
@@ -2201,7 +2204,7 @@
           "decoded": "225B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 47.0,
+          "elapsed_ms": 63.0,
           "is_check": true,
           "did_hex": "2A0F"
         }
@@ -2215,7 +2218,7 @@
       "ref": "DID 0x2A18 (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 116.9,
+      "elapsed_ms": 126.2,
       "summary_req": "222A18",
       "summary_expect": "622A18 (15B)",
       "summary_resp": "622A18000000000000000000000000",
@@ -2234,7 +2237,7 @@
           "decoded": "ASCII \"............\" (12B)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": "2A18"
         }
@@ -2248,7 +2251,7 @@
       "ref": "DID 0x2A1D (iMotionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 125.4,
+      "elapsed_ms": 124.6,
       "summary_req": "222A1D",
       "summary_expect": "622A1D (28B)",
       "summary_resp": "622A1D00000000000000000000000000000000000000000000000000",
@@ -2281,7 +2284,7 @@
       "ref": "DID 0xF289 (iMotionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 115.3,
+      "elapsed_ms": 114.9,
       "summary_req": "22F289",
       "summary_expect": "62F289 (35B)",
       "summary_resp": "62F289323032362D31322D30312031393A353020202020202020202020202020202020",
@@ -2300,7 +2303,7 @@
           "decoded": "ASCII \"2026-12-01 19:50\" (32B)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": "F289"
         }
@@ -2314,7 +2317,7 @@
       "ref": "DID 0xF19E (VersionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 126.7,
+      "elapsed_ms": 125.5,
       "summary_req": "22F19E",
       "summary_expect": "62F19E (29B)",
       "summary_resp": "62F19E45565F4D464B494D202020202020202020202020202020202020",
@@ -2333,7 +2336,7 @@
           "decoded": "ASCII \"EV_MFKIM\" (26B)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": "F19E"
         }
@@ -2347,7 +2350,7 @@
       "ref": "DID 0xF1A2 (VersionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 116.6,
+      "elapsed_ms": 114.0,
       "summary_req": "22F1A2",
       "summary_expect": "62F1A2 (6B)",
       "summary_resp": "62F1A2303031",
@@ -2366,7 +2369,7 @@
           "decoded": "ASCII \"001\" (3B)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": "F1A2"
         }
@@ -2380,7 +2383,7 @@
       "ref": "DID 0xF187 (VersionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 125.2,
+      "elapsed_ms": 126.0,
       "summary_req": "22F187",
       "summary_expect": "62F187 (14B)",
       "summary_resp": "62F1874A50323938303635332020",
@@ -2399,7 +2402,7 @@
           "decoded": "ASCII \"JP2980653\" (11B)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": "F187"
         }
@@ -2413,7 +2416,7 @@
       "ref": "DID 0xF15B (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 116.7,
+      "elapsed_ms": 125.6,
       "summary_req": "22F15B",
       "summary_expect": "62F15B (13B)",
       "summary_resp": "62F15B00000000000000000000",
@@ -2432,7 +2435,7 @@
           "decoded": "10B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": "F15B"
         }
@@ -2446,7 +2449,7 @@
       "ref": "DID 0xF189 (VersionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 125.7,
+      "elapsed_ms": 123.1,
       "summary_req": "22F189",
       "summary_expect": "62F189 (7B)",
       "summary_resp": "62F18944303031",
@@ -2479,7 +2482,7 @@
       "ref": "DID 0xF191 (VersionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 114.7,
+      "elapsed_ms": 125.2,
       "summary_req": "22F191",
       "summary_expect": "62F191 (14B)",
       "summary_resp": "62F1914A50323938303635332020",
@@ -2498,7 +2501,7 @@
           "decoded": "ASCII \"JP2980653\" (11B)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": "F191"
         }
@@ -2512,7 +2515,7 @@
       "ref": "DID 0xF197 (VersionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 125.0,
+      "elapsed_ms": 123.5,
       "summary_req": "22F197",
       "summary_expect": "62F197 (16B)",
       "summary_resp": "62F1974D464B20202020202020202020",
@@ -2531,7 +2534,7 @@
           "decoded": "ASCII \"MFK\" (13B)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": "F197"
         }
@@ -2545,7 +2548,7 @@
       "ref": "DID 0xF1A3 (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 115.2,
+      "elapsed_ms": 122.9,
       "summary_req": "22F1A3",
       "summary_expect": "62F1A3 (6B)",
       "summary_resp": "62F1A3483031",
@@ -2564,7 +2567,7 @@
           "decoded": "ASCII \"H01\" (3B)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": "F1A3"
         }
@@ -2578,7 +2581,7 @@
       "ref": "DID 0xF1D5 (VersionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 126.2,
+      "elapsed_ms": 124.8,
       "summary_req": "22F1D5",
       "summary_expect": "62F1D5 (8B)",
       "summary_resp": "62F1D50000000060",
@@ -2597,7 +2600,7 @@
           "decoded": "5B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": "F1D5"
         }
@@ -2611,7 +2614,7 @@
       "ref": "DID 0xF186 (DynamicDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 114.7,
+      "elapsed_ms": 124.6,
       "summary_req": "22F186",
       "summary_expect": "62F186 (4B)",
       "summary_resp": "62F18601",
@@ -2630,7 +2633,7 @@
           "decoded": "1B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": "F186"
         }
@@ -2644,7 +2647,7 @@
       "ref": "DID 0xF190 (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 126.2,
+      "elapsed_ms": 116.3,
       "summary_req": "22F190",
       "summary_expect": "62F190 (20B)",
       "summary_resp": "62F1902D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D",
@@ -2663,7 +2666,7 @@
           "decoded": "ASCII \"-----------------\" (17B)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": "F190"
         }
@@ -2677,7 +2680,7 @@
       "ref": "DID 0xF18C (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 115.9,
+      "elapsed_ms": 126.3,
       "summary_req": "22F18C",
       "summary_expect": "62F18C (23B)",
       "summary_resp": "62F18C0000000000000000000000000000000000000000",
@@ -2696,7 +2699,7 @@
           "decoded": "ASCII \"....................\" (20B)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 32.0,
           "is_check": true,
           "did_hex": "F18C"
         }
@@ -2710,7 +2713,7 @@
       "ref": "DID 0x2EE2 (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 124.4,
+      "elapsed_ms": 126.6,
       "summary_req": "222EE2",
       "summary_expect": "622EE2 (14B)",
       "summary_resp": "622EE20000000000000000000000",
@@ -2743,7 +2746,7 @@
       "ref": "DID 0xF192 (VersionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 126.1,
+      "elapsed_ms": 123.3,
       "summary_req": "22F192",
       "summary_expect": "62F192 (7B)",
       "summary_resp": "62F192494A4831",
@@ -2776,7 +2779,7 @@
       "ref": "DID 0xF193 (DynamicDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 125.9,
+      "elapsed_ms": 115.0,
       "summary_req": "22F193",
       "summary_expect": "62F193 (7B)",
       "summary_resp": "62F19348303120",
@@ -2842,7 +2845,7 @@
       "ref": "DID 0xF195 (VersionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 116.7,
+      "elapsed_ms": 125.7,
       "summary_req": "22F195",
       "summary_expect": "62F195 (51B)",
       "summary_resp": "62F195493231307632202020202020202020202020202020202020202020202020202020202020202020202020202020202020",
@@ -2875,7 +2878,7 @@
       "ref": "DID 0xF180 (VersionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 118.5,
+      "elapsed_ms": 125.9,
       "summary_req": "22F180",
       "summary_expect": "62F180 (7B)",
       "summary_resp": "62F18030303031",
@@ -2908,7 +2911,7 @@
       "ref": "DID 0xF1DF (DynamicDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 126.3,
+      "elapsed_ms": 125.9,
       "summary_req": "22F1DF",
       "summary_expect": "62F1DF (4B)",
       "summary_resp": "62F1DF40",
@@ -2941,7 +2944,7 @@
       "ref": "DID 0xF1E9 (VersionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 115.0,
+      "elapsed_ms": 124.5,
       "summary_req": "22F1E9",
       "summary_expect": "62F1E9 (7B)",
       "summary_resp": "62F1E931303030",
@@ -2974,7 +2977,7 @@
       "ref": "DID 0xF1E8 (VersionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 124.7,
+      "elapsed_ms": 125.5,
       "summary_req": "22F1E8",
       "summary_expect": "62F1E8 (7B)",
       "summary_resp": "62F1E831303030",
@@ -2993,7 +2996,7 @@
           "decoded": "ASCII \"1000\" (4B)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": "F1E8"
         }
@@ -3007,7 +3010,7 @@
       "ref": "DID 0x4635 (VersionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 124.7,
+      "elapsed_ms": 115.3,
       "summary_req": "224635",
       "summary_expect": "624635 (5B)",
       "summary_resp": "6246350100",
@@ -3026,7 +3029,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": "4635"
         }
@@ -3040,7 +3043,7 @@
       "ref": "DID 0x019C (iMotionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 116.2,
+      "elapsed_ms": 126.7,
       "summary_req": "22019C",
       "summary_expect": "62019C (4B)",
       "summary_resp": "62019C00",
@@ -3059,7 +3062,7 @@
           "decoded": "1B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": "019C"
         }
@@ -3073,7 +3076,7 @@
       "ref": "DID 0x2B37 (iMotionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 125.1,
+      "elapsed_ms": 114.4,
       "summary_req": "222B37",
       "summary_expect": "622B37 (4B)",
       "summary_resp": "622B3700",
@@ -3092,7 +3095,7 @@
           "decoded": "1B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": "2B37"
         }
@@ -3106,7 +3109,7 @@
       "ref": "DID 0x2B38 (iMotionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 114.3,
+      "elapsed_ms": 124.3,
       "summary_req": "222B38",
       "summary_expect": "622B38 (4B)",
       "summary_resp": "622B3800",
@@ -3125,7 +3128,7 @@
           "decoded": "1B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": "2B38"
         }
@@ -3139,7 +3142,7 @@
       "ref": "DID 0x2B39 (iMotionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 124.1,
+      "elapsed_ms": 115.5,
       "summary_req": "222B39",
       "summary_expect": "622B39 (4B)",
       "summary_resp": "622B3900",
@@ -3172,7 +3175,7 @@
       "ref": "DID 0x04FC (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 125.5,
+      "elapsed_ms": 127.3,
       "summary_req": "2204FC",
       "summary_expect": "6204FC (6B)",
       "summary_resp": "6204FCFFFFFF",
@@ -3191,7 +3194,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": "04FC"
         }
@@ -3205,7 +3208,7 @@
       "ref": "DID 0x04FE (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 125.1,
+      "elapsed_ms": 114.1,
       "summary_req": "2204FE",
       "summary_expect": "6204FE (6B)",
       "summary_resp": "6204FE000000",
@@ -3238,7 +3241,7 @@
       "ref": "DID 0x2B20 (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 126.1,
+      "elapsed_ms": 125.4,
       "summary_req": "222B20",
       "summary_expect": "622B20 (18B)",
       "summary_resp": "622B20000000000000000000000000000000",
@@ -3257,7 +3260,7 @@
           "decoded": "15B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": "2B20"
         }
@@ -3271,7 +3274,7 @@
       "ref": "DID 0x2B21 (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 124.5,
+      "elapsed_ms": 124.8,
       "summary_req": "222B21",
       "summary_expect": "622B21 (18B)",
       "summary_resp": "622B21000000000000000000000000000000",
@@ -3290,7 +3293,7 @@
           "decoded": "15B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": "2B21"
         }
@@ -3304,7 +3307,7 @@
       "ref": "DID 0x2B40 (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 127.1,
+      "elapsed_ms": 113.4,
       "summary_req": "222B40",
       "summary_expect": "622B40 (17B)",
       "summary_resp": "622B400000000000000000000000000000",
@@ -3323,7 +3326,7 @@
           "decoded": "14B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": "2B40"
         }
@@ -3337,7 +3340,7 @@
       "ref": "DID 0x2B42 (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 124.5,
+      "elapsed_ms": 124.7,
       "summary_req": "222B42",
       "summary_expect": "622B42 (4B)",
       "summary_resp": "622B4203",
@@ -3356,7 +3359,7 @@
           "decoded": "1B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": "2B42"
         }
@@ -3370,7 +3373,7 @@
       "ref": "DID 0x2B4A (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 124.7,
+      "elapsed_ms": 115.7,
       "summary_req": "222B4A",
       "summary_expect": "622B4A (6B)",
       "summary_resp": "622B4A000002",
@@ -3389,7 +3392,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": "2B4A"
         }
@@ -3403,7 +3406,7 @@
       "ref": "DID 0x2B50 (DynamicDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 113.9,
+      "elapsed_ms": 127.1,
       "summary_req": "222B50",
       "summary_expect": "622B50 (5B)",
       "summary_resp": "622B500076",
@@ -3422,7 +3425,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": "2B50"
         }
@@ -3436,7 +3439,7 @@
       "ref": "DID 0x2B51 (DynamicDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 125.4,
+      "elapsed_ms": 114.0,
       "summary_req": "222B51",
       "summary_expect": "622B51 (5B)",
       "summary_resp": "622B51FFFF",
@@ -3455,7 +3458,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": "2B51"
         }
@@ -3469,7 +3472,7 @@
       "ref": "DID 0x2B52 (DynamicDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 125.7,
+      "elapsed_ms": 125.3,
       "summary_req": "222B52",
       "summary_expect": "622B52 (6B)",
       "summary_resp": "622B52000000",
@@ -3488,7 +3491,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 32.0,
           "is_check": true,
           "did_hex": "2B52"
         }
@@ -3502,7 +3505,7 @@
       "ref": "DID 0x2B53 (DynamicDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 117.0,
+      "elapsed_ms": 124.0,
       "summary_req": "222B53",
       "summary_expect": "622B53 (8B)",
       "summary_resp": "622B530000420000",
@@ -3521,7 +3524,7 @@
           "decoded": "5B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 32.0,
           "is_check": true,
           "did_hex": "2B53"
         }
@@ -3535,7 +3538,7 @@
       "ref": "0x27 (Default=N)",
       "verdict": "FAIL",
       "skip_reason": "",
-      "elapsed_ms": 252.5,
+      "elapsed_ms": 242.4,
       "summary_req": "2703",
       "summary_expect": "7F277F",
       "summary_resp": "7F277E",
@@ -3554,7 +3557,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -3569,7 +3572,7 @@
           "decoded": "NRC 0x7E (subFunctionNotSupportedInActiveSession)",
           "verdict": "FAIL",
           "note": "期望前缀 7F277F，实际 7F277E",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -3583,7 +3586,7 @@
       "ref": "0x27 NRC 13 (MinLen)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 375.0,
+      "elapsed_ms": 356.0,
       "summary_req": "27",
       "summary_expect": "7F2713",
       "summary_resp": "7F2713",
@@ -3602,7 +3605,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -3646,7 +3649,7 @@
       "ref": "0x27 NRC 12",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 364.7,
+      "elapsed_ms": 365.7,
       "summary_req": "277F",
       "summary_expect": "7F2712",
       "summary_resp": "7F2712",
@@ -3680,7 +3683,7 @@
           "decoded": "NRC 0x12 (subFunctionNotSupported)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -3709,7 +3712,7 @@
       "ref": "0x27 11 (Ext=N, Prog=Y)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 377.3,
+      "elapsed_ms": 368.4,
       "summary_req": "2711",
       "summary_expect": "7F277E",
       "summary_resp": "7F277E",
@@ -3728,7 +3731,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -3743,7 +3746,7 @@
           "decoded": "NRC 0x7E (subFunctionNotSupportedInActiveSession)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -3758,7 +3761,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -3772,7 +3775,7 @@
       "ref": "0x27 NRC 13 (TotalLen)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 620.1,
+      "elapsed_ms": 619.2,
       "summary_req": "270400",
       "summary_expect": "7F2713",
       "summary_resp": "7F2713",
@@ -3791,7 +3794,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -3806,7 +3809,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -3816,12 +3819,12 @@
           "addressing": "physical",
           "request": "2703",
           "expect": "6703",
-          "response": "670369F5E699A2127A58BFC224DE",
+          "response": "670389496B2A678B8F10E90FB32F",
           "nrc": "",
           "decoded": "14B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -3836,7 +3839,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 32.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -3851,7 +3854,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 32.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -3882,7 +3885,7 @@
       "ref": "0x27 NRC 24",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 377.2,
+      "elapsed_ms": 367.7,
       "summary_req": "2704000000000000000000000000",
       "summary_expect": "7F2724",
       "summary_resp": "7F2724",
@@ -3901,7 +3904,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -3916,7 +3919,7 @@
           "decoded": "NRC 0x24 (requestSequenceError)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -3931,7 +3934,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -3945,7 +3948,7 @@
       "ref": "0x27 NRC 35",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 628.5,
+      "elapsed_ms": 637.4,
       "summary_req": "2703+2704",
       "summary_expect": "",
       "summary_resp": "6704",
@@ -3964,7 +3967,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -3974,7 +3977,7 @@
           "addressing": "physical",
           "request": "2703",
           "expect": "6703",
-          "response": "670302920B751239F5BED734F3B5",
+          "response": "670378D0786DC73D403248158F87",
           "nrc": "",
           "decoded": "14B",
           "verdict": "PASS",
@@ -4009,7 +4012,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -4024,7 +4027,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -4055,7 +4058,7 @@
       "ref": "0x27 03/04",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 510.8,
+      "elapsed_ms": 504.4,
       "summary_req": "2703",
       "summary_expect": "6703000000000000000000000000 (14B)",
       "summary_resp": "6703000000000000000000000000",
@@ -4089,7 +4092,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -4119,7 +4122,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 0.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -4133,7 +4136,7 @@
       "ref": "0x27 61/62",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 387.2,
+      "elapsed_ms": 389.2,
       "summary_req": "2761+2762",
       "summary_expect": "",
       "summary_resp": "6762",
@@ -4152,7 +4155,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -4167,7 +4170,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -4182,7 +4185,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -4196,7 +4199,7 @@
       "ref": "0x28 (Def=N)",
       "verdict": "FAIL",
       "skip_reason": "",
-      "elapsed_ms": 250.5,
+      "elapsed_ms": 251.0,
       "summary_req": "280101",
       "summary_expect": "7F287F",
       "summary_resp": "7F287E",
@@ -4215,7 +4218,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -4230,7 +4233,7 @@
           "decoded": "NRC 0x7E (subFunctionNotSupportedInActiveSession)",
           "verdict": "FAIL",
           "note": "期望前缀 7F287F，实际 7F287E",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -4244,7 +4247,7 @@
       "ref": "0x28 NRC 13 (MinLen)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 354.3,
+      "elapsed_ms": 357.2,
       "summary_req": "28",
       "summary_expect": "7F2813",
       "summary_resp": "7F2813",
@@ -4263,7 +4266,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -4293,7 +4296,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -4307,7 +4310,7 @@
       "ref": "0x28 NRC 12",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 363.6,
+      "elapsed_ms": 366.8,
       "summary_req": "287F01",
       "summary_expect": "7F2812",
       "summary_resp": "7F2812",
@@ -4326,7 +4329,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -4341,7 +4344,7 @@
           "decoded": "NRC 0x12 (subFunctionNotSupported)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -4356,7 +4359,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 0.0,
+          "elapsed_ms": 32.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -4370,7 +4373,7 @@
       "ref": "0x28 NRC 13 (TotalLen)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 489.0,
+      "elapsed_ms": 480.1,
       "summary_req": "28000100",
       "summary_expect": "7F2813",
       "summary_resp": "7F2813",
@@ -4419,7 +4422,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 0.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -4434,7 +4437,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -4448,7 +4451,7 @@
       "ref": "0x28 NRC 31",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 363.8,
+      "elapsed_ms": 378.2,
       "summary_req": "2800FF",
       "summary_expect": "7F2831",
       "summary_resp": "7F2831",
@@ -4467,7 +4470,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -4482,7 +4485,7 @@
           "decoded": "NRC 0x31 (requestOutOfRange)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -4497,7 +4500,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -4528,7 +4531,7 @@
       "ref": "0x28 (P/F)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 483.6,
+      "elapsed_ms": 494.0,
       "summary_req": "280001",
       "summary_expect": "6800",
       "summary_resp": "6800",
@@ -4547,7 +4550,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -4562,7 +4565,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -4592,7 +4595,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -4606,7 +4609,7 @@
       "ref": "0x28 (SPRMIB=Y)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 586.3,
+      "elapsed_ms": 611.2,
       "summary_req": "288001",
       "summary_expect": "(无响应)",
       "summary_resp": "",
@@ -4625,7 +4628,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -4655,7 +4658,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -4669,7 +4672,7 @@
       "ref": "0x28 00/01/03",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 617.2,
+      "elapsed_ms": 635.1,
       "summary_req": "280001",
       "summary_expect": "6800",
       "summary_resp": "6800",
@@ -4688,7 +4691,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -4762,7 +4765,7 @@
       "ref": "0x2E (Def=N)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 243.0,
+      "elapsed_ms": 239.2,
       "summary_req": "2EF1900000000000000000000000000000000000",
       "summary_expect": "7F2E7F",
       "summary_resp": "7F2E7F",
@@ -4781,7 +4784,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 0.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -4796,7 +4799,7 @@
           "decoded": "NRC 0x7F (serviceNotSupportedInActiveSession)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -4810,7 +4813,7 @@
       "ref": "0x2E NRC 13 (MinLen)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 628.6,
+      "elapsed_ms": 638.5,
       "summary_req": "2EF1",
       "summary_expect": "7F2E13",
       "summary_resp": "7F2E13",
@@ -4829,7 +4832,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -4889,7 +4892,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -4903,7 +4906,7 @@
       "ref": "0x2E NRC 31",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 502.8,
+      "elapsed_ms": 501.7,
       "summary_req": "2EFFFE00",
       "summary_expect": "7F2E31",
       "summary_resp": "7F2E31",
@@ -4922,7 +4925,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -4937,7 +4940,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -4967,7 +4970,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -4981,7 +4984,7 @@
       "ref": "DID 0xF1A2 (Support $2E=No)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 502.6,
+      "elapsed_ms": 501.1,
       "summary_req": "2EF1A2000000",
       "summary_expect": "7F2E31",
       "summary_resp": "7F2E31",
@@ -5000,7 +5003,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -5015,7 +5018,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -5030,7 +5033,7 @@
           "decoded": "NRC 0x31 (requestOutOfRange)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -5059,7 +5062,7 @@
       "ref": "DID 0xF15A (Ext 2E=No)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 500.7,
+      "elapsed_ms": 516.3,
       "summary_req": "2EF15A000000000000000000",
       "summary_expect": "7F2E31",
       "summary_resp": "7F2E31",
@@ -5078,7 +5081,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -5093,7 +5096,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -5108,7 +5111,7 @@
           "decoded": "NRC 0x31 (requestOutOfRange)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -5123,7 +5126,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 32.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -5137,7 +5140,7 @@
       "ref": "0x2E NRC 33 (Locked=N)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 363.1,
+      "elapsed_ms": 366.4,
       "summary_req": "2EF1900000000000000000000000000000000000",
       "summary_expect": "7F2E33",
       "summary_resp": "7F2E33",
@@ -5156,7 +5159,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -5171,7 +5174,7 @@
           "decoded": "NRC 0x33 (securityAccessDenied)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -5186,7 +5189,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -5200,7 +5203,7 @@
       "ref": "0x2E NRC 13 (TotalLen)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 504.5,
+      "elapsed_ms": 524.9,
       "summary_req": "2EF190000000000000000000000000000000000000",
       "summary_expect": "7F2E13",
       "summary_resp": "7F2E13",
@@ -5219,7 +5222,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -5234,7 +5237,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -5249,7 +5252,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -5312,7 +5315,7 @@
       "ref": "DID 0x2A18 (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 1205.5,
+      "elapsed_ms": 1162.6,
       "summary_req": "222A18",
       "summary_expect": "622A18 (15B)",
       "summary_resp": "622A18000000000000000000000000",
@@ -5346,7 +5349,7 @@
           "decoded": "ASCII \"............\" (12B)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": "2A18"
         },
@@ -5361,7 +5364,7 @@
           "decoded": "NRC 0x33 (securityAccessDenied)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -5376,7 +5379,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -5406,7 +5409,7 @@
           "decoded": "ASCII \"...........A\" (12B)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": "2A18"
         },
@@ -5465,7 +5468,7 @@
       "ref": "DID 0xF1A3 (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 1161.7,
+      "elapsed_ms": 1172.9,
       "summary_req": "22F1A3",
       "summary_expect": "62F1A3 (6B)",
       "summary_resp": "62F1A3483031",
@@ -5499,7 +5502,7 @@
           "decoded": "ASCII \"H01\" (3B)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": "F1A3"
         },
@@ -5514,7 +5517,7 @@
           "decoded": "NRC 0x33 (securityAccessDenied)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -5529,7 +5532,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -5544,7 +5547,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 47.0,
           "is_check": true,
           "did_hex": "F1A3"
         },
@@ -5559,7 +5562,7 @@
           "decoded": "ASCII \"H0A\" (3B)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 0.0,
           "is_check": true,
           "did_hex": "F1A3"
         },
@@ -5604,7 +5607,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -5618,7 +5621,7 @@
       "ref": "DID 0xF190 (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 1159.1,
+      "elapsed_ms": 1158.6,
       "summary_req": "22F190",
       "summary_expect": "62F190 (20B)",
       "summary_resp": "62F1902D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D",
@@ -5667,7 +5670,7 @@
           "decoded": "NRC 0x33 (securityAccessDenied)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -5682,7 +5685,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -5805,7 +5808,7 @@
           "decoded": "ASCII \"....................\" (20B)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 32.0,
           "is_check": true,
           "did_hex": "F18C"
         },
@@ -5820,7 +5823,7 @@
           "decoded": "NRC 0x33 (securityAccessDenied)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 32.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -5835,7 +5838,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -5850,7 +5853,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": "F18C"
         },
@@ -5880,7 +5883,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 47.0,
           "is_check": true,
           "did_hex": "F18C"
         },
@@ -5895,7 +5898,7 @@
           "decoded": "ASCII \"....................\" (20B)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 32.0,
           "is_check": true,
           "did_hex": "F18C"
         },
@@ -5910,7 +5913,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -5924,7 +5927,7 @@
       "ref": "DID 0x2EE2 (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 1159.7,
+      "elapsed_ms": 1160.2,
       "summary_req": "222EE2",
       "summary_expect": "622EE2 (14B)",
       "summary_resp": "622EE20000000000000000000000",
@@ -5943,7 +5946,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -5973,7 +5976,7 @@
           "decoded": "NRC 0x33 (securityAccessDenied)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 0.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -5988,7 +5991,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -6033,7 +6036,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 47.0,
           "is_check": true,
           "did_hex": "2EE2"
         },
@@ -6048,7 +6051,7 @@
           "decoded": "ASCII \"...........\" (11B)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": "2EE2"
         },
@@ -6063,7 +6066,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -6077,7 +6080,7 @@
       "ref": "DID 0x4635 (VersionDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 1268.7,
+      "elapsed_ms": 1122.3,
       "summary_req": "224635",
       "summary_expect": "624635 (5B)",
       "summary_resp": "6246350100",
@@ -6096,7 +6099,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -6111,7 +6114,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": "4635"
         },
@@ -6126,7 +6129,7 @@
           "decoded": "NRC 0x33 (securityAccessDenied)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -6141,7 +6144,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -6171,7 +6174,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": "4635"
         },
@@ -6186,7 +6189,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": "4635"
         },
@@ -6201,7 +6204,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": "4635"
         },
@@ -6216,7 +6219,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -6230,7 +6233,7 @@
       "ref": "DID 0x04FC (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 1173.8,
+      "elapsed_ms": 1150.2,
       "summary_req": "2204FC",
       "summary_expect": "6204FC (6B)",
       "summary_resp": "6204FCFFFFFF",
@@ -6249,7 +6252,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -6264,7 +6267,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": "04FC"
         },
@@ -6279,7 +6282,7 @@
           "decoded": "NRC 0x33 (securityAccessDenied)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -6309,7 +6312,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 47.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": "04FC"
         },
@@ -6324,7 +6327,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": "04FC"
         },
@@ -6339,7 +6342,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 47.0,
+          "elapsed_ms": 46.0,
           "is_check": true,
           "did_hex": "04FC"
         },
@@ -6354,7 +6357,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": "04FC"
         },
@@ -6369,7 +6372,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -6383,7 +6386,7 @@
       "ref": "DID 0x04FE (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 1143.5,
+      "elapsed_ms": 1154.9,
       "summary_req": "2204FE",
       "summary_expect": "6204FE (6B)",
       "summary_resp": "6204FE000000",
@@ -6402,7 +6405,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -6447,7 +6450,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -6462,7 +6465,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 47.0,
           "is_check": true,
           "did_hex": "04FE"
         },
@@ -6477,7 +6480,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": "04FE"
         },
@@ -6507,7 +6510,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": "04FE"
         },
@@ -6522,7 +6525,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 32.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -6536,7 +6539,7 @@
       "ref": "DID 0x2B40 (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 1190.2,
+      "elapsed_ms": 1171.2,
       "summary_req": "222B40",
       "summary_expect": "622B40 (17B)",
       "summary_resp": "622B400000000000000000000000000000",
@@ -6555,7 +6558,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 32.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -6570,7 +6573,7 @@
           "decoded": "14B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 32.0,
           "is_check": true,
           "did_hex": "2B40"
         },
@@ -6585,7 +6588,7 @@
           "decoded": "NRC 0x33 (securityAccessDenied)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 32.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -6600,7 +6603,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -6615,7 +6618,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 47.0,
           "is_check": true,
           "did_hex": "2B40"
         },
@@ -6630,7 +6633,7 @@
           "decoded": "14B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": "2B40"
         },
@@ -6645,7 +6648,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 46.0,
+          "elapsed_ms": 47.0,
           "is_check": true,
           "did_hex": "2B40"
         },
@@ -6660,7 +6663,7 @@
           "decoded": "14B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 32.0,
           "is_check": true,
           "did_hex": "2B40"
         },
@@ -6675,7 +6678,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 32.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -6689,7 +6692,7 @@
       "ref": "DID 0x2B42 (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 1146.4,
+      "elapsed_ms": 1144.2,
       "summary_req": "222B42",
       "summary_expect": "622B42 (4B)",
       "summary_resp": "622B4203",
@@ -6723,7 +6726,7 @@
           "decoded": "1B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 0.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": "2B42"
         },
@@ -6738,7 +6741,7 @@
           "decoded": "NRC 0x33 (securityAccessDenied)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -6753,7 +6756,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -6768,7 +6771,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 47.0,
           "is_check": true,
           "did_hex": "2B42"
         },
@@ -6783,7 +6786,7 @@
           "decoded": "1B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": "2B42"
         },
@@ -6798,7 +6801,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": "2B42"
         },
@@ -6842,7 +6845,7 @@
       "ref": "DID 0x2B4A (NvmDid)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 1159.4,
+      "elapsed_ms": 1169.3,
       "summary_req": "222B4A",
       "summary_expect": "622B4A (6B)",
       "summary_resp": "622B4A000002",
@@ -6861,7 +6864,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -6876,7 +6879,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": "2B4A"
         },
@@ -6891,7 +6894,7 @@
           "decoded": "NRC 0x33 (securityAccessDenied)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -6936,7 +6939,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": "2B4A"
         },
@@ -6951,7 +6954,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 47.0,
           "is_check": true,
           "did_hex": "2B4A"
         },
@@ -6966,7 +6969,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": "2B4A"
         },
@@ -6981,7 +6984,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -6995,7 +6998,7 @@
       "ref": "DID 0x04FC (NvmDid Persistence)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 6173.0,
+      "elapsed_ms": 6160.5,
       "summary_req": "2204FC",
       "summary_expect": "6204FC (6B)",
       "summary_resp": "6204FCFFFFFF",
@@ -7029,7 +7032,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": "04FC"
         },
@@ -7044,7 +7047,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -7059,7 +7062,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 47.0,
+          "elapsed_ms": 46.0,
           "is_check": true,
           "did_hex": "04FC"
         },
@@ -7074,7 +7077,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 875.0,
+          "elapsed_ms": 860.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -7089,7 +7092,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": "04FC"
         },
@@ -7104,7 +7107,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -7119,7 +7122,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -7149,7 +7152,7 @@
           "decoded": "3B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": "04FC"
         },
@@ -7164,7 +7167,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -7178,7 +7181,7 @@
       "ref": "RID 0x8510 (Def=N)",
       "verdict": "FAIL",
       "skip_reason": "",
-      "elapsed_ms": 242.2,
+      "elapsed_ms": 240.2,
       "summary_req": "3101851000",
       "summary_expect": "7F317F",
       "summary_resp": "7F3131",
@@ -7212,7 +7215,7 @@
           "decoded": "NRC 0x31 (requestOutOfRange)",
           "verdict": "FAIL",
           "note": "期望前缀 7F317F，实际 7F3131",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -7226,7 +7229,7 @@
       "ref": "RID 0x8511 (Def=N)",
       "verdict": "FAIL",
       "skip_reason": "",
-      "elapsed_ms": 248.5,
+      "elapsed_ms": 239.8,
       "summary_req": "3101851100",
       "summary_expect": "7F317F",
       "summary_resp": "7F3131",
@@ -7245,7 +7248,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -7274,7 +7277,7 @@
       "ref": "RID 0x0203 (Def=N)",
       "verdict": "FAIL",
       "skip_reason": "",
-      "elapsed_ms": 239.9,
+      "elapsed_ms": 241.2,
       "summary_req": "31010203",
       "summary_expect": "7F317F",
       "summary_resp": "7F3131",
@@ -7293,7 +7296,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 0.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -7322,7 +7325,7 @@
       "ref": "0x31 NRC 13 (MinLen)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 617.3,
+      "elapsed_ms": 610.5,
       "summary_req": "310102",
       "summary_expect": "7F3113",
       "summary_resp": "7F3113",
@@ -7341,7 +7344,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -7356,7 +7359,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -7371,7 +7374,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -7386,7 +7389,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -7415,7 +7418,7 @@
       "ref": "0x31 NRC 12",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 354.0,
+      "elapsed_ms": 365.6,
       "summary_req": "317F0203",
       "summary_expect": "7F3112",
       "summary_resp": "7F3112",
@@ -7434,7 +7437,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -7449,7 +7452,7 @@
           "decoded": "NRC 0x12 (subFunctionNotSupported)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -7464,7 +7467,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -7478,7 +7481,7 @@
       "ref": "0x31 NRC 31",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 520.9,
+      "elapsed_ms": 522.9,
       "summary_req": "3101FFFE",
       "summary_expect": "7F3131",
       "summary_resp": "7F3131",
@@ -7497,7 +7500,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -7512,7 +7515,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -7556,7 +7559,7 @@
       "ref": "RID 0x8510 (Locked=N)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 365.6,
+      "elapsed_ms": 367.0,
       "summary_req": "3101851000",
       "summary_expect": "7F3133",
       "summary_resp": "7F3133",
@@ -7575,7 +7578,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -7590,7 +7593,7 @@
           "decoded": "NRC 0x33 (securityAccessDenied)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -7619,7 +7622,7 @@
       "ref": "RID 0x8511 (Locked=N)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 365.2,
+      "elapsed_ms": 365.1,
       "summary_req": "3101851100",
       "summary_expect": "7F3133",
       "summary_resp": "7F3133",
@@ -7668,7 +7671,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -7682,7 +7685,7 @@
       "ref": "0x31 NRC 13 (TotalLen, RID 0x0203)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 359.2,
+      "elapsed_ms": 376.0,
       "summary_req": "3101020300",
       "summary_expect": "7F3113",
       "summary_resp": "7F3113",
@@ -7716,7 +7719,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -7731,7 +7734,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -7745,7 +7748,7 @@
       "ref": "0x31 NRC 24 (RID 0x8510)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 511.4,
+      "elapsed_ms": 522.2,
       "summary_req": "31038510",
       "summary_expect": "7F3124",
       "summary_resp": "7F3124",
@@ -7779,7 +7782,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -7925,7 +7928,7 @@
       "ref": "RID 0x0203 sub=0x01",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 365.3,
+      "elapsed_ms": 373.0,
       "summary_req": "31010203",
       "summary_expect": "71010203",
       "summary_resp": "71010203",
@@ -7944,7 +7947,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -7974,7 +7977,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -7988,7 +7991,7 @@
       "ref": "Service 0x36/0x37/0x38 (Prog Only)",
       "verdict": "FAIL",
       "skip_reason": "",
-      "elapsed_ms": 627.0,
+      "elapsed_ms": 603.7,
       "summary_req": "360100",
       "summary_expect": "7F367F",
       "summary_resp": "7F3611",
@@ -8007,7 +8010,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -8022,7 +8025,7 @@
           "decoded": "NRC 0x11 (serviceNotSupported)",
           "verdict": "FAIL",
           "note": "期望前缀 7F367F，实际 7F3611",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -8037,7 +8040,7 @@
           "decoded": "NRC 0x11 (serviceNotSupported)",
           "verdict": "FAIL",
           "note": "期望前缀 7F377F，实际 7F3711",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -8098,7 +8101,7 @@
       "ref": "0x3E NRC 13 (MinLen)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 128.1,
+      "elapsed_ms": 114.5,
       "summary_req": "3E",
       "summary_expect": "7F3E13",
       "summary_resp": "7F3E13",
@@ -8117,7 +8120,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -8131,7 +8134,7 @@
       "ref": "0x3E NRC 12",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 124.9,
+      "elapsed_ms": 124.1,
       "summary_req": "3E01",
       "summary_expect": "7F3E12",
       "summary_resp": "7F3E12",
@@ -8150,7 +8153,7 @@
           "decoded": "NRC 0x12 (subFunctionNotSupported)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 32.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -8164,7 +8167,7 @@
       "ref": "0x3E NRC 13 (TotalLen)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 124.8,
+      "elapsed_ms": 127.0,
       "summary_req": "3E0000",
       "summary_expect": "7F3E13",
       "summary_resp": "7F3E13",
@@ -8183,7 +8186,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 32.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -8197,7 +8200,7 @@
       "ref": "0x3E (P/F)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 116.2,
+      "elapsed_ms": 123.4,
       "summary_req": "3E00",
       "summary_expect": "7E00",
       "summary_resp": "7E00",
@@ -8216,7 +8219,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 32.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -8230,7 +8233,7 @@
       "ref": "0x3E 00 (SPRMIB=Y)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 707.3,
+      "elapsed_ms": 708.3,
       "summary_req": "3E80",
       "summary_expect": "(无响应)",
       "summary_resp": "",
@@ -8264,7 +8267,7 @@
           "decoded": "",
           "verdict": "PASS",
           "note": "按预期无响应",
-          "elapsed_ms": 266.0,
+          "elapsed_ms": 250.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -8278,7 +8281,7 @@
       "ref": "0x3E 00",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 118.5,
+      "elapsed_ms": 120.6,
       "summary_req": "3E00",
       "summary_expect": "7E00 (2B)",
       "summary_resp": "7E00",
@@ -8297,7 +8300,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -8311,7 +8314,7 @@
       "ref": "0x85 (Def=N)",
       "verdict": "FAIL",
       "skip_reason": "",
-      "elapsed_ms": 239.5,
+      "elapsed_ms": 251.1,
       "summary_req": "8502",
       "summary_expect": "7F857F",
       "summary_resp": "7F857E",
@@ -8330,7 +8333,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 32.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -8345,7 +8348,7 @@
           "decoded": "NRC 0x7E (subFunctionNotSupportedInActiveSession)",
           "verdict": "FAIL",
           "note": "期望前缀 7F857F，实际 7F857E",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 32.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -8359,7 +8362,7 @@
       "ref": "0x85 NRC 13 (MinLen)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 367.6,
+      "elapsed_ms": 363.0,
       "summary_req": "85",
       "summary_expect": "7F8513",
       "summary_resp": "7F8513",
@@ -8378,7 +8381,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 32.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -8422,7 +8425,7 @@
       "ref": "0x85 NRC 12",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 356.5,
+      "elapsed_ms": 363.2,
       "summary_req": "857F",
       "summary_expect": "7F8512",
       "summary_resp": "7F8512",
@@ -8456,7 +8459,7 @@
           "decoded": "NRC 0x12 (subFunctionNotSupported)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 32.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -8471,7 +8474,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -8485,7 +8488,7 @@
       "ref": "0x85 NRC 13 (TotalLen)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 375.4,
+      "elapsed_ms": 361.5,
       "summary_req": "850100",
       "summary_expect": "7F8513",
       "summary_resp": "7F8513",
@@ -8504,7 +8507,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -8519,7 +8522,7 @@
           "decoded": "NRC 0x13 (incorrectMessageLengthOrInvalidFormat)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -8534,7 +8537,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -8582,7 +8585,7 @@
       "ref": "0x85 (P/F)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 499.4,
+      "elapsed_ms": 482.9,
       "summary_req": "8501",
       "summary_expect": "C501",
       "summary_resp": "C501",
@@ -8601,7 +8604,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -8631,7 +8634,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -8646,7 +8649,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -8660,7 +8663,7 @@
       "ref": "0x85 (SPRMIB=Y)",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 952.8,
+      "elapsed_ms": 962.4,
       "summary_req": "8581",
       "summary_expect": "(无响应)",
       "summary_resp": "",
@@ -8679,7 +8682,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 16.0,
+          "elapsed_ms": 15.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -8709,7 +8712,7 @@
           "decoded": "",
           "verdict": "PASS",
           "note": "按预期无响应",
-          "elapsed_ms": 266.0,
+          "elapsed_ms": 250.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -8724,7 +8727,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         }
@@ -8738,7 +8741,7 @@
       "ref": "0x85 01/02",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 495.3,
+      "elapsed_ms": 483.3,
       "summary_req": "8501",
       "summary_expect": "C501",
       "summary_resp": "C501",
@@ -8757,7 +8760,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -8772,7 +8775,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 15.0,
+          "elapsed_ms": 31.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -8787,7 +8790,7 @@
           "decoded": "2B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 15.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -8816,7 +8819,7 @@
       "ref": "ISO 14229 NRC 11",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 124.8,
+      "elapsed_ms": 115.3,
       "summary_req": "AA01",
       "summary_expect": "7FAA11",
       "summary_resp": "7FAA11",
@@ -8835,7 +8838,7 @@
           "decoded": "NRC 0x11 (serviceNotSupported)",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": true,
           "did_hex": ""
         }
@@ -8849,7 +8852,7 @@
       "ref": "ISO 14229 Functional NRC Suppression",
       "verdict": "PASS",
       "skip_reason": "",
-      "elapsed_ms": 1681.7,
+      "elapsed_ms": 1677.8,
       "summary_req": "8502",
       "summary_expect": "(无响应)",
       "summary_resp": "",
@@ -8868,7 +8871,7 @@
           "decoded": "6B",
           "verdict": "PASS",
           "note": "",
-          "elapsed_ms": 31.0,
+          "elapsed_ms": 16.0,
           "is_check": false,
           "did_hex": ""
         },
@@ -8883,7 +8886,7 @@
           "decoded": "",
           "verdict": "PASS",
           "note": "按预期无响应",
-          "elapsed_ms": 219.0,
+          "elapsed_ms": 203.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -8898,7 +8901,7 @@
           "decoded": "",
           "verdict": "PASS",
           "note": "按预期无响应",
-          "elapsed_ms": 219.0,
+          "elapsed_ms": 203.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -8913,7 +8916,7 @@
           "decoded": "",
           "verdict": "PASS",
           "note": "按预期无响应",
-          "elapsed_ms": 219.0,
+          "elapsed_ms": 203.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -8928,7 +8931,7 @@
           "decoded": "",
           "verdict": "PASS",
           "note": "按预期无响应",
-          "elapsed_ms": 219.0,
+          "elapsed_ms": 203.0,
           "is_check": true,
           "did_hex": ""
         },
@@ -8943,7 +8946,7 @@
           "decoded": "",
           "verdict": "PASS",
           "note": "按预期无响应",
-          "elapsed_ms": 203.0,
+          "elapsed_ms": 219.0,
           "is_check": true,
           "did_hex": ""
         }

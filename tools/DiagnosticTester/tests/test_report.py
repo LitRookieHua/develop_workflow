@@ -122,47 +122,46 @@ def test_cli_report_end_to_end_mock(tmp_path: Path):
     rc2 = cli.main(["report", "gen", "--dir", str(tmp_path), "--config", str(MOCK_CFG)])
     assert rc2 == 0
 
-    # Stage 3: run (只跑 0x3E 服务，用 mock 驱动验证完整落盘与三格式渲染)
-    rc3 = cli.main(["report", "run", "--dir", str(tmp_path), "--config", str(MOCK_CFG),
-                    "--modules", "0x3E"])
-    assert rc3 in (0, 1)  # mock 驱动未实现全部响应，返回 0 或 1 均可，关键是全套产物完整
+    # Stage 3: 连续跑两次（只跑 0x3E 服务，mock 驱动），验证追加到 runs/<ts>/ 且互不覆盖
+    rc3a = cli.main(["report", "run", "--dir", str(tmp_path), "--config", str(MOCK_CFG),
+                     "--modules", "0x3E"])
+    rc3b = cli.main(["report", "run", "--dir", str(tmp_path), "--config", str(MOCK_CFG),
+                     "--modules", "0x3E"])
+    assert rc3a in (0, 1) and rc3b in (0, 1)
 
-    expected_files = [
-        "01_test_items.yaml",
-        "01_test_items.md",
-        "02_testcases.yaml",
-        "03_results.json",
-        "run.log",
-        "result.csv",
-        "trace.blf",
-        "report.html",
-        "report.xlsx",
-        "report.md",
-    ]
-    for fname in expected_files:
+    for fname in ("01_test_items.yaml", "01_test_items.md", "02_testcases.yaml"):
         p = tmp_path / fname
         assert p.is_file() and p.stat().st_size > 0, f"缺少或为空：{fname}"
 
+    run_dirs = sorted(d for d in (tmp_path / "runs").iterdir() if d.is_dir())
+    assert len(run_dirs) == 2, f"两次运行应生成 2 个独立目录，实际：{run_dirs}"
+    latest = run_dirs[-1]
+
+    for fname in ("03_results.json", "run.log", "result.csv", "trace.blf",
+                  "report.html", "report.xlsx", "report.md"):
+        p = latest / fname
+        assert p.is_file() and p.stat().st_size > 0, f"运行目录缺少或为空：{fname}"
+
     # 校验 JSON / HTML / Excel / MD 内容基本结构
-    data = json.loads((tmp_path / "03_results.json").read_text(encoding="utf-8"))
+    data = json.loads((latest / "03_results.json").read_text(encoding="utf-8"))
     assert data["meta"]["project"] == "J02"
     assert data["summary"]["total"] > 0
 
-    html_text = (tmp_path / "report.html").read_text(encoding="utf-8")
+    html_text = (latest / "report.html").read_text(encoding="utf-8")
     assert "J02 UDS 诊断测试报告" in html_text
 
-    md_text = (tmp_path / "report.md").read_text(encoding="utf-8")
+    md_text = (latest / "report.md").read_text(encoding="utf-8")
     assert "# J02 UDS 诊断测试报告" in md_text
 
-    wb = openpyxl.load_workbook(tmp_path / "report.xlsx")
+    wb = openpyxl.load_workbook(latest / "report.xlsx")
     assert "Summary" in wb.sheetnames
     assert "Failed Items" in wb.sheetnames
     assert "All Cases" in wb.sheetnames
     wb.close()
 
-    # 离线重渲染
-    rc4 = cli.main(["report", "render", "--dir", str(tmp_path)])
-    assert rc4 == 0
+    # 离线重渲染（支持传根目录自动定位最新 runs 子目录，也支持传具体运行目录）
+    assert cli.main(["report", "render", "--dir", str(tmp_path)]) == 0
+    assert cli.main(["report", "render", "--dir", str(latest)]) == 0
 
 
 def test_sprmib_with_nrc78_iso14229_rule():

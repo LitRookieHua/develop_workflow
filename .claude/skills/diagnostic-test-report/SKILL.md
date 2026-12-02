@@ -10,19 +10,21 @@ description: UDS 诊断测试报告全流程工作流（3 阶段同目录落盘�
 ## 核心约定
 
 1. **所有逻辑与执行脚本归口 `tools/DiagnosticTester/`**：skill 只负责参数确认、分阶段调度、结果审阅与交付汇报，不重写解析/测试/渲染脚本。
-2. **三阶段产物全部落在同一个目录 `<report_dir>`**（推荐路径：`tools/DiagnosticTester/reports/<项目名>/<日期或批次>/`，例如 `tools/DiagnosticTester/reports/j02/20261202_v4/`）：
+2. **三阶段产物全部落在同一个目录 `<report_dir>`**（推荐路径：`tools/DiagnosticTester/reports/<项目名>/<日期或批次>/`，例如 `tools/DiagnosticTester/reports/j02/20261202_baseline/`），且**每次执行自动按时间戳追加在 `runs/` 下，永不覆盖历史报告**：
    ```text
    <report_dir>/
-   ├── 01_test_items.yaml    # 阶段 1：测试项目清单（可人工编辑 enabled: true/false）
-   ├── 01_test_items.md      # 阶段 1：人读版测试项目清单（审阅确认用）
-   ├── 02_testcases.yaml     # 阶段 2：可执行测试用例集（可微调）
-   ├── run.log               # 阶段 3：UDS 收发流水日志
-   ├── result.csv            # 阶段 3：逐步骤原始结果表
-   ├── trace.blf             # 阶段 3：CAN 原始报文（CANoe 可回放）
-   ├── 03_results.json       # 阶段 3：结构化结果（支持离线重渲染）
-   ├── report.html           # 阶段 3：交互式 HTML 报告
-   ├── report.xlsx           # 阶段 3：多 Sheet Excel 交付报告
-   └── report.md             # 阶段 3：Markdown 汇总报告
+   ├── 01_test_items.yaml            # 阶段 1：测试项目清单（可人工编辑 enabled: true/false）
+   ├── 01_test_items.md              # 阶段 1：人读版测试项目清单（审阅确认用）
+   ├── 02_testcases.yaml             # 阶段 2：可执行测试用例集（可微调）
+   └── runs/
+       └── <YYYYMMDD_HHMMSS>/        # 阶段 3：每次运行独立目录（历史自动保留不覆盖）
+           ├── run.log               # UDS 收发流水日志
+           ├── result.csv            # 逐步骤原始结果表
+           ├── trace.blf             # CAN 原始报文（CANoe 可回放）
+           ├── 03_results.json       # 结构化结果（支持离线重渲染）
+           ├── report.html           # 交互式 HTML 报告
+           ├── report.xlsx           # 多 Sheet Excel 交付报告
+           └── report.md             # Markdown 汇总报告
    ```
 3. **CAN 卡优先策略**：按 `tools/DiagnosticTester/README.md`，优先使用创芯卡配置（`configs/<项目>/<项目>_cx.yaml`），不可用时再切周立功卡（`_zlg.yaml`）。
 
