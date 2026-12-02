@@ -99,7 +99,9 @@ OPEN（开启/新建）→ IN_PROGRESS（进行中/开发中）→ RESOLVED（�
 | --- | --- | --- | --- |
 | 1 | `121` | OPEN → In Analysis | 无 |
 | 2 | `31` | In Analysis → Analyzed | `customfield_12017`（英文根因描述）+ `duedate` + `fixVersions` |
-| 3 | `41` | Analyzed → Implemented | `customfield_12305`（Link to Bugfix，easy-links 格式 `[{"key":"<story单号>"}]`，传字符串数组会报 expected Object） |
+| 3 | `41` | Analyzed → Implemented | `customfield_12305`（Link to Bugfix，easy-links 格式 `[{"key":"<story单号>"}]`，传字符串数组会报 expected Object）+ `customfield_12022`（Feature Test Results，英文测试结论） |
+
+> **必填字段填法（2026-12-01 IDC310GAC-9962 实测）**：31/41 步的必填字段**放进 transition body 不生效**（仍报「不能为空」）——先 `PUT /issue/<key>` 写入字段（204），再 `POST .../transitions` 只传 transition id 即可通过。41 步除 Link to Bugfix 外还要求 `customfield_12022`（Feature Test Results）。
 
 > **项目工作流差异（2026-11-20 F4CMC-100/101 实测）**：IDC310GAC 项目链 Implemented 后还有「→ 已解决」流转；**F4CMC 项目 Problem 单到 Implemented 即终点**（只剩 Re-Open/Duplicated/Limitation，先例 F4CMC-99/102/103 均停在 Implemented）。F4CMC 的 31 步实测只必填 `customfield_12017` + `duedate`（fixVersions 未要求）。
 >
