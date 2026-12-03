@@ -100,6 +100,15 @@ def _create_service(parent, svc):
         _add_permission_refs(c, DCM_DEFS + "/DcmDsdService", None,
                              svc["sessions"], svc["sec_levels"])
     else:
+        # 有子服务: service 层会话权限取各子服务会话并集。不写则 ISOLAR 生成
+        # 0xffffffff (all sessions), 默认会话请求会越过服务级校验落到子功能级
+        # 返回 NRC 0x7E, 不符合 ISO 14229-1 的服务级 0x7F (C097FAWVW-86)。
+        # 安全级别仍只由子服务层约束, service 层不写以免改变 0x33 判定顺序。
+        union_sessions = set()
+        for sub in svc["subs"]:
+            union_sessions |= sub["sessions"]
+        _add_permission_refs(c, DCM_DEFS + "/DcmDsdService", None,
+                             union_sessions, set())
         sub_containers = etree.SubElement(c, ns_tag("SUB-CONTAINERS"))
         for sub in svc["subs"]:
             _create_subservice(sub_containers, sub)

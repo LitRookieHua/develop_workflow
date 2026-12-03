@@ -1,0 +1,85 @@
+# C097FAWVW-85 J02 DCM NRC 合规复现/回归用例（C097FAWVW-86 修复的 A/B 对照）
+# 基线（2026-12-03 11:21 固件）预期红：TC-013/014/088/099/154 返回 7F xx 7E、TC-129/130/131 返回 7F 31 31
+# 修复后预期绿：以上全部返回 7F xx 7F
+# TC-042 为测试用例期望错误（20 DID 响应约 1853B < resMaxDataLen 4094B，0x14 不可达；
+# 实际 0x13 来自 idia 5-DID 上限，属 OEM 0x22 支持 NRC），此处按实际合规行为断言 7F 22 13
+steps:
+  # --- TC-013: 0x10 S3 超时后验锁态（P1 问题1）---
+  - name: TC-013 切扩展会话
+    request: "1003"
+    expect: "5003"
+  - name: TC-013 App 级解锁后静默等待 5500ms（超 S3Server=5000ms）
+    security_access: app
+    delay_after_ms: 5500
+  - name: TC-013 S3 超时后读 0xF186 应自动回退默认会话 (01)
+    request: "22F186"
+    expect: "62F18601"
+  - name: TC-013 S3 超时后发 27 03 应拒绝 NRC 0x7F
+    request: "2703"
+    expect: "7F277F"
+
+  # --- TC-014: 0x11 默认会话拒绝（P1 问题1）---
+  - name: TC-014 回默认会话
+    request: "1001"
+    expect: "5001"
+  - name: TC-014 默认会话发 11 01 应拒绝 NRC 0x7F
+    request: "1101"
+    expect: "7F117F"
+
+  # --- TC-042: 0x22 多 DID 拼接（P1 问题3 判定为测试用例期望错误）---
+  - name: TC-042 20 DID 拼接读，按 OEM 支持的 NRC 0x13 断言（非 0x14）
+    request: "222A0D2A0E2A0F2A0BF195F2892A0CF19E2A1DF18C2A0D2A0E2A0F2A0BF195F2892A0CF19E2A1DF18C"
+    expect: "7F2213"
+
+  # --- TC-088: 0x27 默认会话拒绝（P1 问题1）---
+  - name: TC-088 回默认会话
+    request: "1001"
+    expect: "5001"
+  - name: TC-088 默认会话发 27 03 应拒绝 NRC 0x7F
+    request: "2703"
+    expect: "7F277F"
+
+  # --- TC-099: 0x28 默认会话拒绝（P1 问题1）---
+  - name: TC-099 回默认会话
+    request: "1001"
+    expect: "5001"
+  - name: TC-099 默认会话发 28 01 01 应拒绝 NRC 0x7F
+    request: "280101"
+    expect: "7F287F"
+
+  # --- TC-129/130/131: 0x31 默认会话拒绝（P1 问题2）---
+  - name: TC-129 回默认会话
+    request: "1001"
+    expect: "5001"
+  - name: TC-129 RID 0x8510 EOL Calibration 应拒绝 NRC 0x7F
+    request: "3101851000"
+    expect: "7F317F"
+  - name: TC-130 RID 0x8511 Aftermarket Calibration 应拒绝 NRC 0x7F
+    request: "3101851100"
+    expect: "7F317F"
+  - name: TC-131 RID 0x0203 Check Programming Preconditions 应拒绝 NRC 0x7F
+    request: "31010203"
+    expect: "7F317F"
+
+  # --- TC-154: 0x85 默认会话拒绝（P1 问题1）---
+  - name: TC-154 回默认会话
+    request: "1001"
+    expect: "5001"
+  - name: TC-154 默认会话发 85 02 应拒绝 NRC 0x7F
+    request: "8502"
+    expect: "7F857F"
+
+  # --- 回归：子功能级 NRC 0x7E 路径不得被误改 ---
+  - name: REG 0x10 默认会话发 10 02（仅编程/扩展）应返回 7F 10 7E
+    request: "1002"
+    expect: "7F107E"
+  - name: REG 进扩展会话
+    request: "1003"
+    expect: "5003"
+  - name: REG 扩展会话发 27 11（Boot 种子仅编程会话）应返回 7F 27 7E
+    request: "2711"
+    expect: "7F277E"
+  - name: REG 回默认会话
+    request: "1001"
+    expect: "5001"
+on_fail: continue
