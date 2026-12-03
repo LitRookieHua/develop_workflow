@@ -48,6 +48,12 @@ NVM_BLOCK_MAP = {
     0x2B21: "Z021_EolCalibStatus",
 }
 
+# 写一次 NVM 的 NvmDid: DID → version_did 模板数组后缀. 读时若 NVM 全 0x00
+# (未写入) 则用 g_DidData_<arr>_au8 补写一次, 之后只读 NVM (C097FAWVWREQ-447)
+NVM_WRITE_ONCE_VERSION_DID = {
+    0xF1A3: "F1A3",
+}
+
 # version_did 模板 (templates/version_did.cpp.in) 中有 g_DidData_<DID>_au8 数组的 DID 集合
 # (--vd-template 给定时从模板重新提取覆盖)
 VERSION_DID_LANDING = {
@@ -294,6 +300,58 @@ def _read_handler_nvm(did, block):
     }""" % (did, did, block, block, did)
 
 
+def _read_handler_nvm_writeonce(did, block, vd_arr):
+    return """    /* <J02PATCH P8> C097FAWVWREQ-447: F1A3 versionDID + NVM write-once.
+     * Read NVM; if NVM is all-zero (never written), write g_DidData_F1A3_au8
+     * once and return it. Once written, keep the NVM value across software
+     * updates. 0x2E (iMotion unlocked) may still rewrite at any time. */
+    idia::EDidResult gType_ov_dia_DID_ReadHandler_0x%04X(zos::uint16_t f_index_u16, zos::uint8_t * const f_readDataBuffer_u8_p)
+    {
+        zos::uint8_t l_data_au8[DID_LENGTH_0x%04X] = {0u};
+        zos::uint8_t l_notWritten_u8 = 1u;
+        zos::uint8_t l_index_u8;
+
+        Dcm_NegativeResponseCodeType l_respCode_e = idia::idiaIdBasedReadWrite(
+            NvMConf_NvMBlockDescriptor_SWC_NVM_ID_%s,
+            idia::E_DIA_READ_REQUEST,
+            l_data_au8,
+            NVM_CFG_NV_BLOCK_LENGTH_NVM_PDM_%s);
+
+        if (idia::E_RESPONSE_PENDING == l_respCode_e)
+        {
+            return(idia::E_DID_BUSY);
+        }
+        if (idia::E_POSITIVE_RESPONSE != l_respCode_e)
+        {
+            /* NVM read failed: do not treat the zeroed buffer as 'not written' */
+            return(idia::E_DID_NVMERROR);
+        }
+
+        for (l_index_u8 = 0u; l_index_u8 < DID_LENGTH_0x%04X; l_index_u8++)
+        {
+            if (0u != l_data_au8[l_index_u8])
+            {
+                l_notWritten_u8 = 0u;
+                break;
+            }
+        }
+
+        if (0u != l_notWritten_u8)
+        {
+            (void)memcpy(l_data_au8, g_DidData_%s_au8, DID_LENGTH_0x%04X);
+            (void)idia::idiaIdBasedReadWrite(
+                NvMConf_NvMBlockDescriptor_SWC_NVM_ID_%s,
+                idia::E_DIA_WRITE_REQUEST,
+                l_data_au8,
+                NVM_CFG_NV_BLOCK_LENGTH_NVM_PDM_%s);
+        }
+
+        (void)memcpy(f_readDataBuffer_u8_p, l_data_au8, DID_LENGTH_0x%04X);
+        return(idia::E_DID_OK);
+    }
+    /* </J02PATCH P8> */""" % (did, did, block, block, did, vd_arr, did, block, block, did)
+
+
 def _write_handler_nvm(did, block):
     return """    idia::EDidResult gType_ov_dia_DID_WriteHandler_0x%04X(zos::uint16_t f_index_u16 , zos::uint8_t const * const f_writeDataBuffer_pu8 )
     {
@@ -498,7 +556,11 @@ def main():
                 reason = "长度不一致 (NVM block %s=%dB vs DID %dB)" % (block, nvm_lens[block], d["length"])
             else:
                 d["nvm_block"] = block
-                d["read_body"] = _read_handler_nvm(did, block)
+                vd_arr = NVM_WRITE_ONCE_VERSION_DID.get(did)
+                if vd_arr:
+                    d["read_body"] = _read_handler_nvm_writeonce(did, block, vd_arr)
+                else:
+                    d["read_body"] = _read_handler_nvm(did, block)
                 planned.append(d)
                 continue
             d["read_body"] = _read_handler_stub(did, reason)
