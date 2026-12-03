@@ -756,8 +756,8 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
     prog_only_sids = [sid for sid in ("36", "37", "38") if sid in sids]
     if prog_only_sids:
         add("0x36_38", "nrc",
-            f"NRC 0x7F：刷写传输服务 ({'/'.join('0x'+x for x in prog_only_sids)}) 在扩展会话拒绝",
-            f"Service {'/'.join('0x'+x for x in prog_only_sids)} (Prog Only)",
+            f"NRC 0x11：DoCAN 不支持刷写传输服务 ({'/'.join('0x'+x for x in prog_only_sids)})，返回 serviceNotSupported",
+            f"Service {'/'.join('0x'+x for x in prog_only_sids)} (DoCAN Unsupported -> NRC 0x11)",
             "service_prog_only_rejected",
             params={"sids": prog_only_sids})
         add("0x36_38", "nrc",

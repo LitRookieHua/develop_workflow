@@ -4,7 +4,7 @@ meta:
   questionnaire_file: UDS_Diagnostic_Questionnaire_J02.xlsx
   questionnaire_version: V1.8
   questionnaire_date: '2026-12-01'
-  created_at: '2026-12-02 15:55:50'
+  created_at: '2026-12-03 14:42:49'
   summary:
     total: 164
     enabled: 144
@@ -2630,21 +2630,6 @@ items:
   module: '0x36_38'
   category: nrc
   category_label: NRC
-  title: NRC 0x7F：刷写传输服务 (0x36/0x37/0x38) 在扩展会话拒绝
-  ref: Service 0x36/0x37/0x38 (Prog Only)
-  kind: service_prog_only_rejected
-  enabled: true
-  skip_reason: ''
-  exec_order: 100
-  params:
-    sids:
-    - '36'
-    - '37'
-    - '38'
-- id: TC-147
-  module: '0x36_38'
-  category: nrc
-  category_label: NRC
   title: NRC 0x70/0x71/0x72/0x73：刷写传输过程异常 NRC（Bootloader 编程会话专用）
   ref: 0x36/0x37/0x38 NRC 70/71/72/73
   kind: raw_nrc
@@ -2654,6 +2639,21 @@ items:
   params:
     request: '360100'
     expect: 7F3673
+- id: TC-147
+  module: '0x36_38'
+  category: nrc
+  category_label: NRC
+  title: NRC 0x11：DoCAN 不支持刷写传输服务 (0x36/0x37/0x38)，返回 serviceNotSupported
+  ref: Service 0x36/0x37/0x38 (DoCAN Unsupported -> NRC 0x11)
+  kind: service_prog_only_rejected
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  params:
+    sids:
+    - '36'
+    - '37'
+    - '38'
 - id: TC-148
   module: '0x3E'
   category: nrc

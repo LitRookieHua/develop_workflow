@@ -170,8 +170,8 @@ def _build_steps_for_item(item: dict[str, Any]) -> list[dict[str, Any]]:
         for sid in sids:
             req = payloads.get(sid, f"{sid}00")
             steps.append(_step(
-                f"扩展会话发 0x{sid} -> NRC 0x7F",
-                request=req, expect=f"7F{sid}7F",
+                f"DoCAN 扩展会话发 0x{sid} -> NRC 0x11",
+                request=req, expect=f"7F{sid}11",
             ))
         steps.append(_step("切回默认会话", request="1001", expect="5001", is_check=False))
         return steps

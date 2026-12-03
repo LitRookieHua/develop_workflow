@@ -116,6 +116,17 @@ python tools/PowerControl/power_control.py --port COM44 off
 
 ---
 
+## 阶段 4：测出问题后自动提报 JIRA Problem 单（指派姚华）
+
+当阶段 3 存在 FAIL / TIMEOUT 项时：
+1. **先过滤非缺陷项**：剔除环境/协议限制导致的非问题项（例如 DoCAN 不支持 `0x36/0x37/0x38`、台架未接外设等），其余确认为软件问题项并按根因归类。
+2. **创建 JIRA Problem 单并指派给姚华（`Hua.Yao`）**：
+   - 认证与字段参数严格按 `.claude/references/token-authentication.md` 与 `.claude/references/jira-operation.md` / `jira-story-params.json` 执行（如 J02 项目为 `C097FAWVW`，`issuetype: {"id": "10902"}`，`assignee: {"name": "Hua.Yao"}`，`reporter: {"name": "Hua.Yao"}`，正文写入 `customfield_12007`）；
+   - `summary` 使用英文，正文清晰写明：被测固件版本（`0xF289`）、每类问题的用例编号、请求/期望/实际响应报文、问题现象与根因判断、本地报告路径；
+   - 创建完成后向用户汇报 Problem 单号与链接。
+
+---
+
 ## DEM 诊断测试报告（基于 Dem Debug Mode：`report dem-plan` / `report dem-run`）
 
 支持从 `Dem_Cfg_*.h` 与 `dtc_map.yaml` 自动生成并执行 9 大 DEM 模块（Debug Mode 门控、19 0A 静态对账、Counter Debounce 边界、全量 DTC 置位/恢复/清除闭环、19 04 快照逐 DID 解码、19 06 扩展数据 Occurrence Counter、11 01 NVM 复位持久性与 Aging、Enable Condition 门控、0x85 门控、FiM/Event 位图 2A1D/2A0D）：

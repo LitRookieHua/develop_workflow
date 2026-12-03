@@ -4,13 +4,13 @@ meta:
   questionnaire_file: UDS_Diagnostic_Questionnaire_J02.xlsx
   questionnaire_version: V1.8
   questionnaire_date: '2026-12-01'
-  created_at: '2026-12-02 15:55:50'
+  created_at: '2026-12-03 14:42:49'
   summary:
     total: 164
     enabled: 144
     disabled: 20
   config_path: D:\Workspace\01_Projects\02_Src\11_AI\develop_workflow\tools\DiagnosticTester\configs\j02\j02_cx.yaml
-  generated_at: '2026-12-02 15:55:52'
+  generated_at: '2026-12-03 14:42:50'
   case_count: 164
   enabled_cases: 144
   total_steps: 390
@@ -3201,8 +3201,18 @@ cases:
 - id: TC-146
   module: '0x36_38'
   category: nrc
-  title: NRC 0x7F：刷写传输服务 (0x36/0x37/0x38) 在扩展会话拒绝
-  ref: Service 0x36/0x37/0x38 (Prog Only)
+  title: NRC 0x70/0x71/0x72/0x73：刷写传输过程异常 NRC（Bootloader 编程会话专用）
+  ref: 0x36/0x37/0x38 NRC 70/71/72/73
+  kind: raw_nrc
+  enabled: false
+  skip_reason: 需在 Bootloader 编程会话下按完整刷写流程测试
+  exec_order: 100
+  steps: []
+- id: TC-147
+  module: '0x36_38'
+  category: nrc
+  title: NRC 0x11：DoCAN 不支持刷写传输服务 (0x36/0x37/0x38)，返回 serviceNotSupported
+  ref: Service 0x36/0x37/0x38 (DoCAN Unsupported -> NRC 0x11)
   kind: service_prog_only_rejected
   enabled: true
   skip_reason: ''
@@ -3212,32 +3222,22 @@ cases:
     is_check: false
     request: '1003'
     expect: '5003'
-  - name: 扩展会话发 0x36 -> NRC 0x7F
+  - name: DoCAN 扩展会话发 0x36 -> NRC 0x11
     is_check: true
     request: '360100'
-    expect: 7F367F
-  - name: 扩展会话发 0x37 -> NRC 0x7F
+    expect: 7F3611
+  - name: DoCAN 扩展会话发 0x37 -> NRC 0x11
     is_check: true
     request: '37'
-    expect: 7F377F
-  - name: 扩展会话发 0x38 -> NRC 0x7F
+    expect: 7F3711
+  - name: DoCAN 扩展会话发 0x38 -> NRC 0x11
     is_check: true
     request: '3801'
-    expect: 7F387F
+    expect: 7F3811
   - name: 切回默认会话
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-147
-  module: '0x36_38'
-  category: nrc
-  title: NRC 0x70/0x71/0x72/0x73：刷写传输过程异常 NRC（Bootloader 编程会话专用）
-  ref: 0x36/0x37/0x38 NRC 70/71/72/73
-  kind: raw_nrc
-  enabled: false
-  skip_reason: 需在 Bootloader 编程会话下按完整刷写流程测试
-  exec_order: 100
-  steps: []
 - id: TC-148
   module: '0x3E'
   category: nrc
