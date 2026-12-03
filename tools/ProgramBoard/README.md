@@ -17,7 +17,7 @@
 
 ## A 核 / R 核串口识别
 
-**识别规则的唯一权威源：[`.claude/skills/feature-development/references/serial-port-identification.md`](../../.claude/skills/feature-development/references/serial-port-identification.md)**——J6（全 921600）：CH9114 四口 SERIAL-C=A 核 / SERIAL-D=R 核，普通 USB Serial Port 按 COM 号升序第 3/4 个；TDA4（全 115200）：两组各 4 个连续串口，A 核组第 1 个、R 核组第 2 个。COM 号随 USB 重枚举漂移，换板后按规则重新判定，本 README 不重复维护规则内容。
+**识别规则的唯一权威源：[`.claude/references/serial-port-identification.md`](../../.claude/references/serial-port-identification.md)**——J6（全 921600）：CH9114 四口 SERIAL-C=A 核 / SERIAL-D=R 核，普通 USB Serial Port 按 COM 号升序第 3/4 个；IFC 项目不枚举 CH9114，排除电源口后唯一 USB Serial Port 即 A 核；TDA4（全 115200）：两组各 4 个连续串口，A 核组第 1 个、R 核组第 2 个。COM 号随 USB 重枚举漂移，换板后按规则重新判定，本 README 不重复维护规则内容。
 
 ## 使用
 
