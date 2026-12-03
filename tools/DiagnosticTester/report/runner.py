@@ -15,6 +15,7 @@ from recorder import Recorder
 from security import UnlockError, perform_unlock
 from uds import UdsClient, UdsResult
 
+from .can_sim import SpeedInjector
 from .planner import MODULE_LABELS, service_sort_key
 from .renderer import render_reports
 
@@ -423,25 +424,39 @@ def run_report(
                 step_results = []
                 case_t0 = time.perf_counter()
                 case_verdict = "PASS"
-                for st in case.get("steps", []):
-                    global_seq += 1
-                    sr = _exec_single_step(
-                        st, global_seq, uds, transport, driver, cfg, rec, saved_vars, dtc_map
-                    )
-                    step_results.append(sr)
-                    # 捕获 ECU 识别信息用于报告头
-                    did_h = sr.get("did_hex", "")
-                    if did_h in _ECU_INFO_DIDS and sr["verdict"] == "PASS" and sr["response"].startswith(f"62{did_h}"):
-                        raw_p = bytes.fromhex(sr["response"][6:])
-                        txt = "".join(chr(b) if 32 <= b < 127 else "." for b in raw_p).rstrip("\x00 ")
-                        ecu_info[f"0x{did_h} {_ECU_INFO_DIDS[did_h]}"] = txt or sr["response"][6:]
+                sim_spd = case.get("sim_speed_kmh")
+                spd_ctx = (
+                    SpeedInjector(driver, cfg, kmh=float(sim_spd))
+                    if (sim_spd is not None and can_cfg["device"] != "mock")
+                    else None
+                )
+                if spd_ctx is not None:
+                    rec.event(f"[{cid}] 启动车速 CAN 激励: {float(sim_spd):.1f} km/h")
+                    spd_ctx.__enter__()
+                try:
+                    for st in case.get("steps", []):
+                        global_seq += 1
+                        sr = _exec_single_step(
+                            st, global_seq, uds, transport, driver, cfg, rec, saved_vars, dtc_map
+                        )
+                        step_results.append(sr)
+                        # 捕获 ECU 识别信息用于报告头
+                        did_h = sr.get("did_hex", "")
+                        if did_h in _ECU_INFO_DIDS and sr["verdict"] == "PASS" and sr["response"].startswith(f"62{did_h}"):
+                            raw_p = bytes.fromhex(sr["response"][6:])
+                            txt = "".join(chr(b) if 32 <= b < 127 else "." for b in raw_p).rstrip("\x00 ")
+                            ecu_info[f"0x{did_h} {_ECU_INFO_DIDS[did_h]}"] = txt or sr["response"][6:]
 
-                    if sr["verdict"] != "PASS":
-                        if case_verdict == "PASS":
-                            case_verdict = sr["verdict"]
-                        # 若写入测试中途失败，仍继续执行 restore_from_var 步骤以恢复原值
-                        if not st.get("restore_from_var"):
-                            continue
+                        if sr["verdict"] != "PASS":
+                            if case_verdict == "PASS":
+                                case_verdict = sr["verdict"]
+                            # 若写入测试中途失败，仍继续执行 restore_from_var 步骤以恢复原值
+                            if not st.get("restore_from_var"):
+                                continue
+                finally:
+                    if spd_ctx is not None:
+                        spd_ctx.__exit__(None, None, None)
+                        rec.event(f"[{cid}] 停止车速 CAN 激励并回零")
 
                 case_ms = round((time.perf_counter() - case_t0) * 1000.0, 1)
                 check_steps = [s for s in step_results if s.get("is_check", True)] or step_results

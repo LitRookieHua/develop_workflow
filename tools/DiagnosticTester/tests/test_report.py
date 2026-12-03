@@ -67,10 +67,12 @@ def test_plan_and_gen_same_dir(tmp_path: Path):
     for sid_mod in ("0x10", "0x11", "0x14", "0x19", "0x22", "0x27", "0x28", "0x2E", "0x31", "0x3E", "0x85", "general_nrc"):
         assert sid_mod in mods
 
-    # 11 01, 11 02, 11 81, 10 02, NVM 持久性复位均 exec_order >= 890（末尾执行）且默认启用
+    # 11 01/02/81, 10 02, NVM 持久性复位, 车速超限 10 02 / 11 01 NRC 22 均 exec_order >= 890（末尾执行）
+    # J02 无车速 NRC 0x22 要求，因此 5 项默认启用 + 2 项 nrc22_speed 跳过
     late_items = [x for x in items if x["exec_order"] >= 890]
-    assert len(late_items) == 5
-    assert all(x["enabled"] for x in late_items)
+    assert len(late_items) == 7
+    assert len([x for x in late_items if x["enabled"]]) == 5
+    assert all(not x["enabled"] for x in items if x["kind"] == "nrc22_speed")
     assert {x["module"] for x in late_items} == {"0x10", "0x11", "0x2E"}
 
     # 类型已合并 gate -> nrc，且包含 sprmib 与 timing_persistence
@@ -236,6 +238,14 @@ def test_dem_snapshot_and_extdata_parsers():
     assert len(f_odo) == 8 and exp_odo == "012345" and f_odo[1:4] == bytes([0x45, 0x23, 0x01])
     f_ti, exp_ti = _build_j02_bdu_tiinfo(2026, 12, 3, 10, 20, 30)
     assert len(f_ti) == 8 and len(exp_ti) == 10 and (f_ti[0] & 0x7F) == 26
+
+    # J02 iBRS_01 (0xA0, 16B) 车速帧 + CRC8-H2F 校验
+    from report.can_sim import DEFAULT_J02_IBRS01_KF, build_j02_ibrs_01_frame, crc8_h2f
+    f_spd = build_j02_ibrs_01_frame(50.0, counter=3)
+    assert len(f_spd) == 16
+    assert (f_spd[1] & 0x0F) == 3 and ((f_spd[1] >> 4) & 0x03) == 1
+    assert (f_spd[6] | ((f_spd[7] & 0x7F) << 8)) == 5000
+    assert f_spd[0] == crc8_h2f(f_spd, 3, crc_index=0, kf=DEFAULT_J02_IBRS01_KF)
 
 
 def test_dem_plan_generates_debounce_and_aging(tmp_path: Path):

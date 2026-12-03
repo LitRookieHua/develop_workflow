@@ -28,7 +28,7 @@ WHILE_FIELDS = {"in_progress", "delay_ms", "max_cycles"}
 CAN_FIELDS = {"device", "channel", "fd", "baudrate", "data_baudrate"}
 DIAGNOSTIC_FIELDS = {"request_id", "response_id", "functional_id"}
 TIMING_FIELDS = {"p2_ms", "p2star_ms", "step_delay_ms"}
-CONFIG_FIELDS = {"can", "diagnostic", "timing", "security", "dem"}
+CONFIG_FIELDS = {"can", "diagnostic", "timing", "security", "dem", "can_sim"}
 TESTCASE_FIELDS = {"steps", "on_fail", "timing"}
 
 
@@ -177,11 +177,16 @@ def load_config(path) -> dict:
     dem_cfg = raw.get("dem")
     if dem_cfg is not None and not isinstance(dem_cfg, dict):
         raise ConfigError("dem: 必须是映射")
+    can_sim = raw.get("can_sim")
+    if can_sim is not None and not isinstance(can_sim, dict):
+        raise ConfigError("can_sim: 必须是映射")
 
     out = {"can": can, "diagnostic": diag, "timing": timing,
            "security_levels": security_levels}
     if dem_cfg is not None:
         out["dem"] = dem_cfg
+    if can_sim is not None:
+        out["can_sim"] = can_sim
     return out
 
 

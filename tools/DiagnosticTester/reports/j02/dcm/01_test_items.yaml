@@ -2,13 +2,13 @@ meta:
   project: J02
   questionnaire_path: D:\Workspace\01_Projects\02_Src\11_AI\develop_workflow\tools\autosar_gen\Dcm_AutoGen\UDS_Diagnostic_Questionnaire\J02\UDS_Diagnostic_Questionnaire_J02.xlsx
   questionnaire_file: UDS_Diagnostic_Questionnaire_J02.xlsx
-  questionnaire_version: V1.8
-  questionnaire_date: '2026-12-01'
-  created_at: '2026-12-03 14:42:49'
+  questionnaire_version: V1.9
+  questionnaire_date: '2026-12-03'
+  created_at: '2026-12-03 17:05:36'
   summary:
-    total: 164
+    total: 165
     enabled: 144
-    disabled: 20
+    disabled: 21
 items:
 - id: TC-001
   module: '0x10'
@@ -85,15 +85,17 @@ items:
   module: '0x10'
   category: nrc
   category_label: NRC
-  title: NRC 0x22：会话切换前提条件不满足（车速/电压超限等）
-  ref: 0x10 NRC 22
-  kind: raw_nrc
+  title: NRC 0x22：车速超限 (50 km/h) 拒绝切编程会话 (10 02 -> 7F 10 22)
+  ref: 0x10 NRC 22 (Speed > 3 km/h)
+  kind: nrc22_speed
   enabled: false
-  skip_reason: 需配合 can_sim 或外部电源构造车速/电压超限条件
-  exec_order: 100
+  skip_reason: J02 项目无车速 NRC 0x22 要求
+  exec_order: 925
   params:
     request: '1002'
     expect: 7F1022
+    speed_kmh: 50.0
+    may_reset: true
 - id: TC-007
   module: '0x10'
   category: functional
@@ -328,15 +330,18 @@ items:
   module: '0x11'
   category: nrc
   category_label: NRC
-  title: NRC 0x22：ECU 复位前提条件不满足（车速超限等）
-  ref: 0x11 NRC 22
-  kind: raw_nrc
+  title: NRC 0x22：车速超限 (50 km/h) 拒绝 ECU 复位 (11 01 -> 7F 11 22)
+  ref: 0x11 NRC 22 (Speed > 3 km/h)
+  kind: nrc22_speed
   enabled: false
-  skip_reason: 需配合 can_sim 注入车速超限等非允许复位条件
-  exec_order: 100
+  skip_reason: J02 项目无车速 NRC 0x22 要求
+  exec_order: 894
   params:
     request: '1101'
     expect: 7F1122
+    speed_kmh: 50.0
+    unlock: app
+    may_reset: true
 - id: TC-020
   module: '0x11'
   category: sprmib
@@ -603,6 +608,19 @@ items:
   module: '0x22'
   category: nrc
   category_label: NRC
+  title: NRC 0x13（总长度）：单次请求超过 5 DID 上限（发 6 个 DID -> 7F 22 13）
+  ref: 0x22 NRC 13 (TotalLen)
+  kind: raw_nrc
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  params:
+    request: 222A0D2A0E2A0F2A0BF195F289
+    expect: 7F2213
+- id: TC-039
+  module: '0x22'
+  category: nrc
+  category_label: NRC
   title: NRC 0x31：读取不存在的 DID (22 FF FE -> 7F 22 31)
   ref: 0x22 NRC 31
   kind: raw_nrc
@@ -612,7 +630,7 @@ items:
   params:
     request: 22FFFE
     expect: 7F2231
-- id: TC-039
+- id: TC-040
   module: '0x22'
   category: nrc
   category_label: NRC
@@ -625,7 +643,7 @@ items:
   params:
     did: F15A
     name: Fingerprint
-- id: TC-040
+- id: TC-041
   module: '0x22'
   category: nrc
   category_label: NRC
@@ -638,7 +656,7 @@ items:
   params:
     request: 22F190
     expect: 7F2233
-- id: TC-041
+- id: TC-042
   module: '0x22'
   category: nrc
   category_label: NRC
@@ -651,20 +669,20 @@ items:
   params:
     request: 22F190
     expect: 7F2222
-- id: TC-042
+- id: TC-043
   module: '0x22'
   category: nrc
   category_label: NRC
   title: NRC 0x14：多 DID 拼接响应长度超限 (ResponseTooLong -> 7F 22 14)
   ref: 0x22 NRC 14
   kind: raw_nrc
-  enabled: true
-  skip_reason: ''
+  enabled: false
+  skip_reason: 单次最多 5 DID × 最大 DID(225B+2B) = 1135B < 4094B TX 缓冲区，NRC 0x14 物理不可达
   exec_order: 100
   params:
-    request: 222A0D2A0E2A0F2A0BF195F2892A0CF19E2A1DF18C2A0D2A0E2A0F2A0BF195F2892A0CF19E2A1DF18C
+    request: 222A0D2A0E2A0F2A0BF195
     expect: 7F2214
-- id: TC-043
+- id: TC-044
   module: '0x22'
   category: positive
   category_label: 正向
@@ -683,7 +701,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-044
+- id: TC-045
   module: '0x22'
   category: positive
   category_label: 正向
@@ -702,7 +720,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-045
+- id: TC-046
   module: '0x22'
   category: positive
   category_label: 正向
@@ -721,7 +739,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-046
+- id: TC-047
   module: '0x22'
   category: positive
   category_label: 正向
@@ -740,7 +758,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-047
+- id: TC-048
   module: '0x22'
   category: positive
   category_label: 正向
@@ -759,7 +777,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-048
+- id: TC-049
   module: '0x22'
   category: positive
   category_label: 正向
@@ -778,7 +796,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-049
+- id: TC-050
   module: '0x22'
   category: positive
   category_label: 正向
@@ -797,7 +815,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-050
+- id: TC-051
   module: '0x22'
   category: positive
   category_label: 正向
@@ -816,7 +834,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-051
+- id: TC-052
   module: '0x22'
   category: positive
   category_label: 正向
@@ -835,7 +853,7 @@ items:
     default_value: EV_MFKIM
     need_ext: false
     unlock: null
-- id: TC-052
+- id: TC-053
   module: '0x22'
   category: positive
   category_label: 正向
@@ -854,7 +872,7 @@ items:
     default_value: '001'
     need_ext: false
     unlock: null
-- id: TC-053
+- id: TC-054
   module: '0x22'
   category: positive
   category_label: 正向
@@ -873,7 +891,7 @@ items:
     default_value: JP2980653
     need_ext: false
     unlock: null
-- id: TC-054
+- id: TC-055
   module: '0x22'
   category: positive
   category_label: 正向
@@ -892,7 +910,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-055
+- id: TC-056
   module: '0x22'
   category: positive
   category_label: 正向
@@ -911,7 +929,7 @@ items:
     default_value: D001
     need_ext: false
     unlock: null
-- id: TC-056
+- id: TC-057
   module: '0x22'
   category: positive
   category_label: 正向
@@ -930,7 +948,7 @@ items:
     default_value: JP2980653
     need_ext: false
     unlock: null
-- id: TC-057
+- id: TC-058
   module: '0x22'
   category: positive
   category_label: 正向
@@ -949,7 +967,7 @@ items:
     default_value: MFK
     need_ext: false
     unlock: null
-- id: TC-058
+- id: TC-059
   module: '0x22'
   category: positive
   category_label: 正向
@@ -968,7 +986,7 @@ items:
     default_value: H01
     need_ext: false
     unlock: null
-- id: TC-059
+- id: TC-060
   module: '0x22'
   category: positive
   category_label: 正向
@@ -987,7 +1005,7 @@ items:
     default_value: 0x00,0x00,0x00,0x00,0x60
     need_ext: false
     unlock: null
-- id: TC-060
+- id: TC-061
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1006,7 +1024,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-061
+- id: TC-062
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1025,7 +1043,7 @@ items:
     default_value: '-----------------'
     need_ext: false
     unlock: null
-- id: TC-062
+- id: TC-063
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1044,7 +1062,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-063
+- id: TC-064
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1063,7 +1081,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-064
+- id: TC-065
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1082,7 +1100,7 @@ items:
     default_value: IJH1
     need_ext: false
     unlock: null
-- id: TC-065
+- id: TC-066
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1101,7 +1119,7 @@ items:
     default_value: H01
     need_ext: false
     unlock: null
-- id: TC-066
+- id: TC-067
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1120,7 +1138,7 @@ items:
     default_value: IJS1
     need_ext: false
     unlock: null
-- id: TC-067
+- id: TC-068
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1139,7 +1157,7 @@ items:
     default_value: I210v1
     need_ext: false
     unlock: null
-- id: TC-068
+- id: TC-069
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1158,7 +1176,7 @@ items:
     default_value: '0001'
     need_ext: false
     unlock: null
-- id: TC-069
+- id: TC-070
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1177,7 +1195,7 @@ items:
     default_value: '0x00'
     need_ext: false
     unlock: null
-- id: TC-070
+- id: TC-071
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1196,7 +1214,7 @@ items:
     default_value: '1000'
     need_ext: false
     unlock: null
-- id: TC-071
+- id: TC-072
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1215,7 +1233,7 @@ items:
     default_value: '1000'
     need_ext: false
     unlock: null
-- id: TC-072
+- id: TC-073
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1234,7 +1252,7 @@ items:
     default_value: 0x01,0x00
     need_ext: false
     unlock: null
-- id: TC-073
+- id: TC-074
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1253,7 +1271,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-074
+- id: TC-075
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1272,7 +1290,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-075
+- id: TC-076
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1291,7 +1309,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-076
+- id: TC-077
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1310,7 +1328,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-077
+- id: TC-078
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1329,7 +1347,7 @@ items:
     default_value: '0xFFFFFF'
     need_ext: false
     unlock: null
-- id: TC-078
+- id: TC-079
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1348,7 +1366,7 @@ items:
     default_value: '0x000000'
     need_ext: false
     unlock: null
-- id: TC-079
+- id: TC-080
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1367,7 +1385,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-080
+- id: TC-081
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1386,7 +1404,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-081
+- id: TC-082
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1405,7 +1423,7 @@ items:
     default_value: '0x00'
     need_ext: false
     unlock: null
-- id: TC-082
+- id: TC-083
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1424,7 +1442,7 @@ items:
     default_value: '0x03'
     need_ext: false
     unlock: null
-- id: TC-083
+- id: TC-084
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1443,7 +1461,7 @@ items:
     default_value: '0x000002'
     need_ext: false
     unlock: null
-- id: TC-084
+- id: TC-085
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1462,7 +1480,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-085
+- id: TC-086
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1481,7 +1499,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-086
+- id: TC-087
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1500,7 +1518,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-087
+- id: TC-088
   module: '0x22'
   category: positive
   category_label: 正向
@@ -1519,7 +1537,7 @@ items:
     default_value: ''
     need_ext: false
     unlock: null
-- id: TC-088
+- id: TC-089
   module: '0x27'
   category: nrc
   category_label: NRC
@@ -1531,7 +1549,7 @@ items:
   exec_order: 100
   params:
     seed_sub: '03'
-- id: TC-089
+- id: TC-090
   module: '0x27'
   category: nrc
   category_label: NRC
@@ -1554,7 +1572,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-090
+- id: TC-091
   module: '0x27'
   category: nrc
   category_label: NRC
@@ -1577,7 +1595,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-091
+- id: TC-092
   module: '0x27'
   category: nrc
   category_label: NRC
@@ -1588,7 +1606,7 @@ items:
   skip_reason: ''
   exec_order: 100
   params: {}
-- id: TC-092
+- id: TC-093
   module: '0x27'
   category: nrc
   category_label: NRC
@@ -1618,7 +1636,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-093
+- id: TC-094
   module: '0x27'
   category: nrc
   category_label: NRC
@@ -1631,7 +1649,7 @@ items:
   params:
     request: '2703'
     expect: 7F2722
-- id: TC-094
+- id: TC-095
   module: '0x27'
   category: nrc
   category_label: NRC
@@ -1654,7 +1672,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-095
+- id: TC-096
   module: '0x27'
   category: nrc
   category_label: NRC
@@ -1683,7 +1701,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-096
+- id: TC-097
   module: '0x27'
   category: nrc
   category_label: NRC
@@ -1699,7 +1717,7 @@ items:
     key_sub: '04'
     num_att_delay: 3
     delay_time_s: 600
-- id: TC-097
+- id: TC-098
   module: '0x27'
   category: positive
   category_label: 正向
@@ -1713,7 +1731,7 @@ items:
     level: app
     seed_sub: '03'
     seed_size: 12
-- id: TC-098
+- id: TC-099
   module: '0x27'
   category: positive
   category_label: 正向
@@ -1727,7 +1745,7 @@ items:
     level: develop
     seed_sub: '61'
     seed_size: 16
-- id: TC-099
+- id: TC-100
   module: '0x28'
   category: nrc
   category_label: NRC
@@ -1746,7 +1764,7 @@ items:
     - name: 默认会话发 28 01 01 -> NRC 0x7F
       request: '280101'
       expect: 7F287F
-- id: TC-100
+- id: TC-101
   module: '0x28'
   category: nrc
   category_label: NRC
@@ -1769,7 +1787,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-101
+- id: TC-102
   module: '0x28'
   category: nrc
   category_label: NRC
@@ -1792,7 +1810,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-102
+- id: TC-103
   module: '0x28'
   category: nrc
   category_label: NRC
@@ -1818,7 +1836,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-103
+- id: TC-104
   module: '0x28'
   category: nrc
   category_label: NRC
@@ -1841,20 +1859,22 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-104
+- id: TC-105
   module: '0x28'
   category: nrc
   category_label: NRC
-  title: NRC 0x22：通讯控制前提条件不满足（车速超限等）
-  ref: 0x28 NRC 22
-  kind: raw_nrc
+  title: NRC 0x22：车速超限 (50 km/h) 拒绝通讯控制 (28 01 01 -> 7F 28 22)
+  ref: 0x28 NRC 22 (Speed > 3 km/h)
+  kind: nrc22_speed
   enabled: false
-  skip_reason: 需配合 can_sim 注入车速超限等非允许停发条件
+  skip_reason: J02 项目无车速 NRC 0x22 要求
   exec_order: 100
   params:
     request: '280101'
     expect: 7F2822
-- id: TC-105
+    speed_kmh: 50.0
+    restore_request: '280001'
+- id: TC-106
   module: '0x28'
   category: functional
   category_label: 功能寻址
@@ -1882,7 +1902,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-106
+- id: TC-107
   module: '0x28'
   category: sprmib
   category_label: 抑制肯定响应
@@ -1906,7 +1926,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-107
+- id: TC-108
   module: '0x28'
   category: positive
   category_label: 正向
@@ -1917,7 +1937,7 @@ items:
   skip_reason: ''
   exec_order: 100
   params: {}
-- id: TC-108
+- id: TC-109
   module: '0x2E'
   category: nrc
   category_label: NRC
@@ -1936,7 +1956,7 @@ items:
     - name: 默认会话写 0xF190 -> NRC 0x7F
       request: 2EF1900000000000000000000000000000000000
       expect: 7F2E7F
-- id: TC-109
+- id: TC-110
   module: '0x2E'
   category: nrc
   category_label: NRC
@@ -1965,7 +1985,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-110
+- id: TC-111
   module: '0x2E'
   category: nrc
   category_label: NRC
@@ -1991,7 +2011,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-111
+- id: TC-112
   module: '0x2E'
   category: nrc
   category_label: NRC
@@ -2005,7 +2025,7 @@ items:
     did: F1A2
     name: ODX File Version
     length: 3
-- id: TC-112
+- id: TC-113
   module: '0x2E'
   category: nrc
   category_label: NRC
@@ -2019,7 +2039,7 @@ items:
     did: F15A
     name: Fingerprint
     length: 9
-- id: TC-113
+- id: TC-114
   module: '0x2E'
   category: nrc
   category_label: NRC
@@ -2042,7 +2062,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-114
+- id: TC-115
   module: '0x2E'
   category: nrc
   category_label: NRC
@@ -2068,7 +2088,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-115
+- id: TC-116
   module: '0x2E'
   category: nrc
   category_label: NRC
@@ -2081,7 +2101,7 @@ items:
   params:
     request: 2EF1900000000000000000000000000000000000
     expect: 7F2E22
-- id: TC-116
+- id: TC-117
   module: '0x2E'
   category: nrc
   category_label: NRC
@@ -2094,7 +2114,7 @@ items:
   params:
     request: 2EF1900000000000000000000000000000000000
     expect: 7F2E72
-- id: TC-117
+- id: TC-118
   module: '0x2E'
   category: positive
   category_label: 正向
@@ -2111,7 +2131,7 @@ items:
     data_type: ASCII
     unlock: develop
     w_locked: false
-- id: TC-118
+- id: TC-119
   module: '0x2E'
   category: positive
   category_label: 正向
@@ -2128,7 +2148,7 @@ items:
     data_type: ASCII
     unlock: develop
     w_locked: false
-- id: TC-119
+- id: TC-120
   module: '0x2E'
   category: positive
   category_label: 正向
@@ -2145,7 +2165,7 @@ items:
     data_type: ASCII
     unlock: app
     w_locked: false
-- id: TC-120
+- id: TC-121
   module: '0x2E'
   category: positive
   category_label: 正向
@@ -2162,7 +2182,7 @@ items:
     data_type: ASCII
     unlock: develop
     w_locked: false
-- id: TC-121
+- id: TC-122
   module: '0x2E'
   category: positive
   category_label: 正向
@@ -2179,7 +2199,7 @@ items:
     data_type: ASCII
     unlock: app
     w_locked: false
-- id: TC-122
+- id: TC-123
   module: '0x2E'
   category: positive
   category_label: 正向
@@ -2196,7 +2216,7 @@ items:
     data_type: Unsigned
     unlock: app
     w_locked: false
-- id: TC-123
+- id: TC-124
   module: '0x2E'
   category: positive
   category_label: 正向
@@ -2213,7 +2233,7 @@ items:
     data_type: Hex
     unlock: app
     w_locked: false
-- id: TC-124
+- id: TC-125
   module: '0x2E'
   category: positive
   category_label: 正向
@@ -2230,7 +2250,7 @@ items:
     data_type: Hex
     unlock: app
     w_locked: false
-- id: TC-125
+- id: TC-126
   module: '0x2E'
   category: positive
   category_label: 正向
@@ -2247,7 +2267,7 @@ items:
     data_type: Unsigned
     unlock: app
     w_locked: false
-- id: TC-126
+- id: TC-127
   module: '0x2E'
   category: positive
   category_label: 正向
@@ -2264,7 +2284,7 @@ items:
     data_type: Hex
     unlock: app
     w_locked: false
-- id: TC-127
+- id: TC-128
   module: '0x2E'
   category: positive
   category_label: 正向
@@ -2281,7 +2301,7 @@ items:
     data_type: Unsigned
     unlock: app
     w_locked: false
-- id: TC-128
+- id: TC-129
   module: '0x2E'
   category: timing_persistence
   category_label: 时序与持久性
@@ -2297,7 +2317,7 @@ items:
     length: 3
     data_type: Hex
     wait_ms: 4000
-- id: TC-129
+- id: TC-130
   module: '0x31'
   category: nrc
   category_label: NRC
@@ -2312,7 +2332,7 @@ items:
     control_type: '01'
     req_size: 1
     name: EOL Calibration
-- id: TC-130
+- id: TC-131
   module: '0x31'
   category: nrc
   category_label: NRC
@@ -2327,7 +2347,7 @@ items:
     control_type: '01'
     req_size: 1
     name: Aftermarket Calibration
-- id: TC-131
+- id: TC-132
   module: '0x31'
   category: nrc
   category_label: NRC
@@ -2342,7 +2362,7 @@ items:
     control_type: '01'
     req_size: 0
     name: Check Programming Preconditions
-- id: TC-132
+- id: TC-133
   module: '0x31'
   category: nrc
   category_label: NRC
@@ -2371,7 +2391,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-133
+- id: TC-134
   module: '0x31'
   category: nrc
   category_label: NRC
@@ -2394,7 +2414,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-134
+- id: TC-135
   module: '0x31'
   category: nrc
   category_label: NRC
@@ -2420,7 +2440,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-135
+- id: TC-136
   module: '0x31'
   category: nrc
   category_label: NRC
@@ -2443,7 +2463,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-136
+- id: TC-137
   module: '0x31'
   category: nrc
   category_label: NRC
@@ -2466,7 +2486,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-137
+- id: TC-138
   module: '0x31'
   category: nrc
   category_label: NRC
@@ -2489,7 +2509,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-138
+- id: TC-139
   module: '0x31'
   category: nrc
   category_label: NRC
@@ -2515,7 +2535,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-139
+- id: TC-140
   module: '0x31'
   category: nrc
   category_label: NRC
@@ -2528,7 +2548,7 @@ items:
   params:
     request: '31010203'
     expect: 7F3122
-- id: TC-140
+- id: TC-141
   module: '0x31'
   category: nrc
   category_label: NRC
@@ -2541,7 +2561,7 @@ items:
   params:
     request: '31010203'
     expect: 7F3172
-- id: TC-141
+- id: TC-142
   module: '0x31'
   category: positive
   category_label: 正向
@@ -2558,7 +2578,7 @@ items:
     req_size: 1
     resp_size: 2
     unlock: app
-- id: TC-142
+- id: TC-143
   module: '0x31'
   category: positive
   category_label: 正向
@@ -2575,7 +2595,7 @@ items:
     req_size: 0
     resp_size: 2
     unlock: app
-- id: TC-143
+- id: TC-144
   module: '0x31'
   category: positive
   category_label: 正向
@@ -2592,7 +2612,7 @@ items:
     req_size: 1
     resp_size: 2
     unlock: app
-- id: TC-144
+- id: TC-145
   module: '0x31'
   category: positive
   category_label: 正向
@@ -2609,7 +2629,7 @@ items:
     req_size: 0
     resp_size: 2
     unlock: app
-- id: TC-145
+- id: TC-146
   module: '0x31'
   category: positive
   category_label: 正向
@@ -2626,7 +2646,7 @@ items:
     req_size: 0
     resp_size: 1
     unlock: null
-- id: TC-146
+- id: TC-147
   module: '0x36_38'
   category: nrc
   category_label: NRC
@@ -2639,7 +2659,7 @@ items:
   params:
     request: '360100'
     expect: 7F3673
-- id: TC-147
+- id: TC-148
   module: '0x36_38'
   category: nrc
   category_label: NRC
@@ -2654,7 +2674,7 @@ items:
     - '36'
     - '37'
     - '38'
-- id: TC-148
+- id: TC-149
   module: '0x3E'
   category: nrc
   category_label: NRC
@@ -2667,7 +2687,7 @@ items:
   params:
     request: 3E
     expect: 7F3E13
-- id: TC-149
+- id: TC-150
   module: '0x3E'
   category: nrc
   category_label: NRC
@@ -2680,7 +2700,7 @@ items:
   params:
     request: 3E01
     expect: 7F3E12
-- id: TC-150
+- id: TC-151
   module: '0x3E'
   category: nrc
   category_label: NRC
@@ -2693,7 +2713,7 @@ items:
   params:
     request: 3E0000
     expect: 7F3E13
-- id: TC-151
+- id: TC-152
   module: '0x3E'
   category: functional
   category_label: 功能寻址
@@ -2709,7 +2729,7 @@ items:
       request: 3E00
       expect: 7E00
       addressing: functional
-- id: TC-152
+- id: TC-153
   module: '0x3E'
   category: sprmib
   category_label: 抑制肯定响应
@@ -2730,7 +2750,7 @@ items:
       addressing: functional
       expect_no_response: true
       timeout_ms: 250
-- id: TC-153
+- id: TC-154
   module: '0x3E'
   category: positive
   category_label: 正向
@@ -2741,7 +2761,7 @@ items:
   skip_reason: ''
   exec_order: 100
   params: {}
-- id: TC-154
+- id: TC-155
   module: '0x85'
   category: nrc
   category_label: NRC
@@ -2760,7 +2780,7 @@ items:
     - name: 默认会话发 85 02 -> NRC 0x7F
       request: '8502'
       expect: 7F857F
-- id: TC-155
+- id: TC-156
   module: '0x85'
   category: nrc
   category_label: NRC
@@ -2783,7 +2803,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-156
+- id: TC-157
   module: '0x85'
   category: nrc
   category_label: NRC
@@ -2806,7 +2826,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-157
+- id: TC-158
   module: '0x85'
   category: nrc
   category_label: NRC
@@ -2829,7 +2849,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-158
+- id: TC-159
   module: '0x85'
   category: nrc
   category_label: NRC
@@ -2842,20 +2862,22 @@ items:
   params:
     request: 8502FFFFFF
     expect: 7F8531
-- id: TC-159
+- id: TC-160
   module: '0x85'
   category: nrc
   category_label: NRC
-  title: NRC 0x22：控制 DTC 设置前提条件不满足
-  ref: 0x85 NRC 22
-  kind: raw_nrc
+  title: NRC 0x22：车速超限 (50 km/h) 拒绝控制 DTC 设置 (85 02 -> 7F 85 22)
+  ref: 0x85 NRC 22 (Speed > 3 km/h)
+  kind: nrc22_speed
   enabled: false
-  skip_reason: 需构造不允许关闭 DTC 设置的外部车辆条件
+  skip_reason: J02 项目无车速 NRC 0x22 要求
   exec_order: 100
   params:
     request: '8502'
     expect: 7F8522
-- id: TC-160
+    speed_kmh: 50.0
+    restore_request: '8501'
+- id: TC-161
   module: '0x85'
   category: functional
   category_label: 功能寻址
@@ -2883,7 +2905,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-161
+- id: TC-162
   module: '0x85'
   category: sprmib
   category_label: 抑制肯定响应
@@ -2911,7 +2933,7 @@ items:
       request: '1001'
       expect: '5001'
       is_check: false
-- id: TC-162
+- id: TC-163
   module: '0x85'
   category: positive
   category_label: 正向
@@ -2922,7 +2944,7 @@ items:
   skip_reason: ''
   exec_order: 100
   params: {}
-- id: TC-163
+- id: TC-164
   module: general_nrc
   category: nrc
   category_label: NRC
@@ -2935,7 +2957,7 @@ items:
   params:
     request: AA01
     expect: 7FAA11
-- id: TC-164
+- id: TC-165
   module: general_nrc
   category: functional
   category_label: 功能寻址

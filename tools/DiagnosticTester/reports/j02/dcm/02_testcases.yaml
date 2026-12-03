@@ -2,16 +2,16 @@ meta:
   project: J02
   questionnaire_path: D:\Workspace\01_Projects\02_Src\11_AI\develop_workflow\tools\autosar_gen\Dcm_AutoGen\UDS_Diagnostic_Questionnaire\J02\UDS_Diagnostic_Questionnaire_J02.xlsx
   questionnaire_file: UDS_Diagnostic_Questionnaire_J02.xlsx
-  questionnaire_version: V1.8
-  questionnaire_date: '2026-12-01'
-  created_at: '2026-12-03 14:42:49'
+  questionnaire_version: V1.9
+  questionnaire_date: '2026-12-03'
+  created_at: '2026-12-03 17:05:36'
   summary:
-    total: 164
+    total: 165
     enabled: 144
-    disabled: 20
+    disabled: 21
   config_path: D:\Workspace\01_Projects\02_Src\11_AI\develop_workflow\tools\DiagnosticTester\configs\j02\j02_cx.yaml
-  generated_at: '2026-12-03 14:42:50'
-  case_count: 164
+  generated_at: '2026-12-03 17:05:37'
+  case_count: 165
   enabled_cases: 144
   total_steps: 390
 cases:
@@ -92,13 +92,14 @@ cases:
 - id: TC-006
   module: '0x10'
   category: nrc
-  title: NRC 0x22：会话切换前提条件不满足（车速/电压超限等）
-  ref: 0x10 NRC 22
-  kind: raw_nrc
+  title: NRC 0x22：车速超限 (50 km/h) 拒绝切编程会话 (10 02 -> 7F 10 22)
+  ref: 0x10 NRC 22 (Speed > 3 km/h)
+  kind: nrc22_speed
   enabled: false
-  skip_reason: 需配合 can_sim 或外部电源构造车速/电压超限条件
-  exec_order: 100
+  skip_reason: J02 项目无车速 NRC 0x22 要求
+  exec_order: 925
   steps: []
+  sim_speed_kmh: 50.0
 - id: TC-007
   module: '0x10'
   category: functional
@@ -383,13 +384,14 @@ cases:
 - id: TC-019
   module: '0x11'
   category: nrc
-  title: NRC 0x22：ECU 复位前提条件不满足（车速超限等）
-  ref: 0x11 NRC 22
-  kind: raw_nrc
+  title: NRC 0x22：车速超限 (50 km/h) 拒绝 ECU 复位 (11 01 -> 7F 11 22)
+  ref: 0x11 NRC 22 (Speed > 3 km/h)
+  kind: nrc22_speed
   enabled: false
-  skip_reason: 需配合 can_sim 注入车速超限等非允许复位条件
-  exec_order: 100
+  skip_reason: J02 项目无车速 NRC 0x22 要求
+  exec_order: 894
   steps: []
+  sim_speed_kmh: 50.0
 - id: TC-020
   module: '0x11'
   category: sprmib
@@ -695,6 +697,20 @@ cases:
 - id: TC-038
   module: '0x22'
   category: nrc
+  title: NRC 0x13（总长度）：单次请求超过 5 DID 上限（发 6 个 DID -> 7F 22 13）
+  ref: 0x22 NRC 13 (TotalLen)
+  kind: raw_nrc
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: NRC 0x13（总长度）：单次请求超过 5 DID 上限（发 6 个 DID -> 7F 22 13）
+    is_check: true
+    request: 222A0D2A0E2A0F2A0BF195F289
+    expect: 7F2213
+- id: TC-039
+  module: '0x22'
+  category: nrc
   title: NRC 0x31：读取不存在的 DID (22 FF FE -> 7F 22 31)
   ref: 0x22 NRC 31
   kind: raw_nrc
@@ -706,7 +722,7 @@ cases:
     is_check: true
     request: 22FFFE
     expect: 7F2231
-- id: TC-039
+- id: TC-040
   module: '0x22'
   category: nrc
   title: NRC 0x31：不可读 DID 0xF15A Fingerprint 读拒绝校验 (22 F15A -> 7F 22 31)
@@ -720,7 +736,7 @@ cases:
     is_check: true
     request: 22F15A
     expect: 7F2231
-- id: TC-040
+- id: TC-041
   module: '0x22'
   category: nrc
   title: NRC 0x33：受安全保护 DID 在锁态读取拒绝
@@ -730,7 +746,7 @@ cases:
   skip_reason: 当前问卷可读 DID 在 Locked 态均开放读取，暂无锁态拒读 DID
   exec_order: 100
   steps: []
-- id: TC-041
+- id: TC-042
   module: '0x22'
   category: nrc
   title: NRC 0x22：读 DID 前提条件不满足
@@ -740,21 +756,17 @@ cases:
   skip_reason: 需构造特定外部条件不满足场景
   exec_order: 100
   steps: []
-- id: TC-042
+- id: TC-043
   module: '0x22'
   category: nrc
   title: NRC 0x14：多 DID 拼接响应长度超限 (ResponseTooLong -> 7F 22 14)
   ref: 0x22 NRC 14
   kind: raw_nrc
-  enabled: true
-  skip_reason: ''
+  enabled: false
+  skip_reason: 单次最多 5 DID × 最大 DID(225B+2B) = 1135B < 4094B TX 缓冲区，NRC 0x14 物理不可达
   exec_order: 100
-  steps:
-  - name: NRC 0x14：多 DID 拼接响应长度超限 (ResponseTooLong -> 7F 22 14)
-    is_check: true
-    request: 222A0D2A0E2A0F2A0BF195F2892A0CF19E2A1DF18C2A0D2A0E2A0F2A0BF195F2892A0CF19E2A1DF18C
-    expect: 7F2214
-- id: TC-043
+  steps: []
+- id: TC-044
   module: '0x22'
   category: positive
   title: 读 DID 0x2A0B Internal Voltage Cluster (50B, Hex)
@@ -771,7 +783,7 @@ cases:
     expect_len: 53
     did_hex: 2A0B
     data_type: Hex
-- id: TC-044
+- id: TC-045
   module: '0x22'
   category: positive
   title: 读 DID 0x2A0C Internal Temperature Cluster (30B, Hex)
@@ -788,7 +800,7 @@ cases:
     expect_len: 33
     did_hex: 2A0C
     data_type: Hex
-- id: TC-045
+- id: TC-046
   module: '0x22'
   category: positive
   title: 读 DID 0x2A0D Dem Event Current Status (225B, Hex)
@@ -805,7 +817,7 @@ cases:
     expect_len: 228
     did_hex: 2A0D
     data_type: Hex
-- id: TC-046
+- id: TC-047
   module: '0x22'
   category: positive
   title: 读 DID 0x2A0E Dem Event Current OperationCycle Status (225B, Hex)
@@ -822,7 +834,7 @@ cases:
     expect_len: 228
     did_hex: 2A0E
     data_type: Hex
-- id: TC-047
+- id: TC-048
   module: '0x22'
   category: positive
   title: 读 DID 0x2A0F Dem Event History Status (225B, Hex)
@@ -839,7 +851,7 @@ cases:
     expect_len: 228
     did_hex: 2A0F
     data_type: Hex
-- id: TC-048
+- id: TC-049
   module: '0x22'
   category: positive
   title: 读 DID 0x2A18 IMotion PCBA SN (12B, ASCII)
@@ -856,7 +868,7 @@ cases:
     expect_len: 15
     did_hex: 2A18
     data_type: ASCII
-- id: TC-049
+- id: TC-050
   module: '0x22'
   category: positive
   title: 读 DID 0x2A1D FimFid Current Status (25B, Hex)
@@ -873,7 +885,7 @@ cases:
     expect_len: 28
     did_hex: 2A1D
     data_type: Hex
-- id: TC-050
+- id: TC-051
   module: '0x22'
   category: positive
   title: 读 DID 0xF289 Supplier Inner Software Version Number (32B, ASCII)
@@ -890,7 +902,7 @@ cases:
     expect_len: 35
     did_hex: F289
     data_type: ASCII
-- id: TC-051
+- id: TC-052
   module: '0x22'
   category: positive
   title: 读 DID 0xF19E ECU Variant ID (26B, ASCII)
@@ -907,7 +919,7 @@ cases:
     expect_len: 29
     did_hex: F19E
     data_type: ASCII
-- id: TC-052
+- id: TC-053
   module: '0x22'
   category: positive
   title: 读 DID 0xF1A2 ODX File Version (3B, ASCII)
@@ -924,7 +936,7 @@ cases:
     expect_len: 6
     did_hex: F1A2
     data_type: ASCII
-- id: TC-053
+- id: TC-054
   module: '0x22'
   category: positive
   title: 读 DID 0xF187 VW Spare Part Number (11B, ASCII)
@@ -941,7 +953,7 @@ cases:
     expect_len: 14
     did_hex: F187
     data_type: ASCII
-- id: TC-054
+- id: TC-055
   module: '0x22'
   category: positive
   title: 读 DID 0xF15B Fingerprint And Programming Date (10B, BCD)
@@ -958,7 +970,7 @@ cases:
     expect_len: 13
     did_hex: F15B
     data_type: BCD
-- id: TC-055
+- id: TC-056
   module: '0x22'
   category: positive
   title: 读 DID 0xF189 VW Application Software Version Number (4B, ASCII)
@@ -975,7 +987,7 @@ cases:
     expect_len: 7
     did_hex: F189
     data_type: ASCII
-- id: TC-056
+- id: TC-057
   module: '0x22'
   category: positive
   title: 读 DID 0xF191 VW ECU Hardware Number (11B, ASCII)
@@ -992,7 +1004,7 @@ cases:
     expect_len: 14
     did_hex: F191
     data_type: ASCII
-- id: TC-057
+- id: TC-058
   module: '0x22'
   category: positive
   title: 读 DID 0xF197 VW System Name (13B, ASCII)
@@ -1009,7 +1021,7 @@ cases:
     expect_len: 16
     did_hex: F197
     data_type: ASCII
-- id: TC-058
+- id: TC-059
   module: '0x22'
   category: positive
   title: 读 DID 0xF1A3 VW ECU Hardware Version Number (3B, ASCII)
@@ -1026,7 +1038,7 @@ cases:
     expect_len: 6
     did_hex: F1A3
     data_type: ASCII
-- id: TC-059
+- id: TC-060
   module: '0x22'
   category: positive
   title: 读 DID 0xF1D5 FDS_project_information (5B, Hex)
@@ -1043,7 +1055,7 @@ cases:
     expect_len: 8
     did_hex: F1D5
     data_type: Hex
-- id: TC-060
+- id: TC-061
   module: '0x22'
   category: positive
   title: 读 DID 0xF186 Active Diagnostic Session (1B, Hex)
@@ -1060,7 +1072,7 @@ cases:
     expect_len: 4
     did_hex: F186
     data_type: Hex
-- id: TC-061
+- id: TC-062
   module: '0x22'
   category: positive
   title: 读 DID 0xF190 VIN (17B, ASCII)
@@ -1077,7 +1089,7 @@ cases:
     expect_len: 20
     did_hex: F190
     data_type: ASCII
-- id: TC-062
+- id: TC-063
   module: '0x22'
   category: positive
   title: 读 DID 0xF18C ECU Serial Number (20B, ASCII)
@@ -1094,7 +1106,7 @@ cases:
     expect_len: 23
     did_hex: F18C
     data_type: ASCII
-- id: TC-063
+- id: TC-064
   module: '0x22'
   category: positive
   title: 读 DID 0x2EE2 Component_ZDC_ID (11B, ASCII)
@@ -1111,7 +1123,7 @@ cases:
     expect_len: 14
     did_hex: 2EE2
     data_type: ASCII
-- id: TC-064
+- id: TC-065
   module: '0x22'
   category: positive
   title: 读 DID 0xF192 System Supplier ECU Hardware Number (4B, ASCII)
@@ -1128,7 +1140,7 @@ cases:
     expect_len: 7
     did_hex: F192
     data_type: ASCII
-- id: TC-065
+- id: TC-066
   module: '0x22'
   category: positive
   title: 读 DID 0xF193 System Supplier ECU Hardware Version Number (4B, ASCII)
@@ -1145,7 +1157,7 @@ cases:
     expect_len: 7
     did_hex: F193
     data_type: ASCII
-- id: TC-066
+- id: TC-067
   module: '0x22'
   category: positive
   title: 读 DID 0xF194 System Supplier ECU Software Number (4B, ASCII)
@@ -1162,7 +1174,7 @@ cases:
     expect_len: 7
     did_hex: F194
     data_type: ASCII
-- id: TC-067
+- id: TC-068
   module: '0x22'
   category: positive
   title: 读 DID 0xF195 System Supplier ECU Software Version Number (48B, ASCII)
@@ -1179,7 +1191,7 @@ cases:
     expect_len: 51
     did_hex: F195
     data_type: ASCII
-- id: TC-068
+- id: TC-069
   module: '0x22'
   category: positive
   title: 读 DID 0xF180 VW BootSoftware Identification (4B, ASCII)
@@ -1196,7 +1208,7 @@ cases:
     expect_len: 7
     did_hex: F180
     data_type: ASCII
-- id: TC-069
+- id: TC-070
   module: '0x22'
   category: positive
   title: 读 DID 0xF1DF ECU Programming Information (1B, Hex)
@@ -1213,7 +1225,7 @@ cases:
     expect_len: 4
     did_hex: F1DF
     data_type: Hex
-- id: TC-070
+- id: TC-071
   module: '0x22'
   category: positive
   title: 读 DID 0xF1E9 Type Certifacation Software Version (4B, ASCII)
@@ -1230,7 +1242,7 @@ cases:
     expect_len: 7
     did_hex: F1E9
     data_type: ASCII
-- id: TC-071
+- id: TC-072
   module: '0x22'
   category: positive
   title: 读 DID 0xF1E8 Anonymization Algorithm Software Version (4B, ASCII)
@@ -1247,7 +1259,7 @@ cases:
     expect_len: 7
     did_hex: F1E8
     data_type: ASCII
-- id: TC-072
+- id: TC-073
   module: '0x22'
   category: positive
   title: 读 DID 0x4635 E2E Config (2B, Unsigned)
@@ -1264,7 +1276,7 @@ cases:
     expect_len: 5
     did_hex: '4635'
     data_type: Unsigned
-- id: TC-073
+- id: TC-074
   module: '0x22'
   category: positive
   title: 读 DID 0x019C Production mode (1B, Hex)
@@ -1281,7 +1293,7 @@ cases:
     expect_len: 4
     did_hex: 019C
     data_type: Hex
-- id: TC-074
+- id: TC-075
   module: '0x22'
   category: positive
   title: 读 DID 0x2B37 Transport mode (1B, Hex)
@@ -1298,7 +1310,7 @@ cases:
     expect_len: 4
     did_hex: 2B37
     data_type: Hex
-- id: TC-075
+- id: TC-076
   module: '0x22'
   category: positive
   title: 读 DID 0x2B38 Showroom mode (1B, Hex)
@@ -1315,7 +1327,7 @@ cases:
     expect_len: 4
     did_hex: 2B38
     data_type: Hex
-- id: TC-076
+- id: TC-077
   module: '0x22'
   category: positive
   title: 读 DID 0x2B39 Dynamometer mode (1B, Hex)
@@ -1332,7 +1344,7 @@ cases:
     expect_len: 4
     did_hex: 2B39
     data_type: Hex
-- id: TC-077
+- id: TC-078
   module: '0x22'
   category: positive
   title: 读 DID 0x04FC Production mode deactive (3B, Hex)
@@ -1349,7 +1361,7 @@ cases:
     expect_len: 6
     did_hex: 04FC
     data_type: Hex
-- id: TC-078
+- id: TC-079
   module: '0x22'
   category: positive
   title: 读 DID 0x04FE Production mode (3B, Hex)
@@ -1366,7 +1378,7 @@ cases:
     expect_len: 6
     did_hex: 04FE
     data_type: Hex
-- id: TC-079
+- id: TC-080
   module: '0x22'
   category: positive
   title: 读 DID 0x2B20 Aftermarket calibration status (15B, Hex)
@@ -1383,7 +1395,7 @@ cases:
     expect_len: 18
     did_hex: 2B20
     data_type: Hex
-- id: TC-080
+- id: TC-081
   module: '0x22'
   category: positive
   title: 读 DID 0x2B21 EOL calibration status (15B, Hex)
@@ -1400,7 +1412,7 @@ cases:
     expect_len: 18
     did_hex: 2B21
     data_type: Hex
-- id: TC-081
+- id: TC-082
   module: '0x22'
   category: positive
   title: 读 DID 0x2B40 EOL Target Parameters (14B, Unsigned)
@@ -1417,7 +1429,7 @@ cases:
     expect_len: 17
     did_hex: 2B40
     data_type: Unsigned
-- id: TC-082
+- id: TC-083
   module: '0x22'
   category: positive
   title: 读 DID 0x2B42 FIM Enable Flag (1B, Hex)
@@ -1434,7 +1446,7 @@ cases:
     expect_len: 4
     did_hex: 2B42
     data_type: Hex
-- id: TC-083
+- id: TC-084
   module: '0x22'
   category: positive
   title: 读 DID 0x2B4A HBAConfig (3B, Unsigned)
@@ -1451,7 +1463,7 @@ cases:
     expect_len: 6
     did_hex: 2B4A
     data_type: Unsigned
-- id: TC-084
+- id: TC-085
   module: '0x22'
   category: positive
   title: 读 DID 0x2B50 Supply voltage (2B, Unsigned)
@@ -1468,7 +1480,7 @@ cases:
     expect_len: 5
     did_hex: 2B50
     data_type: Unsigned
-- id: TC-085
+- id: TC-086
   module: '0x22'
   category: positive
   title: 读 DID 0x2B51 Vehicle Speed (2B, Unsigned)
@@ -1485,7 +1497,7 @@ cases:
     expect_len: 5
     did_hex: 2B51
     data_type: Unsigned
-- id: TC-086
+- id: TC-087
   module: '0x22'
   category: positive
   title: 读 DID 0x2B52 Odometer (3B, Unsigned)
@@ -1502,7 +1514,7 @@ cases:
     expect_len: 6
     did_hex: 2B52
     data_type: Unsigned
-- id: TC-087
+- id: TC-088
   module: '0x22'
   category: positive
   title: 读 DID 0x2B53 Date&Time (5B, Unsigned)
@@ -1519,7 +1531,7 @@ cases:
     expect_len: 8
     did_hex: 2B53
     data_type: Unsigned
-- id: TC-088
+- id: TC-089
   module: '0x27'
   category: nrc
   title: NRC 0x7F：默认会话禁止 0x27 安全访问 (27 03 -> 7F 27 7F)
@@ -1537,7 +1549,7 @@ cases:
     is_check: true
     request: '2703'
     expect: 7F277F
-- id: TC-089
+- id: TC-090
   module: '0x27'
   category: nrc
   title: NRC 0x13（最小长度）：短包 27 -> 7F 27 13
@@ -1559,7 +1571,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-090
+- id: TC-091
   module: '0x27'
   category: nrc
   title: NRC 0x12：不支持的子功能 (27 7F -> 7F 27 12)
@@ -1581,7 +1593,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-091
+- id: TC-092
   module: '0x27'
   category: nrc
   title: NRC 0x7E：扩展会话禁止 Boot 级取种子 (27 11 -> 7F 27 7E)
@@ -1603,7 +1615,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-092
+- id: TC-093
   module: '0x27'
   category: nrc
   title: NRC 0x13（总长度）：长包 27 03 00 与取种子后错长度密钥 27 04 00 -> 7F 27 13
@@ -1633,7 +1645,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-093
+- id: TC-094
   module: '0x27'
   category: nrc
   title: NRC 0x22：安全访问前提条件不满足
@@ -1643,7 +1655,7 @@ cases:
   skip_reason: 需构造不允许安全访问的外部前提条件
   exec_order: 100
   steps: []
-- id: TC-094
+- id: TC-095
   module: '0x27'
   category: nrc
   title: NRC 0x24：未取种子直接发密钥 (27 04 <12B> -> 7F 27 24)
@@ -1665,7 +1677,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-095
+- id: TC-096
   module: '0x27'
   category: nrc
   title: NRC 0x35：单次错误密钥拒绝 + 立即正常解锁清零计数（无损）
@@ -1694,7 +1706,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-096
+- id: TC-097
   module: '0x27'
   category: nrc
   title: NRC 0x36/0x37：连续 3 次错密钥超次锁定验证 (延时 600s)
@@ -1704,7 +1716,7 @@ cases:
   skip_reason: 连续 3 次错密钥后 ECU 锁定 600s，默认关闭；专门测延时锁时再开启
   exec_order: 100
   steps: []
-- id: TC-097
+- id: TC-098
   module: '0x27'
   category: positive
   title: App 级安全解锁 (27 03/04) + 已解锁再取种子返回全 0
@@ -1730,7 +1742,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-098
+- id: TC-099
   module: '0x27'
   category: positive
   title: Develop 级安全解锁 (27 61/62)
@@ -1751,7 +1763,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-099
+- id: TC-100
   module: '0x28'
   category: nrc
   title: NRC 0x7F：默认会话禁止 0x28 通讯控制 (28 01 01 -> 7F 28 7F)
@@ -1769,7 +1781,7 @@ cases:
     is_check: true
     request: '280101'
     expect: 7F287F
-- id: TC-100
+- id: TC-101
   module: '0x28'
   category: nrc
   title: NRC 0x13（最小长度）：短包 28 -> 7F 28 13
@@ -1791,7 +1803,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-101
+- id: TC-102
   module: '0x28'
   category: nrc
   title: NRC 0x12：不支持的子功能 (28 7F 01 -> 7F 28 12)
@@ -1813,7 +1825,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-102
+- id: TC-103
   module: '0x28'
   category: nrc
   title: NRC 0x13（总长度）：缺字节 28 00 / 长包 28 00 01 00 -> 7F 28 13
@@ -1839,7 +1851,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-103
+- id: TC-104
   module: '0x28'
   category: nrc
   title: NRC 0x31：非法通讯类型 (28 00 FF -> 7F 28 31)
@@ -1861,17 +1873,18 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-104
+- id: TC-105
   module: '0x28'
   category: nrc
-  title: NRC 0x22：通讯控制前提条件不满足（车速超限等）
-  ref: 0x28 NRC 22
-  kind: raw_nrc
+  title: NRC 0x22：车速超限 (50 km/h) 拒绝通讯控制 (28 01 01 -> 7F 28 22)
+  ref: 0x28 NRC 22 (Speed > 3 km/h)
+  kind: nrc22_speed
   enabled: false
-  skip_reason: 需配合 can_sim 注入车速超限等非允许停发条件
+  skip_reason: J02 项目无车速 NRC 0x22 要求
   exec_order: 100
   steps: []
-- id: TC-105
+  sim_speed_kmh: 50.0
+- id: TC-106
   module: '0x28'
   category: functional
   title: 功能寻址 28 01 01 与 28 00 01 恢复
@@ -1899,7 +1912,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-106
+- id: TC-107
   module: '0x28'
   category: sprmib
   title: SPRMIB 抑制肯定响应 (28 80 01 -> 无响应)
@@ -1922,7 +1935,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-107
+- id: TC-108
   module: '0x28'
   category: positive
   title: 扩展会话 28 01 01 / 28 03 01 与 28 00 01 恢复
@@ -1952,7 +1965,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-108
+- id: TC-109
   module: '0x2E'
   category: nrc
   title: NRC 0x7F：默认会话禁止 0x2E 写入 (2E F190 -> 7F 2E 7F)
@@ -1970,7 +1983,7 @@ cases:
     is_check: true
     request: 2EF1900000000000000000000000000000000000
     expect: 7F2E7F
-- id: TC-109
+- id: TC-110
   module: '0x2E'
   category: nrc
   title: NRC 0x13（最小长度）：短包 2E / 2E F1 -> 7F 2E 13
@@ -1999,7 +2012,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-110
+- id: TC-111
   module: '0x2E'
   category: nrc
   title: NRC 0x31：写入不存在的 DID (2E FF FE 00 -> 7F 2E 31)
@@ -2024,7 +2037,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-111
+- id: TC-112
   module: '0x2E'
   category: nrc
   title: NRC 0x31：只读 DID 0xF1A2 ODX File Version 禁止写入 (7F 2E 31)
@@ -2049,7 +2062,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-112
+- id: TC-113
   module: '0x2E'
   category: nrc
   title: NRC 0x31：编程专用写 DID 0xF15A Fingerprint 扩展会话写拒绝校验 (7F 2E 31)
@@ -2074,7 +2087,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-113
+- id: TC-114
   module: '0x2E'
   category: nrc
   title: NRC 0x33：扩展会话未解锁禁止写 DID 0xF190 (2E F190 -> 7F 2E 33)
@@ -2096,7 +2109,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-114
+- id: TC-115
   module: '0x2E'
   category: nrc
   title: NRC 0x13（总长度）：写入长度不匹配 2E F190 (18B) -> 7F 2E 13
@@ -2121,7 +2134,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-115
+- id: TC-116
   module: '0x2E'
   category: nrc
   title: NRC 0x22：写入 DID 前提条件不满足
@@ -2131,7 +2144,7 @@ cases:
   skip_reason: 需构造不允许写入的外部车辆条件
   exec_order: 100
   steps: []
-- id: TC-116
+- id: TC-117
   module: '0x2E'
   category: nrc
   title: NRC 0x72：NVM 写入失败 (GeneralProgrammingFailure)
@@ -2141,7 +2154,7 @@ cases:
   skip_reason: 需 NVM/Flash 硬件故障注入，常规台架不触发
   exec_order: 100
   steps: []
-- id: TC-117
+- id: TC-118
   module: '0x2E'
   category: positive
   title: '写 DID 0x2A18 IMotion PCBA SN (12B, develop解锁: NRC33锁态拒绝→写→回读→恢复原值)'
@@ -2203,7 +2216,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-118
+- id: TC-119
   module: '0x2E'
   category: positive
   title: '写 DID 0xF1A3 VW ECU Hardware Version Number (3B, develop解锁: NRC33锁态拒绝→写→回读→恢复原值)'
@@ -2265,7 +2278,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-119
+- id: TC-120
   module: '0x2E'
   category: positive
   title: '写 DID 0xF190 VIN (17B, app解锁: NRC33锁态拒绝→写→回读→恢复原值)'
@@ -2327,7 +2340,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-120
+- id: TC-121
   module: '0x2E'
   category: positive
   title: '写 DID 0xF18C ECU Serial Number (20B, develop解锁: NRC33锁态拒绝→写→回读→恢复原值)'
@@ -2389,7 +2402,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-121
+- id: TC-122
   module: '0x2E'
   category: positive
   title: '写 DID 0x2EE2 Component_ZDC_ID (11B, app解锁: NRC33锁态拒绝→写→回读→恢复原值)'
@@ -2451,7 +2464,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-122
+- id: TC-123
   module: '0x2E'
   category: positive
   title: '写 DID 0x4635 E2E Config (2B, app解锁: NRC33锁态拒绝→写→回读→恢复原值)'
@@ -2513,7 +2526,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-123
+- id: TC-124
   module: '0x2E'
   category: positive
   title: '写 DID 0x04FC Production mode deactive (3B, app解锁: NRC33锁态拒绝→写→回读→恢复原值)'
@@ -2575,7 +2588,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-124
+- id: TC-125
   module: '0x2E'
   category: positive
   title: '写 DID 0x04FE Production mode (3B, app解锁: NRC33锁态拒绝→写→回读→恢复原值)'
@@ -2637,7 +2650,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-125
+- id: TC-126
   module: '0x2E'
   category: positive
   title: '写 DID 0x2B40 EOL Target Parameters (14B, app解锁: NRC33锁态拒绝→写→回读→恢复原值)'
@@ -2699,7 +2712,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-126
+- id: TC-127
   module: '0x2E'
   category: positive
   title: '写 DID 0x2B42 FIM Enable Flag (1B, app解锁: NRC33锁态拒绝→写→回读→恢复原值)'
@@ -2761,7 +2774,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-127
+- id: TC-128
   module: '0x2E'
   category: positive
   title: '写 DID 0x2B4A HBAConfig (3B, app解锁: NRC33锁态拒绝→写→回读→恢复原值)'
@@ -2823,7 +2836,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-128
+- id: TC-129
   module: '0x2E'
   category: timing_persistence
   title: NVM 复位持久性校验：写 DID 0x04FC Production mode deactive → 11 01 复位重启 → 回读确认持久 → 恢复原值（末尾执行）
@@ -2894,7 +2907,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-129
+- id: TC-130
   module: '0x31'
   category: nrc
   title: NRC 0x7F：RID 0x8510 EOL Calibration 默认会话拒绝 (7F 31 7F)
@@ -2912,7 +2925,7 @@ cases:
     is_check: true
     request: '3101851000'
     expect: 7F317F
-- id: TC-130
+- id: TC-131
   module: '0x31'
   category: nrc
   title: NRC 0x7F：RID 0x8511 Aftermarket Calibration 默认会话拒绝 (7F 31 7F)
@@ -2930,7 +2943,7 @@ cases:
     is_check: true
     request: '3101851100'
     expect: 7F317F
-- id: TC-131
+- id: TC-132
   module: '0x31'
   category: nrc
   title: NRC 0x7F：RID 0x0203 Check Programming Preconditions 默认会话拒绝 (7F 31 7F)
@@ -2948,7 +2961,7 @@ cases:
     is_check: true
     request: '31010203'
     expect: 7F317F
-- id: TC-132
+- id: TC-133
   module: '0x31'
   category: nrc
   title: NRC 0x13（最小长度）：短包 31 / 31 01 / 31 01 02 -> 7F 31 13
@@ -2978,7 +2991,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-133
+- id: TC-134
   module: '0x31'
   category: nrc
   title: NRC 0x12：不支持的子功能 (31 7F 02 03 -> 7F 31 12)
@@ -3000,7 +3013,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-134
+- id: TC-135
   module: '0x31'
   category: nrc
   title: NRC 0x31：不支持的 RID (31 01 FF FE -> 7F 31 31)
@@ -3025,7 +3038,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-135
+- id: TC-136
   module: '0x31'
   category: nrc
   title: NRC 0x33：RID 0x8510 EOL Calibration 扩展会话未解锁拒绝 (7F 31 33)
@@ -3047,7 +3060,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-136
+- id: TC-137
   module: '0x31'
   category: nrc
   title: NRC 0x33：RID 0x8511 Aftermarket Calibration 扩展会话未解锁拒绝 (7F 31 33)
@@ -3069,7 +3082,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-137
+- id: TC-138
   module: '0x31'
   category: nrc
   title: NRC 0x13（总长度）：长包 31 01 0203 00 -> 7F 31 13
@@ -3091,7 +3104,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-138
+- id: TC-139
   module: '0x31'
   category: nrc
   title: NRC 0x24：未 Start 直接查询例程结果 (31 03 8510 -> 7F 31 24)
@@ -3116,7 +3129,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-139
+- id: TC-140
   module: '0x31'
   category: nrc
   title: NRC 0x22：例程执行前提条件不满足
@@ -3126,7 +3139,7 @@ cases:
   skip_reason: 需构造例程前提条件不满足的外部信号状态
   exec_order: 100
   steps: []
-- id: TC-140
+- id: TC-141
   module: '0x31'
   category: nrc
   title: NRC 0x72：例程执行/写 NVM 失败 (GeneralProgrammingFailure)
@@ -3136,7 +3149,7 @@ cases:
   skip_reason: 需硬件故障注入，常规台架不触发
   exec_order: 100
   steps: []
-- id: TC-141
+- id: TC-142
   module: '0x31'
   category: positive
   title: RID 0x8510 EOL Calibration (0x31 01) 正向执行
@@ -3146,7 +3159,7 @@ cases:
   skip_reason: 涉及摄像头硬件标定动作，默认关闭；台架需测标定时可开启
   exec_order: 100
   steps: []
-- id: TC-142
+- id: TC-143
   module: '0x31'
   category: positive
   title: RID 0x8510 EOL Calibration (0x31 03) 正向执行
@@ -3156,7 +3169,7 @@ cases:
   skip_reason: 涉及摄像头硬件标定动作，默认关闭；台架需测标定时可开启
   exec_order: 100
   steps: []
-- id: TC-143
+- id: TC-144
   module: '0x31'
   category: positive
   title: RID 0x8511 Aftermarket Calibration (0x31 01) 正向执行
@@ -3166,7 +3179,7 @@ cases:
   skip_reason: 涉及摄像头硬件标定动作，默认关闭；台架需测标定时可开启
   exec_order: 100
   steps: []
-- id: TC-144
+- id: TC-145
   module: '0x31'
   category: positive
   title: RID 0x8511 Aftermarket Calibration (0x31 03) 正向执行
@@ -3176,7 +3189,7 @@ cases:
   skip_reason: 涉及摄像头硬件标定动作，默认关闭；台架需测标定时可开启
   exec_order: 100
   steps: []
-- id: TC-145
+- id: TC-146
   module: '0x31'
   category: positive
   title: RID 0x0203 Check Programming Preconditions (0x31 01) 正向执行
@@ -3198,7 +3211,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-146
+- id: TC-147
   module: '0x36_38'
   category: nrc
   title: NRC 0x70/0x71/0x72/0x73：刷写传输过程异常 NRC（Bootloader 编程会话专用）
@@ -3208,7 +3221,7 @@ cases:
   skip_reason: 需在 Bootloader 编程会话下按完整刷写流程测试
   exec_order: 100
   steps: []
-- id: TC-147
+- id: TC-148
   module: '0x36_38'
   category: nrc
   title: NRC 0x11：DoCAN 不支持刷写传输服务 (0x36/0x37/0x38)，返回 serviceNotSupported
@@ -3238,7 +3251,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-148
+- id: TC-149
   module: '0x3E'
   category: nrc
   title: NRC 0x13（最小长度）：短包 3E -> 7F 3E 13
@@ -3252,7 +3265,7 @@ cases:
     is_check: true
     request: 3E
     expect: 7F3E13
-- id: TC-149
+- id: TC-150
   module: '0x3E'
   category: nrc
   title: NRC 0x12：不支持的子功能 (3E 01 -> 7F 3E 12)
@@ -3266,7 +3279,7 @@ cases:
     is_check: true
     request: 3E01
     expect: 7F3E12
-- id: TC-150
+- id: TC-151
   module: '0x3E'
   category: nrc
   title: NRC 0x13（总长度）：长包 3E 00 00 -> 7F 3E 13
@@ -3280,7 +3293,7 @@ cases:
     is_check: true
     request: 3E0000
     expect: 7F3E13
-- id: TC-151
+- id: TC-152
   module: '0x3E'
   category: functional
   title: TesterPresent 功能寻址 (0x7DF 3E 00 -> 7E 00)
@@ -3295,7 +3308,7 @@ cases:
     request: 3E00
     expect: 7E00
     addressing: functional
-- id: TC-152
+- id: TC-153
   module: '0x3E'
   category: sprmib
   title: SPRMIB 抑制肯定响应（物理 3E 80 & 功能寻址 3E 80 均无回复）
@@ -3316,7 +3329,7 @@ cases:
     expect_no_response: true
     addressing: functional
     timeout_ms: 250
-- id: TC-153
+- id: TC-154
   module: '0x3E'
   category: positive
   title: TesterPresent 物理寻址正响应 (3E 00 -> 7E 00)
@@ -3331,7 +3344,7 @@ cases:
     request: 3E00
     expect: 7E00
     expect_len: 2
-- id: TC-154
+- id: TC-155
   module: '0x85'
   category: nrc
   title: NRC 0x7F：默认会话禁止 0x85 控制 DTC 设置 (85 02 -> 7F 85 7F)
@@ -3349,7 +3362,7 @@ cases:
     is_check: true
     request: '8502'
     expect: 7F857F
-- id: TC-155
+- id: TC-156
   module: '0x85'
   category: nrc
   title: NRC 0x13（最小长度）：短包 85 -> 7F 85 13
@@ -3371,7 +3384,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-156
+- id: TC-157
   module: '0x85'
   category: nrc
   title: NRC 0x12：不支持的子功能 (85 7F -> 7F 85 12)
@@ -3393,7 +3406,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-157
+- id: TC-158
   module: '0x85'
   category: nrc
   title: NRC 0x13（总长度）：长包 85 01 00 -> 7F 85 13
@@ -3415,7 +3428,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-158
+- id: TC-159
   module: '0x85'
   category: nrc
   title: NRC 0x31：非法 DTCSettingControlOptionRecord 超范围
@@ -3425,17 +3438,18 @@ cases:
   skip_reason: 仅在支持可选 DTCSettingControlOptionRecord 参数时适用
   exec_order: 100
   steps: []
-- id: TC-159
+- id: TC-160
   module: '0x85'
   category: nrc
-  title: NRC 0x22：控制 DTC 设置前提条件不满足
-  ref: 0x85 NRC 22
-  kind: raw_nrc
+  title: NRC 0x22：车速超限 (50 km/h) 拒绝控制 DTC 设置 (85 02 -> 7F 85 22)
+  ref: 0x85 NRC 22 (Speed > 3 km/h)
+  kind: nrc22_speed
   enabled: false
-  skip_reason: 需构造不允许关闭 DTC 设置的外部车辆条件
+  skip_reason: J02 项目无车速 NRC 0x22 要求
   exec_order: 100
   steps: []
-- id: TC-160
+  sim_speed_kmh: 50.0
+- id: TC-161
   module: '0x85'
   category: functional
   title: 功能寻址 85 02 关闭与 85 01 开启恢复
@@ -3463,7 +3477,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-161
+- id: TC-162
   module: '0x85'
   category: sprmib
   title: SPRMIB 抑制肯定响应 (85 82 / 85 81 -> 无响应)
@@ -3491,7 +3505,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-162
+- id: TC-163
   module: '0x85'
   category: positive
   title: 扩展会话关闭/开启 DTC 设置 (85 02 -> C5 02, 85 01 -> C5 01)
@@ -3517,7 +3531,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-163
+- id: TC-164
   module: general_nrc
   category: nrc
   title: NRC 0x11：物理寻址不支持的服务 (AA 01 -> 7F AA 11)
@@ -3531,7 +3545,7 @@ cases:
     is_check: true
     request: AA01
     expect: 7FAA11
-- id: TC-164
+- id: TC-165
   module: general_nrc
   category: functional
   title: 功能寻址 NRC 抑制校验（0x7DF 触发 NRC 11/12/31/7E/7F 均应静默无回复）

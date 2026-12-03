@@ -132,6 +132,9 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
     """根据诊断问卷按 UDS 服务号 + ISO 14229-1 NRC 顺序构建测试项目清单。"""
     proj = _infer_project(q, project)
     raw_items: list[dict[str, Any]] = []
+    # J02 确认无车速 NRC 0x22 要求；其他具备车速门限的项目默认启用（需配置 can_sim.speed）
+    speed_nrc22_enabled = proj != "J02"
+    speed_nrc22_skip = "" if speed_nrc22_enabled else f"{proj} 项目无车速 NRC 0x22 要求"
 
     def add(
         module: str,
@@ -192,10 +195,11 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
         add("0x10", "nrc", "NRC 0x13（总长度）：长包 10 01 00 -> 7F 10 13",
             "0x10 NRC 13 (TotalLen)", "raw_nrc",
             params={"request": "100100", "expect": "7F1013"})
-        add("0x10", "nrc", "NRC 0x22：会话切换前提条件不满足（车速/电压超限等）",
-            "0x10 NRC 22", "raw_nrc",
-            enabled=False, skip_reason="需配合 can_sim 或外部电源构造车速/电压超限条件",
-            params={"request": "1002", "expect": "7F1022"})
+        add("0x10", "nrc", "NRC 0x22：车速超限 (50 km/h) 拒绝切编程会话 (10 02 -> 7F 10 22)",
+            "0x10 NRC 22 (Speed > 3 km/h)", "nrc22_speed",
+            enabled=speed_nrc22_enabled, skip_reason=speed_nrc22_skip,
+            exec_order=925,
+            params={"request": "1002", "expect": "7F1022", "speed_kmh": 50.0, "may_reset": True})
 
         add("0x10", "functional", "功能寻址 10 01 / 10 03 连通性",
             "0x10 (P/F)", "raw_steps",
@@ -271,10 +275,11 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
                 {"name": "未解锁发 11 01 -> NRC 0x33", "request": "1101", "expect": "7F1133"},
                 {"name": "切回默认会话", "request": "1001", "expect": "5001", "is_check": False},
             ]})
-        add("0x11", "nrc", "NRC 0x22：ECU 复位前提条件不满足（车速超限等）",
-            "0x11 NRC 22", "raw_nrc",
-            enabled=False, skip_reason="需配合 can_sim 注入车速超限等非允许复位条件",
-            params={"request": "1101", "expect": "7F1122"})
+        add("0x11", "nrc", "NRC 0x22：车速超限 (50 km/h) 拒绝 ECU 复位 (11 01 -> 7F 11 22)",
+            "0x11 NRC 22 (Speed > 3 km/h)", "nrc22_speed",
+            enabled=speed_nrc22_enabled, skip_reason=speed_nrc22_skip,
+            exec_order=894,
+            params={"request": "1101", "expect": "7F1122", "speed_kmh": 50.0, "unlock": "app", "may_reset": True})
         if "01" in subs_11:
             add("0x11", "sprmib", "SPRMIB 抑制肯定响应 (11 81 无响应复位并恢复通讯，末尾执行)",
                 "0x11 01 (SPRMIB=Y)", "raw_steps", exec_order=915,
@@ -371,11 +376,23 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
                 {"name": "短包 22 -> NRC 0x13", "request": "22", "expect": "7F2213"},
                 {"name": "奇数长度 22 F1 -> NRC 0x13", "request": "22F1", "expect": "7F2213"},
             ]})
-        big_dids = [d.did for d in sorted(q.dids, key=lambda x: x.length, reverse=True) if d.support_22 and d.length >= 20]
-        if big_dids:
-            combo = "".join((big_dids * 10)[:20])
+        readable_dids = [d for d in sorted(q.dids, key=lambda x: x.length, reverse=True) if d.support_22]
+        if readable_dids:
+            max_did_count = 5  # OEM/idia 0x22 单次最大 DID 数（ov_dia_did_lookup_table.cpp）
+            over_limit_dids = "".join((d.did for d in (readable_dids * (max_did_count + 1))[:max_did_count + 1]))
+            add("0x22", "nrc", f"NRC 0x13（总长度）：单次请求超过 {max_did_count} DID 上限（发 {max_did_count + 1} 个 DID -> 7F 22 13）",
+                "0x22 NRC 13 (TotalLen)", "raw_nrc",
+                params={"request": f"22{over_limit_dids}", "expect": "7F2213"})
+            max_did_len = readable_dids[0].length
+            max_resp_bytes = max_did_count * (max_did_len + 2)
+            nrc14_reachable = max_resp_bytes > 4094
+            combo = "".join((d.did for d in (readable_dids * max_did_count)[:max_did_count]))
             add("0x22", "nrc", "NRC 0x14：多 DID 拼接响应长度超限 (ResponseTooLong -> 7F 22 14)",
                 "0x22 NRC 14", "raw_nrc",
+                enabled=nrc14_reachable,
+                skip_reason="" if nrc14_reachable else (
+                    f"单次最多 {max_did_count} DID × 最大 DID({max_did_len}B+2B) = {max_resp_bytes}B < 4094B TX 缓冲区，NRC 0x14 物理不可达"
+                ),
                 params={"request": f"22{combo}", "expect": "7F2214"})
         add("0x22", "nrc", "NRC 0x33：受安全保护 DID 在锁态读取拒绝",
             "0x22 NRC 33", "raw_nrc",
@@ -533,10 +550,10 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
                 {"name": "非法通讯类型 28 00 FF -> NRC 0x31", "request": "2800FF", "expect": "7F2831"},
                 {"name": "切回默认会话", "request": "1001", "expect": "5001", "is_check": False},
             ]})
-        add("0x28", "nrc", "NRC 0x22：通讯控制前提条件不满足（车速超限等）",
-            "0x28 NRC 22", "raw_nrc",
-            enabled=False, skip_reason="需配合 can_sim 注入车速超限等非允许停发条件",
-            params={"request": "280101", "expect": "7F2822"})
+        add("0x28", "nrc", "NRC 0x22：车速超限 (50 km/h) 拒绝通讯控制 (28 01 01 -> 7F 28 22)",
+            "0x28 NRC 22 (Speed > 3 km/h)", "nrc22_speed",
+            enabled=speed_nrc22_enabled, skip_reason=speed_nrc22_skip,
+            params={"request": "280101", "expect": "7F2822", "speed_kmh": 50.0, "restore_request": "280001"})
         add("0x28", "functional", "功能寻址 28 01 01 与 28 00 01 恢复",
             "0x28 (P/F)", "raw_steps",
             params={"steps": [
@@ -831,10 +848,10 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
             "0x85 NRC 31", "raw_nrc",
             enabled=False, skip_reason="仅在支持可选 DTCSettingControlOptionRecord 参数时适用",
             params={"request": "8502FFFFFF", "expect": "7F8531"})
-        add("0x85", "nrc", "NRC 0x22：控制 DTC 设置前提条件不满足",
-            "0x85 NRC 22", "raw_nrc",
-            enabled=False, skip_reason="需构造不允许关闭 DTC 设置的外部车辆条件",
-            params={"request": "8502", "expect": "7F8522"})
+        add("0x85", "nrc", "NRC 0x22：车速超限 (50 km/h) 拒绝控制 DTC 设置 (85 02 -> 7F 85 22)",
+            "0x85 NRC 22 (Speed > 3 km/h)", "nrc22_speed",
+            enabled=speed_nrc22_enabled, skip_reason=speed_nrc22_skip,
+            params={"request": "8502", "expect": "7F8522", "speed_kmh": 50.0, "restore_request": "8501"})
         add("0x85", "functional", "功能寻址 85 02 关闭与 85 01 开启恢复",
             "0x85 (P/F)", "raw_steps",
             params={"steps": [

@@ -48,3 +48,10 @@ dem:
     "2B51": { name: "车速", length: 2 }
     "2B52": { name: "里程", length: 3 }
     "2B53": { name: "日期时间", length: 5 }
+
+can_sim:
+  # J02 车速周期报文激励（iBRS_01, 0xA0, DLC=16, 10ms, E2E CRC8-H2F）
+  speed:
+    can_id: 0xA0
+    period_ms: 10
+    kf: [0x6B, 0x74, 0xD7, 0x6F, 0x96, 0x66, 0xF6, 0x07, 0x5B, 0x97, 0xF0, 0xF4, 0x1C, 0x23, 0x8B, 0x51]

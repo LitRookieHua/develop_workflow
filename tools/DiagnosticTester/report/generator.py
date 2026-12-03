@@ -65,6 +65,24 @@ def _build_steps_for_item(item: dict[str, Any]) -> list[dict[str, Any]]:
     kind = item["kind"]
     p = item.get("params") or {}
 
+    if kind == "nrc22_speed":
+        req = p["request"]
+        exp = p["expect"]
+        spd = p.get("speed_kmh", 50.0)
+        steps = [_step("切扩展会话", request="1003", expect="5003", is_check=False)]
+        if p.get("unlock"):
+            steps.append(_step(f"{p['unlock']} 级解锁", security_access=p["unlock"], is_check=False))
+        steps.append(_step(
+            f"车速 {spd:.0f} km/h 下发 {req} -> {exp}",
+            request=req,
+            expect=exp,
+            delay_after_ms=3000 if p.get("may_reset") else None,
+        ))
+        if p.get("restore_request"):
+            steps.append(_step("防御性恢复", request=p["restore_request"], is_check=False))
+        steps.append(_step("切回默认会话", request="1001", expect="5001", timeout_ms=1000, is_check=False))
+        return steps
+
     if kind == "raw_nrc":
         return [_step(item["title"], request=p["request"],
                       expect=p.get("expect"), expect_any=p.get("expect_any"))]
@@ -379,7 +397,7 @@ def generate_testcases(
     for item in plan.get("items", []):
         enabled = bool(item.get("enabled", True))
         steps = _build_steps_for_item(item) if enabled else []
-        cases.append({
+        case_obj = {
             "id": item["id"],
             "module": item["module"],
             "category": item.get("category", "positive"),
@@ -390,7 +408,10 @@ def generate_testcases(
             "skip_reason": item.get("skip_reason", ""),
             "exec_order": int(item.get("exec_order", 100)),
             "steps": steps,
-        })
+        }
+        if item.get("kind") == "nrc22_speed":
+            case_obj["sim_speed_kmh"] = float((item.get("params") or {}).get("speed_kmh", 50.0))
+        cases.append(case_obj)
 
     suite = {
         "meta": {
