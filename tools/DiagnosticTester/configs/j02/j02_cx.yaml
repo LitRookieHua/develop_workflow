@@ -38,3 +38,13 @@ security:
       mask: "9518D8C4"
       key_order: "030B00010609040F0C0E0507"
   # develop 等级用内置默认（27 61/62：16B 魔数取种子，密钥 = AES-CMAC(DEV_KEY, seed)）
+
+dem:
+  # J02 DEM 快照激励 CAN 帧与冻结帧 DID 规格（dem_runner 优先读取此处）
+  can_odo_id: 0x6B2   # Diagnose_01 (KBI_Kilometerstand)
+  can_time_id: 0x630  # BDU_TiInfo (BDU_DateYr..TiSec)
+  snapshot_dids:
+    "2B50": { name: "供电电压", length: 2 }
+    "2B51": { name: "车速", length: 2 }
+    "2B52": { name: "里程", length: 3 }
+    "2B53": { name: "日期时间", length: 5 }

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +12,42 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
 from .planner import CATEGORY_LABELS, MODULE_LABELS, service_sort_key
+
+_HEX_PREFIX_TOKEN_RE = re.compile(r"^([0-9A-Fa-f]{2,})(.*)$")
+
+
+def _fmt_hex_line(s: str, max_bytes: int = 24) -> str:
+    """将紧凑十六进制报文按字节加空格格式化（保留尾随括号注释；超长字节折叠）。"""
+    t = (s or "").strip()
+    if not t:
+        return ""
+    m = _HEX_PREFIX_TOKEN_RE.match(t)
+    if not m:
+        return t
+    hx, tail = m.group(1).upper(), m.group(2)
+    if len(hx) % 2 != 0:
+        return t
+    pairs = [hx[i:i + 2] for i in range(0, len(hx), 2)]
+    if max_bytes and len(pairs) > max_bytes:
+        spaced = " ".join(pairs[:max_bytes]) + f" ... ({len(pairs)}B)"
+    else:
+        spaced = " ".join(pairs)
+    return spaced + tail
+
+
+def _case_frame_lines(case: dict[str, Any], max_bytes: int = 24) -> tuple[list[str], list[str], list[str]]:
+    """方案 A：提取同一 Case 下所有检查步骤的真实 1:1 对齐报文行（请求 / 期望 / 实际响应）。"""
+    steps = case.get("steps") or []
+    checks = [s for s in steps if s.get("is_check", True)]
+    if checks:
+        reqs = [_fmt_hex_line(s.get("request", ""), max_bytes) for s in checks]
+        exps = [_fmt_hex_line(s.get("expect", ""), max_bytes) for s in checks]
+        resps = [_fmt_hex_line(s.get("response", ""), max_bytes) for s in checks]
+        return reqs, exps, resps
+    reqs = [_fmt_hex_line(x, max_bytes) for x in str(case.get("summary_req", "")).splitlines() if x.strip()]
+    exps = [_fmt_hex_line(x, max_bytes) for x in str(case.get("summary_expect", "")).splitlines() if x.strip()]
+    resps = [_fmt_hex_line(x, max_bytes) for x in str(case.get("summary_resp", "")).splitlines() if x.strip()]
+    return reqs, exps, resps
 
 
 def _sw_version_summary(meta: dict[str, Any]) -> str:
@@ -96,17 +133,18 @@ def _render_markdown(data: dict[str, Any]) -> str:
         m_cases = by_mod[mod]
         lines.append(f"### {MODULE_LABELS.get(mod, mod)}")
         lines.append("")
-        lines.append("| 编号 | 类型 | 测试项 | 结果 | 请求 | 实际响应 | 解析/说明 | 耗时(ms) |")
-        lines.append("| :---: | :---: | :--- | :---: | :--- | :--- | :--- | :---: |")
+        lines.append("| 编号 | 类型 | 测试项 | 结果 | 请求报文 | 期望报文 | 实际响应报文 | 解析/说明 | 耗时(ms) |")
+        lines.append("| :---: | :---: | :--- | :---: | :--- | :--- | :--- | :--- | :---: |")
         for c in m_cases:
-            resp = c.get("summary_resp", "")
-            if len(resp) > 36:
-                resp = resp[:36] + "..."
+            reqs, exps, resps = _case_frame_lines(c, max_bytes=16)
+            req_md = "<br>".join(f"`{x}`" for x in reqs) if reqs else ""
+            exp_md = "<br>".join(f"`{x}`" for x in exps) if exps else ""
+            resp_md = "<br>".join(f"`{x}`" for x in resps) if resps else ""
             note = c.get("summary_note") or c.get("summary_decoded") or c.get("skip_reason") or ""
             cat_lbl = CATEGORY_LABELS.get(c.get("category", ""), c.get("category", ""))
             lines.append(
                 f"| {c['id']} | {cat_lbl} | {c['title']} | **{c['verdict']}** | "
-                f"`{c.get('summary_req', '')}` | `{resp}` | {note} | {c.get('elapsed_ms', 0)} |"
+                f"{req_md} | {exp_md} | {resp_md} | {note} | {c.get('elapsed_ms', 0)} |"
             )
         lines.append("")
 
@@ -143,6 +181,24 @@ def _render_html(data: dict[str, Any]) -> str:
     for c in cases:
         by_mod.setdefault(c["module"], []).append(c)
 
+    def _render_frame_cell(short_lines: list[str], full_lines: list[str], col_label: str, case_id: str) -> str:
+        if not short_lines:
+            return ""
+        short_txt = "\n".join(short_lines)
+        full_txt = "\n".join(full_lines)
+        if full_txt == short_txt:
+            return f"<pre class='hex-lines'>{esc(short_txt)}</pre>"
+        return (
+            f"<div class='hex-box'>"
+            f"<pre class='hex-lines hex-short'>{esc(short_txt)}</pre>"
+            f"<pre class='hex-lines hex-full' hidden>{esc(full_txt)}</pre>"
+            f"<div class='hex-actions'>"
+            f"<button type='button' class='hex-btn' onclick='toggleHex(this)'>展开全部</button>"
+            f"<button type='button' class='hex-btn' data-title='{esc(case_id)} · {esc(col_label)}' onclick='openHexModal(this)'>放大查看</button>"
+            f"<button type='button' class='hex-btn' onclick='copyHex(this)'>复制</button>"
+            f"</div></div>"
+        )
+
     sections_html = ""
     for mod in sorted(by_mod.keys(), key=service_sort_key):
         m_cases = by_mod[mod]
@@ -150,8 +206,11 @@ def _render_html(data: dict[str, Any]) -> str:
         for c in m_cases:
             v = c["verdict"]
             v_cls = f"badge-{v.lower()}"
-            resp_full = c.get("summary_resp", "")
-            resp_disp = resp_full if len(resp_full) <= 44 else resp_full[:44] + "…"
+            reqs, exps, resps = _case_frame_lines(c, max_bytes=12)
+            req_full_lines, _, resp_full_lines = _case_frame_lines(c, max_bytes=0)
+            req_html = _render_frame_cell(reqs, req_full_lines, "请求报文", c["id"])
+            exp_html = "<pre class='hex-lines'>" + esc("\n".join(exps)) + "</pre>" if exps else ""
+            resp_html = _render_frame_cell(resps, resp_full_lines, "实际响应报文", c["id"])
             note = c.get("summary_note") or c.get("summary_decoded") or c.get("skip_reason") or ""
             cat_lbl = CATEGORY_LABELS.get(c.get("category", ""), c.get("category", ""))
             rows += (
@@ -160,9 +219,9 @@ def _render_html(data: dict[str, Any]) -> str:
                 f"<td><span class='cat-tag'>{esc(cat_lbl)}</span></td>"
                 f"<td>{esc(c['title'])}<div class='ref'>{esc(c.get('ref', ''))}</div></td>"
                 f"<td><span class='badge {v_cls}'>{esc(v)}</span></td>"
-                f"<td><code>{esc(c.get('summary_req', ''))}</code></td>"
-                f"<td><code>{esc(c.get('summary_expect', ''))}</code></td>"
-                f"<td title='{esc(resp_full)}'><code>{esc(resp_disp)}</code></td>"
+                f"<td>{req_html}</td>"
+                f"<td>{exp_html}</td>"
+                f"<td>{resp_html}</td>"
                 f"<td>{esc(note)}</td>"
                 f"<td class='num'>{c.get('elapsed_ms', 0)}</td>"
                 f"</tr>"
@@ -171,9 +230,15 @@ def _render_html(data: dict[str, Any]) -> str:
         sections_html += (
             f"<details class='mod-card' open>"
             f"<summary><span>{esc(label)}</span><span class='cnt'>{len(m_cases)} 项</span></summary>"
-            f"<table class='detail-tbl'><thead><tr>"
-            f"<th>编号</th><th>类型</th><th>测试项</th><th>结果</th><th>请求</th><th>期望</th><th>实际响应</th><th>解析 / 说明</th><th>耗时(ms)</th>"
-            f"</tr></thead><tbody>{rows}</tbody></table></details>"
+            f"<div class='tbl-wrap'><table class='detail-tbl'>"
+            f"<colgroup>"
+            f"<col style='width:72px'><col style='width:88px'><col style='width:22%'>"
+            f"<col style='width:72px'><col style='width:17%'><col style='width:15%'>"
+            f"<col style='width:18%'><col style='width:14%'><col style='width:70px'>"
+            f"</colgroup>"
+            f"<thead><tr>"
+            f"<th>编号</th><th>类型</th><th>测试项</th><th>结果</th><th>请求报文</th><th>期望报文</th><th>实际响应报文</th><th>解析 / 说明</th><th>耗时(ms)</th>"
+            f"</tr></thead><tbody>{rows}</tbody></table></div></details>"
         )
 
     rate = summary["pass_rate"]
@@ -200,9 +265,23 @@ def _render_html(data: dict[str, Any]) -> str:
   .box {{ background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; }}
   .box h2 {{ font-size: 15px; margin: 0 0 10px; }}
   table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
+  .tbl-wrap {{ overflow-x: auto; }}
+  .detail-tbl {{ table-layout: fixed; width: 100%; }}
+  .detail-tbl th, .detail-tbl td {{ overflow-wrap: anywhere; word-break: break-word; }}
   th, td {{ border-bottom: 1px solid #e2e8f0; padding: 7px 8px; text-align: left; vertical-align: top; }}
   th {{ background: #f1f5f9; color: #334155; font-weight: 600; }}
   code {{ font-family: Consolas, "Courier New", monospace; font-size: 12px; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; }}
+  .hex-lines {{ margin: 0; font-family: Consolas, "Courier New", monospace; font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; background: #f8fafc; padding: 4px 6px; border-radius: 4px; }}
+  .hex-full {{ max-height: 220px; overflow-y: auto; border: 1px solid #cbd5e1; background: #fff; }}
+  .hex-actions {{ margin-top: 4px; display: flex; gap: 6px; flex-wrap: wrap; }}
+  .hex-btn {{ border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 11px; padding: 1px 7px; border-radius: 4px; cursor: pointer; }}
+  .hex-btn:hover {{ background: #e2e8f0; }}
+  .hex-modal-bg {{ position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 24px; }}
+  .hex-modal-bg.open {{ display: flex; }}
+  .hex-modal {{ background: #fff; border-radius: 10px; max-width: 900px; width: 100%; max-height: 82vh; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,0.25); overflow: hidden; }}
+  .hex-modal-hdr {{ padding: 12px 16px; background: #f1f5f9; display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 14px; }}
+  .hex-modal-body {{ padding: 14px 16px; overflow: auto; flex: 1; }}
+  .hex-modal-body pre {{ margin: 0; font-family: Consolas, "Courier New", monospace; font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; user-select: text; }}
   .ref {{ font-size: 11px; color: #64748b; margin-top: 2px; }}
   .filters {{ margin: 16px 0; display: flex; gap: 8px; }}
   .filters button {{ border: 1px solid #cbd5e1; background: #fff; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; }}
@@ -271,6 +350,18 @@ def _render_html(data: dict[str, Any]) -> str:
 
   {sections_html}
 </div>
+<div id="hexModal" class="hex-modal-bg" onclick="if(event.target===this)closeHexModal()">
+  <div class="hex-modal">
+    <div class="hex-modal-hdr">
+      <span id="hexModalTitle">完整报文</span>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="hex-btn" onclick="copyModalHex(this)">复制全部</button>
+        <button type="button" class="hex-btn" onclick="closeHexModal()">关闭</button>
+      </div>
+    </div>
+    <div class="hex-modal-body"><pre id="hexModalContent"></pre></div>
+  </div>
+</div>
 <script>
 function filterCases(v, btn) {{
   document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
@@ -279,6 +370,41 @@ function filterCases(v, btn) {{
     tr.style.display = (v === 'ALL' || tr.dataset.verdict === v) ? '' : 'none';
   }});
 }}
+function toggleHex(btn) {{
+  const box = btn.closest('.hex-box');
+  const shortEl = box.querySelector('.hex-short');
+  const fullEl = box.querySelector('.hex-full');
+  const expanding = fullEl.hidden;
+  fullEl.hidden = !expanding;
+  shortEl.hidden = expanding;
+  btn.textContent = expanding ? '收起' : '展开全部';
+}}
+function openHexModal(btn) {{
+  const box = btn.closest('.hex-box');
+  document.getElementById('hexModalTitle').textContent = btn.dataset.title || '完整报文';
+  document.getElementById('hexModalContent').textContent = box.querySelector('.hex-full').textContent;
+  document.getElementById('hexModal').classList.add('open');
+}}
+function closeHexModal() {{
+  document.getElementById('hexModal').classList.remove('open');
+}}
+function _copyText(txt, btn) {{
+  const done = () => {{ const old = btn.textContent; btn.textContent = '已复制'; setTimeout(() => btn.textContent = old, 1200); }};
+  if (navigator.clipboard && navigator.clipboard.writeText) {{
+    navigator.clipboard.writeText(txt).then(done).catch(() => {{}});
+  }} else {{
+    const ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try {{ document.execCommand('copy'); done(); }} finally {{ document.body.removeChild(ta); }}
+  }}
+}}
+function copyHex(btn) {{
+  _copyText(btn.closest('.hex-box').querySelector('.hex-full').textContent, btn);
+}}
+function copyModalHex(btn) {{
+  _copyText(document.getElementById('hexModalContent').textContent, btn);
+}}
+document.addEventListener('keydown', e => {{ if (e.key === 'Escape') closeHexModal(); }});
 </script>
 </body>
 </html>
@@ -374,17 +500,22 @@ def _render_excel(data: dict[str, Any], out_path: Path):
 
     # Sheet 3: All Cases
     ws_all = wb.create_sheet("All Cases")
-    all_hdr = ["编号", "模块", "测试项", "问卷依据", "结果", "请求", "期望", "实际响应", "解析 / 说明", "耗时(ms)"]
+    all_hdr = ["编号", "模块", "测试项", "问卷依据", "结果", "请求报文", "期望报文", "实际响应报文", "解析 / 说明", "耗时(ms)"]
     ws_all.append(all_hdr)
+    mono_font = Font(name="Consolas", size=9)
     for c in cases:
+        reqs, exps, resps = _case_frame_lines(c, max_bytes=32)
         note = c.get("summary_note") or c.get("summary_decoded") or c.get("skip_reason") or ""
         ws_all.append([
             c["id"], MODULE_LABELS.get(c["module"], c["module"]), c["title"], c.get("ref", ""),
-            c["verdict"], c.get("summary_req", ""), c.get("summary_expect", ""),
-            c.get("summary_resp", ""), note, c.get("elapsed_ms", 0),
+            c["verdict"], "\n".join(reqs), "\n".join(exps), "\n".join(resps), note, c.get("elapsed_ms", 0),
         ])
-        ws_all.cell(ws_all.max_row, 5).fill = verdict_fills.get(c["verdict"], PatternFill())
-    style_table(ws_all, 1, [10, 24, 40, 24, 10, 22, 22, 30, 34, 10])
+        r_idx = ws_all.max_row
+        ws_all.cell(r_idx, 5).fill = verdict_fills.get(c["verdict"], PatternFill())
+    style_table(ws_all, 1, [10, 24, 38, 22, 10, 28, 28, 34, 30, 10])
+    for row in ws_all.iter_rows(min_row=2, max_row=ws_all.max_row):
+        for ci in (5, 6, 7):
+            row[ci].font = mono_font
 
     # Per-module sheets
     by_mod: dict[str, list[dict[str, Any]]] = {}
@@ -393,17 +524,20 @@ def _render_excel(data: dict[str, Any], out_path: Path):
     for mod in sorted(by_mod.keys(), key=service_sort_key):
         m_cases = by_mod[mod]
         ws_m = wb.create_sheet(mod[:31])
-        ws_m.append(["编号", "类型", "测试项", "问卷依据", "结果", "请求", "期望", "实际响应", "解析 / 说明", "耗时(ms)"])
+        ws_m.append(["编号", "类型", "测试项", "问卷依据", "结果", "请求报文", "期望报文", "实际响应报文", "解析 / 说明", "耗时(ms)"])
         for c in m_cases:
+            reqs, exps, resps = _case_frame_lines(c, max_bytes=32)
             note = c.get("summary_note") or c.get("summary_decoded") or c.get("skip_reason") or ""
             cat_lbl = CATEGORY_LABELS.get(c.get("category", ""), c.get("category", ""))
             ws_m.append([
                 c["id"], cat_lbl, c["title"], c.get("ref", ""), c["verdict"],
-                c.get("summary_req", ""), c.get("summary_expect", ""),
-                c.get("summary_resp", ""), note, c.get("elapsed_ms", 0),
+                "\n".join(reqs), "\n".join(exps), "\n".join(resps), note, c.get("elapsed_ms", 0),
             ])
             ws_m.cell(ws_m.max_row, 5).fill = verdict_fills.get(c["verdict"], PatternFill())
-        style_table(ws_m, 1, [10, 14, 42, 24, 10, 22, 22, 30, 34, 10])
+        style_table(ws_m, 1, [10, 14, 38, 22, 10, 28, 28, 34, 30, 10])
+        for row in ws_m.iter_rows(min_row=2, max_row=ws_m.max_row):
+            for ci in (5, 6, 7):
+                row[ci].font = mono_font
 
     wb.save(out_path)
 

@@ -28,7 +28,7 @@ WHILE_FIELDS = {"in_progress", "delay_ms", "max_cycles"}
 CAN_FIELDS = {"device", "channel", "fd", "baudrate", "data_baudrate"}
 DIAGNOSTIC_FIELDS = {"request_id", "response_id", "functional_id"}
 TIMING_FIELDS = {"p2_ms", "p2star_ms", "step_delay_ms"}
-CONFIG_FIELDS = {"can", "diagnostic", "timing", "security"}
+CONFIG_FIELDS = {"can", "diagnostic", "timing", "security", "dem"}
 TESTCASE_FIELDS = {"steps", "on_fail", "timing"}
 
 
@@ -174,8 +174,15 @@ def load_config(path) -> dict:
     except ValueError as e:
         raise ConfigError(f"security: {e}")
 
-    return {"can": can, "diagnostic": diag, "timing": timing,
-            "security_levels": security_levels}
+    dem_cfg = raw.get("dem")
+    if dem_cfg is not None and not isinstance(dem_cfg, dict):
+        raise ConfigError("dem: 必须是映射")
+
+    out = {"can": can, "diagnostic": diag, "timing": timing,
+           "security_levels": security_levels}
+    if dem_cfg is not None:
+        out["dem"] = dem_cfg
+    return out
 
 
 def _parse_while(raw, where: str, addressing: str) -> WhileRule | None:

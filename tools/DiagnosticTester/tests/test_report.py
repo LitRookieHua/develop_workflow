@@ -187,3 +187,103 @@ def test_sprmib_with_nrc78_iso14229_rule():
     v, _ = _judge_step(step, UdsResult(timeout=True, pendings=1), {})
     assert v == "FAIL"
 
+
+def test_dem_snapshot_and_extdata_parsers():
+    """验证 DEM 19 04 快照逐 DID 解码与 19 06 Rec01/Rec02 扩展数据解码。"""
+    from report.dem_report import _parse_19_04_snapshot, _parse_19_06_extdata
+
+    # 59 04 <DTC 3B> <Status 1B> <RecNum 01> <DidCnt 04>
+    #   2B50(2B)=04B0  2B51(2B)=0000  2B52(3B)=001234  2B53(5B)=2612031030
+    snap_hex = "59049B80182F0104" "2B5004B0" "2B510000" "2B52001234" "2B532612031030"
+    sp = _parse_19_04_snapshot(bytes.fromhex(snap_hex))
+    assert sp["dtc"] == "9B8018"
+    assert sp["status"] == 0x2F
+    assert sp["dids"] == {
+        "2B50": "04B0",
+        "2B51": "0000",
+        "2B52": "001234",
+        "2B53": "2612031030",
+    }
+
+    # 19 06 Rec01: Priority=0x03, Occurrence=0x02
+    r1 = _parse_19_06_extdata(bytes.fromhex("59069B80182F010302"))
+    assert r1["priority"] == 3 and r1["occurrence"] == 2 and r1["aging"] is None
+
+    # 19 06 Rec02: Aging=0x01 + 7B mileage/time
+    r2 = _parse_19_06_extdata(bytes.fromhex("59069B801828020100123400000000"))
+    assert r2["aging"] == 1 and r2["occurrence"] is None
+
+    # 19 06 FF (Rec01 + Rec02)
+    rff = _parse_19_06_extdata(bytes.fromhex("59069B80182F010302022800123400000000"))
+    assert rff["priority"] == 3 and rff["occurrence"] == 2 and rff["aging"] == 0x28
+
+    # 22 2A0D Event 位图 (1-based: EventId=38 -> byte 4, bit 5 = 0x20)
+    from report.dem_report import (
+        _build_j02_bdu_tiinfo,
+        _build_j02_diagnose01,
+        _check_event_bit,
+        _ec_payload_except,
+    )
+    assert _check_event_bit(bytes.fromhex("622A0D000000002000"), 38) is True
+    assert _check_event_bit(bytes.fromhex("622A0D000000000000"), 38) is False
+
+    # 2E 2A82 单项 EC 置 0 其余置 1
+    ec2_off = _ec_payload_except(2)
+    assert len(ec2_off) == 64 and ec2_off[4:6] == "00" and ec2_off[0:4] == "0101" and ec2_off[6:8] == "01"
+
+    # CAN 0x6B2 (里程) & 0x630 (日期时间) 帧构造
+    f_odo, exp_odo = _build_j02_diagnose01(0x012345)
+    assert len(f_odo) == 8 and exp_odo == "012345" and f_odo[1:4] == bytes([0x45, 0x23, 0x01])
+    f_ti, exp_ti = _build_j02_bdu_tiinfo(2026, 12, 3, 10, 20, 30)
+    assert len(f_ti) == 8 and len(exp_ti) == 10 and (f_ti[0] & 0x7F) == 26
+
+
+def test_dem_plan_generates_debounce_and_aging(tmp_path: Path):
+    """验证 DEM plan 能解析 Dem_Cfg_Deb.h 并生成 Debounce / Snapshot / ExtData / Aging 9 大模块。"""
+    from report.dem_report import plan_dem_report
+
+    cfg_dir = tmp_path / "cfg"
+    dem_dir = tmp_path / "dem"
+    out_dir = tmp_path / "out"
+    cfg_dir.mkdir()
+    dem_dir.mkdir()
+
+    (cfg_dir / "dtc_map.yaml").write_text(
+        "0x9B8017: DemDTC_OverVoltage\n0x9B8020: DemDTC_CamLost\n", encoding="utf-8"
+    )
+    (cfg_dir / "proj.yaml").write_text("diagnostic: {}\n", encoding="utf-8")
+    (dem_dir / "Dem_Cfg_EventId.h").write_text(
+        "#define DemConf_DemEventParameter_EvOverVolt 10u\n"
+        "#define DemConf_DemEventParameter_EvCamLost 20u\n",
+        encoding="utf-8",
+    )
+    (dem_dir / "Dem_Cfg_DtcId.h").write_text(
+        "const uint16 Dem_MapDtcIdToEventId_DemDTC_OverVoltage[] = { DemConf_DemEventParameter_EvOverVolt };\n"
+        "const uint16 Dem_MapDtcIdToEventId_DemDTC_CamLost[] = { DemConf_DemEventParameter_EvCamLost };\n",
+        encoding="utf-8",
+    )
+    (dem_dir / "Dem_Cfg_EnableCondition.h").write_text(
+        "#define DemConf_DemEnableCondition_EC_Bus 0u\n", encoding="utf-8"
+    )
+    (dem_dir / "Dem_Cfg_Deb.h").write_text(
+        "DEM_DEBCOUNTERBASECLASS_CALIB_INIT(-5, 5, 1, -1)\n"
+        "#define DEM_DEBPARAMCLASS_IDX_DEBCNTBAS_EVCAMLOST 0u\n",
+        encoding="utf-8",
+    )
+    (dem_dir / "Dem_Cfg_Events_DataStructures.c").write_text(
+        "\t{ 40u }, /* EvCamLost */\n",
+        encoding="utf-8",
+    )
+
+    yp, mp, plan = plan_dem_report(dem_dir, cfg_dir / "proj.yaml", out_dir, project="J02")
+    assert yp.is_file() and mp.is_file()
+    kinds = {it["kind"] for it in plan["items"]}
+    assert {"debounce_counter", "snapshot_19_04", "extdata_19_06", "aging_reset_cycle"}.issubset(kinds)
+    deb_item = next(it for it in plan["items"] if it["kind"] == "debounce_counter")
+    assert deb_item["params"]["deb_max"] == 5 and deb_item["params"]["dtc_code"] == "9B8020"
+    aging_item = next(it for it in plan["items"] if it["kind"] == "aging_reset_cycle")
+    assert aging_item["params"]["aging_threshold"] == 40
+    ov_item = next(it for it in plan["items"] if it["kind"] == "dtc_inject_cycle" and it["params"]["dtc_code"] == "9B8017")
+    assert ov_item["enabled"] is False
+
+

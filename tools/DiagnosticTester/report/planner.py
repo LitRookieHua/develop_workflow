@@ -17,11 +17,13 @@ from typing import Any
 
 import yaml
 
+from .dem_cfg import DEM_CATEGORY_LABELS, DEM_MODULE_LABELS, DEM_MODULE_ORDER
 from .questionnaire import QuestionnaireData, load_questionnaire
 
 SERVICE_ORDER = [
     "0x10", "0x11", "0x14", "0x19", "0x21", "0x22", "0x27", "0x28",
     "0x2E", "0x2F", "0x31", "0x36_38", "0x3E", "0x85", "general_nrc",
+    *DEM_MODULE_ORDER,
 ]
 
 CATEGORY_ORDER = [
@@ -38,6 +40,7 @@ CATEGORY_LABELS = {
     "sprmib": "抑制肯定响应",
     "positive": "正向",
     "timing_persistence": "时序与持久性",
+    **DEM_CATEGORY_LABELS,
 }
 
 # ISO 14229-1 (§7.5.5 + 各服务章节) 分服务 NRC 判定顺序表
@@ -80,6 +83,7 @@ MODULE_LABELS = {
     "0x3E": "0x3E 在线保持 (TesterPresent)",
     "0x85": "0x85 控制 DTC 设置 (ControlDTCSetting)",
     "general_nrc": "通用负响应与功能寻址抑制 (General NRC & Functional)",
+    **DEM_MODULE_LABELS,
 }
 
 _CALIBRATION_KEYWORDS = ("calibration", "标定")

@@ -24,7 +24,14 @@ from dem import load_maps, run_dem, run_dem_manual
 from flow import ConfigError, load_config, load_testcase, parse_hex_bytes, run_flow
 from isotp import IsoTpError, IsoTpTransport
 from recorder import Recorder
-from report import generate_testcases, plan_from_questionnaire, render_reports, run_report
+from report import (
+    generate_testcases,
+    plan_dem_report,
+    plan_from_questionnaire,
+    render_reports,
+    run_dem_report,
+    run_report,
+)
 from security import UnlockError, perform_unlock
 from uds import UdsClient
 
@@ -257,6 +264,39 @@ def cmd_report_render(args):
     return 0
 
 
+def cmd_report_dem_plan(args):
+    yaml_p, md_p, plan = plan_dem_report(
+        args.dem_cfg_dir, args.config, args.dir, project=args.project
+    )
+    s = plan["meta"]["summary"]
+    print(f"DEM 阶段 1 完成（{plan['meta']['project']}）：共 {s['total']} 项")
+    print(f"  YAML 清单：{yaml_p}")
+    print(f"  审阅文档 ：{md_p}")
+    return 0
+
+
+def cmd_report_dem_run(args):
+    cfg = load_config(args.config)
+    only_mods = {m.strip() for m in args.modules.split(",") if m.strip()} if args.modules else None
+    driver = make_driver(cfg)
+    try:
+        res_p, data = run_dem_report(
+            args.dir, cfg, driver, sw_version=args.sw_version, only_modules=only_mods
+        )
+    finally:
+        driver.close()
+    s = data["summary"]
+    out = res_p.parent
+    print(f"DEM 阶段 3 完成（{data['meta'].get('project', '')}）："
+          f"PASS {s['pass']} / FAIL {s['fail']} / TIMEOUT {s['timeout']} / SKIP {s['skip']} "
+          f"（通过率 {s['pass_rate']}%）")
+    print(f"  运行目录 ：{out}")
+    print(f"  HTML 报告：{out / 'report.html'}")
+    print(f"  Excel报告：{out / 'report.xlsx'}")
+    print(f"  MD   报告：{out / 'report.md'}")
+    return 0 if s["fail"] == 0 and s["timeout"] == 0 else 1
+
+
 def cmd_chat(args):
     cfg = load_config(args.config)
     levels = cfg["security_levels"]
@@ -375,6 +415,20 @@ def main(argv=None):
     p_rnd = rep_sub.add_parser("render", help="离线重新渲染 HTML/Excel/MD 报告（读取 03_results.json）")
     p_rnd.add_argument("--dir", required=True, help="报告工作目录（含 03_results.json）")
     p_rnd.set_defaults(func=cmd_report_render)
+
+    p_dp = rep_sub.add_parser("dem-plan", help="DEM 阶段1：解析 Dem_Cfg 头文件与 dtc_map 生成 01_dem_items.yaml/.md")
+    p_dp.add_argument("--dem-cfg-dir", required=True, help="BswRta/src/bsw/Dem 目录路径")
+    p_dp.add_argument("--config", required=True, help="项目配置 yaml（同目录需含 dtc_map.yaml）")
+    p_dp.add_argument("--dir", required=True, help="DEM 报告输出目录")
+    p_dp.add_argument("--project", default="J02", help="项目名")
+    p_dp.set_defaults(func=cmd_report_dem_plan)
+
+    p_dr = rep_sub.add_parser("dem-run", help="DEM 阶段3：通过 Dem Debug Mode 执行 01_dem_items.yaml 并出三格式报告")
+    p_dr.add_argument("--dir", required=True, help="DEM 报告目录（含 01_dem_items.yaml）")
+    p_dr.add_argument("--config", required=True, help="项目配置 yaml")
+    p_dr.add_argument("--modules", default=None, help="仅执行指定 DEM 模块，逗号分隔（如 dem_snapshot,dem_fim）")
+    p_dr.add_argument("--sw-version", default=None, help="可选：手动补充软件版本号")
+    p_dr.set_defaults(func=cmd_report_dem_run)
 
     args = parser.parse_args(argv)
     try:
