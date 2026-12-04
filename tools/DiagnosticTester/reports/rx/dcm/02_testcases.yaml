@@ -4,16 +4,16 @@ meta:
   questionnaire_file: UDS_Diagnostic_Questionnaire_RX.xlsx
   questionnaire_version: V1.1
   questionnaire_date: '2026-12-04'
-  created_at: '2026-12-04 17:14:53'
+  created_at: '2026-12-04 17:33:52'
   summary:
     total: 173
-    enabled: 151
-    disabled: 22
+    enabled: 148
+    disabled: 25
   config_path: D:\Workspace\01_Projects\02_Src\11_AI\develop_workflow\tools\DiagnosticTester\configs\rx\rx_cx.yaml
-  generated_at: '2026-12-04 17:14:54'
+  generated_at: '2026-12-04 17:33:53'
   case_count: 173
-  enabled_cases: 151
-  total_steps: 388
+  enabled_cases: 148
+  total_steps: 379
 cases:
 - id: TC-001
   module: '0x10'
@@ -276,9 +276,9 @@ cases:
     request: 22F186
     expect: 62F18601
     expect_len: 4
-  - name: S3 超时后发 27 03 应拒绝 (NRC 0x7F，确认已回默认会话并重新上锁)
+  - name: S3 超时后发 27 01 应拒绝 (NRC 0x7F，确认已回默认会话并重新上锁)
     is_check: true
-    request: '2703'
+    request: '2701'
     expect: 7F277F
 - id: TC-014
   module: '0x11'
@@ -2822,7 +2822,7 @@ cases:
 - id: TC-132
   module: '0x31'
   category: nrc
-  title: NRC 0x12：不支持的子功能 (31 7F 02 03 -> 7F 31 12)
+  title: NRC 0x12：不支持的子功能 (31 7F F0 02 -> 7F 31 12)
   ref: 0x31 NRC 12
   kind: raw_steps
   enabled: true
@@ -2833,9 +2833,9 @@ cases:
     is_check: false
     request: '1003'
     expect: '5003'
-  - name: 发 31 7F 02 03 -> NRC 0x12
+  - name: 发 31 7F F0 02 -> NRC 0x12
     is_check: true
-    request: 317F0203
+    request: 317FF002
     expect: 7F3112
   - name: 切回默认会话
     is_check: false
@@ -2869,8 +2869,8 @@ cases:
 - id: TC-134
   module: '0x31'
   category: nrc
-  title: NRC 0x33：RID 0xF001 Check Memory 扩展会话未解锁拒绝 (7F 31 33)
-  ref: RID 0xF001 (Locked=N)
+  title: NRC 0x31：编程专用 RID 0xF001 Check Memory 扩展会话拒绝 (7F 31 31)
+  ref: RID 0xF001 (Ext=N, Prog=Y)
   kind: raw_steps
   enabled: true
   skip_reason: ''
@@ -2880,15 +2880,59 @@ cases:
     is_check: false
     request: '1003'
     expect: '5003'
-  - name: 未解锁执行 RID 0xF001 -> NRC 0x33
+  - name: 扩展会话执行编程专用 RID 0xF001 -> NRC 0x31
     is_check: true
     request: 3101F00100000000
-    expect: 7F3133
+    expect: 7F3131
   - name: 切回默认会话
     is_check: false
     request: '1001'
     expect: '5001'
 - id: TC-135
+  module: '0x31'
+  category: nrc
+  title: NRC 0x31：编程专用 RID 0xFF00 Erase Memory 扩展会话拒绝 (7F 31 31)
+  ref: RID 0xFF00 (Ext=N, Prog=Y)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 扩展会话执行编程专用 RID 0xFF00 -> NRC 0x31
+    is_check: true
+    request: 3101FF00000000000000000000
+    expect: 7F3131
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-136
+  module: '0x31'
+  category: nrc
+  title: NRC 0x31：编程专用 RID 0xFF01 Check Programming Dependencies 扩展会话拒绝 (7F 31 31)
+  ref: RID 0xFF01 (Ext=N, Prog=Y)
+  kind: raw_steps
+  enabled: true
+  skip_reason: ''
+  exec_order: 100
+  steps:
+  - name: 切扩展会话
+    is_check: false
+    request: '1003'
+    expect: '5003'
+  - name: 扩展会话执行编程专用 RID 0xFF01 -> NRC 0x31
+    is_check: true
+    request: 3101FF01
+    expect: 7F3131
+  - name: 切回默认会话
+    is_check: false
+    request: '1001'
+    expect: '5001'
+- id: TC-137
   module: '0x31'
   category: nrc
   title: NRC 0x33：RID 0xFE00 After Sales Calibration 扩展会话未解锁拒绝 (7F 31 33)
@@ -2910,7 +2954,7 @@ cases:
     is_check: false
     request: '1001'
     expect: '5001'
-- id: TC-136
+- id: TC-138
   module: '0x31'
   category: nrc
   title: NRC 0x33：RID 0xFE01 EOL Calibration 扩展会话未解锁拒绝 (7F 31 33)
@@ -2927,50 +2971,6 @@ cases:
   - name: 未解锁执行 RID 0xFE01 -> NRC 0x33
     is_check: true
     request: 3101FE01
-    expect: 7F3133
-  - name: 切回默认会话
-    is_check: false
-    request: '1001'
-    expect: '5001'
-- id: TC-137
-  module: '0x31'
-  category: nrc
-  title: NRC 0x33：RID 0xFF00 Erase Memory 扩展会话未解锁拒绝 (7F 31 33)
-  ref: RID 0xFF00 (Locked=N)
-  kind: raw_steps
-  enabled: true
-  skip_reason: ''
-  exec_order: 100
-  steps:
-  - name: 切扩展会话
-    is_check: false
-    request: '1003'
-    expect: '5003'
-  - name: 未解锁执行 RID 0xFF00 -> NRC 0x33
-    is_check: true
-    request: 3101FF00000000000000000000
-    expect: 7F3133
-  - name: 切回默认会话
-    is_check: false
-    request: '1001'
-    expect: '5001'
-- id: TC-138
-  module: '0x31'
-  category: nrc
-  title: NRC 0x33：RID 0xFF01 Check Programming Dependencies 扩展会话未解锁拒绝 (7F 31 33)
-  ref: RID 0xFF01 (Locked=N)
-  kind: raw_steps
-  enabled: true
-  skip_reason: ''
-  exec_order: 100
-  steps:
-  - name: 切扩展会话
-    is_check: false
-    request: '1003'
-    expect: '5003'
-  - name: 未解锁执行 RID 0xFF01 -> NRC 0x33
-    is_check: true
-    request: 3101FF01
     expect: 7F3133
   - name: 切回默认会话
     is_check: false
@@ -3059,22 +3059,10 @@ cases:
   title: RID 0xF001 Check Memory (0x31 01) 正向执行
   ref: RID 0xF001 sub=0x01
   kind: rid_execute
-  enabled: true
-  skip_reason: ''
+  enabled: false
+  skip_reason: 编程会话专用例程 (Bootloader + Boot 级解锁)，常规 App DCM 报告默认跳过
   exec_order: 100
-  steps:
-  - name: 切扩展会话
-    is_check: false
-    request: '1003'
-    expect: '5003'
-  - name: 执行 RID 0xF001 (31 01 F001)
-    is_check: true
-    request: 3101F00100000000
-    expect: 7101F001
-  - name: 切回默认会话
-    is_check: false
-    request: '1001'
-    expect: '5001'
+  steps: []
 - id: TC-145
   module: '0x31'
   category: positive
@@ -3163,44 +3151,20 @@ cases:
   title: RID 0xFF00 Erase Memory (0x31 01) 正向执行
   ref: RID 0xFF00 sub=0x01
   kind: rid_execute
-  enabled: true
-  skip_reason: ''
+  enabled: false
+  skip_reason: 编程会话专用例程 (Bootloader + Boot 级解锁)，常规 App DCM 报告默认跳过
   exec_order: 100
-  steps:
-  - name: 切扩展会话
-    is_check: false
-    request: '1003'
-    expect: '5003'
-  - name: 执行 RID 0xFF00 (31 01 FF00)
-    is_check: true
-    request: 3101FF00000000000000000000
-    expect: 7101FF00
-  - name: 切回默认会话
-    is_check: false
-    request: '1001'
-    expect: '5001'
+  steps: []
 - id: TC-153
   module: '0x31'
   category: positive
   title: RID 0xFF01 Check Programming Dependencies (0x31 01) 正向执行
   ref: RID 0xFF01 sub=0x01
   kind: rid_execute
-  enabled: true
-  skip_reason: ''
+  enabled: false
+  skip_reason: 编程会话专用例程 (Bootloader + Boot 级解锁)，常规 App DCM 报告默认跳过
   exec_order: 100
-  steps:
-  - name: 切扩展会话
-    is_check: false
-    request: '1003'
-    expect: '5003'
-  - name: 执行 RID 0xFF01 (31 01 FF01)
-    is_check: true
-    request: 3101FF01
-    expect: 7101FF01
-  - name: 切回默认会话
-    is_check: false
-    request: '1001'
-    expect: '5001'
+  steps: []
 - id: TC-154
   module: '0x31'
   category: positive

@@ -146,7 +146,7 @@ class SpeedInjector:
             for sig in self._counter_sigs:
                 vals[sig.name] = self._counter & ((1 << sig.length) - 1)
             frame = self._generic.build_frame(self._msg, vals)
-            self._counter = (self._counter + 1) & 0x0F
+            self._counter = (self._counter + 1) & 0xFFFFFFFF
         else:
             payload = build_j02_ibrs_01_frame(kmh, self._counter, self._kf, valid=True)
             self._counter = (self._counter + 1) & 0x0F

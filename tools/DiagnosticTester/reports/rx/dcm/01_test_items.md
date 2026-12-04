@@ -1,8 +1,8 @@
 # RX 诊断测试项目清单（阶段 1 · 按 UDS 服务与 ISO 14229-1 顺序）
 
 - **诊断问卷**：`UDS_Diagnostic_Questionnaire_RX.xlsx`（版本 `V1.1`，日期 `2026-12-04`）
-- **生成时间**：2026-12-04 17:14:53
-- **项目统计**：共 **173** 项（默认启用 **151** 项，默认跳过 **22** 项）
+- **生成时间**：2026-12-04 17:33:52
+- **项目统计**：共 **173** 项（默认启用 **148** 项，默认跳过 **25** 项）
 
 > 每个服务单表展示，行顺序：**① NRC（按该服务在 ISO 14229-1 中的独立判定顺序，严格单一期望 NRC）→ ② 功能寻址 → ③ 抑制肯定响应 → ④ 正向 → ⑤ 时序与持久性**。
 > 执行说明：复位/持久性/编程会话项在展示时归属各自服务，但台架执行时通过 `exec_order` 自动排在末尾，不干扰前序服务。
@@ -19,7 +19,7 @@
 | 0x27 安全访问 (SecurityAccess) | 11 | 9 | 0 | 0 | 2 | 0 | 9 | 2 |
 | 0x28 通讯控制 (CommunicationControl) | 9 | 6 | 1 | 1 | 1 | 0 | 9 | 0 |
 | 0x2E 按标识写数据 (WriteDataByIdentifier) | 18 | 9 | 0 | 0 | 8 | 1 | 15 | 3 |
-| 0x31 例程控制 (RoutineControl) | 31 | 20 | 0 | 0 | 11 | 0 | 21 | 10 |
+| 0x31 例程控制 (RoutineControl) | 31 | 20 | 0 | 0 | 11 | 0 | 18 | 13 |
 | 0x36/0x37/0x38 传输服务 (Transfer/FileTransfer) | 2 | 2 | 0 | 0 | 0 | 0 | 1 | 1 |
 | 0x3E 在线保持 (TesterPresent) | 6 | 3 | 1 | 1 | 1 | 0 | 6 | 0 |
 | 0x85 控制 DTC 设置 (ControlDTCSetting) | 9 | 6 | 1 | 1 | 1 | 0 | 8 | 1 |
@@ -200,19 +200,19 @@
 | TC-129 | NRC | ✅ | NRC 0x7F：RID 0xFF01 Check Programming Dependencies 默认会话拒绝 (7F 31 7F) | `RID 0xFF01 (Def=N)` |  |
 | TC-130 | NRC | ✅ | NRC 0x7F：RID 0x2A81 Dem Debug Event 默认会话拒绝 (7F 31 7F) | `RID 0x2A81 (Def=N)` |  |
 | TC-131 | NRC | ✅ | NRC 0x13（最小长度）：短包 31 / 31 01 / 31 01 02 -> 7F 31 13 | `0x31 NRC 13 (MinLen)` |  |
-| TC-132 | NRC | ✅ | NRC 0x12：不支持的子功能 (31 7F 02 03 -> 7F 31 12) | `0x31 NRC 12` |  |
+| TC-132 | NRC | ✅ | NRC 0x12：不支持的子功能 (31 7F F0 02 -> 7F 31 12) | `0x31 NRC 12` |  |
 | TC-133 | NRC | ✅ | NRC 0x31：不支持的 RID (31 01 FF FE -> 7F 31 31) | `0x31 NRC 31` |  |
-| TC-134 | NRC | ✅ | NRC 0x33：RID 0xF001 Check Memory 扩展会话未解锁拒绝 (7F 31 33) | `RID 0xF001 (Locked=N)` |  |
-| TC-135 | NRC | ✅ | NRC 0x33：RID 0xFE00 After Sales Calibration 扩展会话未解锁拒绝 (7F 31 33) | `RID 0xFE00 (Locked=N)` |  |
-| TC-136 | NRC | ✅ | NRC 0x33：RID 0xFE01 EOL Calibration 扩展会话未解锁拒绝 (7F 31 33) | `RID 0xFE01 (Locked=N)` |  |
-| TC-137 | NRC | ✅ | NRC 0x33：RID 0xFF00 Erase Memory 扩展会话未解锁拒绝 (7F 31 33) | `RID 0xFF00 (Locked=N)` |  |
-| TC-138 | NRC | ✅ | NRC 0x33：RID 0xFF01 Check Programming Dependencies 扩展会话未解锁拒绝 (7F 31 33) | `RID 0xFF01 (Locked=N)` |  |
+| TC-134 | NRC | ✅ | NRC 0x31：编程专用 RID 0xF001 Check Memory 扩展会话拒绝 (7F 31 31) | `RID 0xF001 (Ext=N, Prog=Y)` |  |
+| TC-135 | NRC | ✅ | NRC 0x31：编程专用 RID 0xFF00 Erase Memory 扩展会话拒绝 (7F 31 31) | `RID 0xFF00 (Ext=N, Prog=Y)` |  |
+| TC-136 | NRC | ✅ | NRC 0x31：编程专用 RID 0xFF01 Check Programming Dependencies 扩展会话拒绝 (7F 31 31) | `RID 0xFF01 (Ext=N, Prog=Y)` |  |
+| TC-137 | NRC | ✅ | NRC 0x33：RID 0xFE00 After Sales Calibration 扩展会话未解锁拒绝 (7F 31 33) | `RID 0xFE00 (Locked=N)` |  |
+| TC-138 | NRC | ✅ | NRC 0x33：RID 0xFE01 EOL Calibration 扩展会话未解锁拒绝 (7F 31 33) | `RID 0xFE01 (Locked=N)` |  |
 | TC-139 | NRC | ⏭️ | NRC 0x33：RID 0x2A81 Dem Debug Event 扩展会话未解锁拒绝 (7F 31 33) | `RID 0x2A81 (Locked=N)` | Request Data 为内部事件 ID，全 0 属非法参数（按需求回 0x31）；需提供有效 ID 后启用 |
 | TC-140 | NRC | ✅ | NRC 0x13（总长度）：长包 31 01 F002 00 -> 7F 31 13 | `0x31 NRC 13 (TotalLen, RID 0xF002)` |  |
 | TC-141 | NRC | ✅ | NRC 0x24：未 Start 直接查询例程结果 (31 03 FE00 -> 7F 31 24) | `0x31 NRC 24 (RID 0xFE00)` |  |
 | TC-142 | NRC | ⏭️ | NRC 0x22：例程执行前提条件不满足 | `0x31 NRC 22` | 需构造例程前提条件不满足的外部信号状态 |
 | TC-143 | NRC | ⏭️ | NRC 0x72：例程执行/写 NVM 失败 (GeneralProgrammingFailure) | `0x31 NRC 72` | 需硬件故障注入，常规台架不触发 |
-| TC-144 | 正向 | ✅ | RID 0xF001 Check Memory (0x31 01) 正向执行 | `RID 0xF001 sub=0x01` |  |
+| TC-144 | 正向 | ⏭️ | RID 0xF001 Check Memory (0x31 01) 正向执行 | `RID 0xF001 sub=0x01` | 编程会话专用例程 (Bootloader + Boot 级解锁)，常规 App DCM 报告默认跳过 |
 | TC-145 | 正向 | ✅ | RID 0xF002 Check Program Validation (0x31 01) 正向执行 | `RID 0xF002 sub=0x01` |  |
 | TC-146 | 正向 | ⏭️ | RID 0xFE00 After Sales Calibration (0x31 01) 正向执行 | `RID 0xFE00 sub=0x01` | 涉及摄像头硬件标定动作，默认关闭；台架需测标定时可开启 |
 | TC-147 | 正向 | ⏭️ | RID 0xFE00 After Sales Calibration (0x31 02) 正向执行 | `RID 0xFE00 sub=0x02` | 涉及摄像头硬件标定动作，默认关闭；台架需测标定时可开启 |
@@ -220,8 +220,8 @@
 | TC-149 | 正向 | ⏭️ | RID 0xFE01 EOL Calibration (0x31 01) 正向执行 | `RID 0xFE01 sub=0x01` | 涉及摄像头硬件标定动作，默认关闭；台架需测标定时可开启 |
 | TC-150 | 正向 | ⏭️ | RID 0xFE01 EOL Calibration (0x31 02) 正向执行 | `RID 0xFE01 sub=0x02` | 涉及摄像头硬件标定动作，默认关闭；台架需测标定时可开启 |
 | TC-151 | 正向 | ⏭️ | RID 0xFE01 EOL Calibration (0x31 03) 正向执行 | `RID 0xFE01 sub=0x03` | 涉及摄像头硬件标定动作，默认关闭；台架需测标定时可开启 |
-| TC-152 | 正向 | ✅ | RID 0xFF00 Erase Memory (0x31 01) 正向执行 | `RID 0xFF00 sub=0x01` |  |
-| TC-153 | 正向 | ✅ | RID 0xFF01 Check Programming Dependencies (0x31 01) 正向执行 | `RID 0xFF01 sub=0x01` |  |
+| TC-152 | 正向 | ⏭️ | RID 0xFF00 Erase Memory (0x31 01) 正向执行 | `RID 0xFF00 sub=0x01` | 编程会话专用例程 (Bootloader + Boot 级解锁)，常规 App DCM 报告默认跳过 |
+| TC-153 | 正向 | ⏭️ | RID 0xFF01 Check Programming Dependencies (0x31 01) 正向执行 | `RID 0xFF01 sub=0x01` | 编程会话专用例程 (Bootloader + Boot 级解锁)，常规 App DCM 报告默认跳过 |
 | TC-154 | 正向 | ⏭️ | RID 0x2A81 Dem Debug Event (0x31 01) 正向执行 | `RID 0x2A81 sub=0x01` | Request Data 为内部事件 ID，全 0 属非法参数（按需求回 0x31）；需提供有效 ID 后启用 |
 
 ## 0x36/0x37/0x38 传输服务 (Transfer/FileTransfer)（2 项）

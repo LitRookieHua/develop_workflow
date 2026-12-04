@@ -20,11 +20,11 @@ from .dem_cfg import (
 
 
 def _load_config(config_path: str | Path) -> dict[str, Any]:
-    try:
-        data = yaml.safe_load(Path(config_path).read_text(encoding="utf-8")) or {}
-    except (OSError, yaml.YAMLError):
-        return {}
-    return data if isinstance(data, dict) else {}
+    path = Path(config_path)
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    if not isinstance(data, dict):
+        raise ValueError(f"Invalid DEM config YAML (expected mapping): {path}")
+    return data
 
 
 def _render_dem_items_markdown(plan: dict[str, Any]) -> str:

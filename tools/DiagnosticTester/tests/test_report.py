@@ -357,3 +357,42 @@ def test_dem_plan_generates_debounce_and_aging(tmp_path: Path):
     assert ov_item["enabled"] is True and ov_item["skip_reason"] == ""
 
 
+def test_rx_prog_only_rids_and_data_driven_nrc12_and_s3(tmp_path: Path):
+    """RX 问卷：编程专用 RID 不在扩展会话正向启用、0x31 NRC12 用存在 RID、S3 用 27 01、extdata hex 键解析。"""
+    from report.dem_cfg import resolve_extdata_records
+    from report.dem_planner import _load_config
+
+    rx_xlsx = REPO_ROOT / "tools/autosar_gen/Dcm_AutoGen/UDS_Diagnostic_Questionnaire/RX/UDS_Diagnostic_Questionnaire_RX.xlsx"
+    rx_cfg = REPO_ROOT / "tools/DiagnosticTester/configs/rx/rx_cx.yaml"
+    yaml_p, _, plan = plan_from_questionnaire(rx_xlsx, tmp_path, project="RX")
+    items = plan["items"]
+
+    # 1. 编程专用 RID (F001 / FF00 / FF01)：扩展会话校验 7F3131，正向默认跳过且 unlock=boot
+    for rid in ("F001", "FF00", "FF01"):
+        ext_rej = [it for it in items if it["module"] == "0x31" and f"RID 0x{rid} (Ext=N, Prog=Y)" == it["ref"]]
+        assert len(ext_rej) == 1 and ext_rej[0]["enabled"] is True
+        assert any(s.get("expect") == "7F3131" for s in ext_rej[0]["params"]["steps"])
+        assert not any(it["ref"] == f"RID 0x{rid} (Locked=N)" for it in items)
+        pos = [it for it in items if it["kind"] == "rid_execute" and it["params"]["rid"] == rid]
+        assert len(pos) == 1 and pos[0]["enabled"] is False and pos[0]["params"]["unlock"] == "boot"
+
+    # 2. 0x31 NRC 0x12 使用 RX 存在且扩展会话无锁的 RID 0xF002
+    nrc12 = next(it for it in items if it["ref"] == "0x31 NRC 12")
+    assert any(s.get("request") == "317FF002" for s in nrc12["params"]["steps"])
+
+    # 3. 生成用例后，S3 超时校验发送 2701 而非硬编码 2703
+    _, cases_doc = generate_testcases(tmp_path, rx_cfg)
+    s3_case = next(c for c in cases_doc["cases"] if c["kind"] == "s3_timeout_check")
+    assert any(s.get("request") == "2701" for s in s3_case["steps"])
+    assert not any(s.get("request") == "2703" for s in s3_case["steps"])
+
+    # 4. extdata_records 十六进制键解析 & 非法键报错；缺失 config 抛错
+    ext = resolve_extdata_records({"dem": {"extdata_records": {"0A": {"length": 2, "fields": {"occurrence": 0}}}}})
+    assert 0x0A in ext
+    with pytest.raises(ValueError):
+        resolve_extdata_records({"dem": {"extdata_records": {"ZZ": {"length": 1, "fields": {}}}}})
+    with pytest.raises(FileNotFoundError):
+        _load_config(tmp_path / "missing.yaml")
+
+
+

@@ -365,8 +365,9 @@ def _build_steps_for_item(item: dict[str, Any]) -> list[dict[str, Any]]:
         if p.get("has_f186", True):
             steps.append(_step("S3 超时后读 0xF186 应自动回退默认会话 (01)",
                                request="22F186", expect="62F18601", expect_len=4))
-        steps.append(_step("S3 超时后发 27 03 应拒绝 (NRC 0x7F，确认已回默认会话并重新上锁)",
-                           request="2703", expect="7F277F"))
+        seed_sub = str(p.get("seed_sub") or "03").upper().zfill(2)
+        steps.append(_step(f"S3 超时后发 27 {seed_sub} 应拒绝 (NRC 0x7F，确认已回默认会话并重新上锁)",
+                           request=f"27{seed_sub}", expect="7F277F"))
         return steps
 
     if kind == "nvm_reset_persistence":

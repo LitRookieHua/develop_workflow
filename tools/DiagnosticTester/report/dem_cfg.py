@@ -107,11 +107,13 @@ def _to_int(v: Any) -> int:
     if isinstance(v, int):
         return v
     s = str(v).strip()
-    return int(s, 16) if s.lower().startswith("0x") else int(s, 10)
+    if s.lower().startswith("0x"):
+        return int(s, 16)
+    return int(s, 16)
 
 
 def resolve_extdata_records(cfg: dict[str, Any] | None = None) -> dict[int, dict[str, Any]]:
-    """读取项目 yaml 的 dem.extdata_records（记录号 -> {length, fields}），缺省回退 J02 默认布局。"""
+    """读取项目 yaml 的 dem.extdata_records（十六进制记录号 -> {length, fields}），缺省回退 J02 默认布局。"""
     dem_cfg = (cfg or {}).get("dem") or {}
     raw = dem_cfg.get("extdata_records")
     if isinstance(raw, dict) and raw:
@@ -119,10 +121,7 @@ def resolve_extdata_records(cfg: dict[str, Any] | None = None) -> dict[int, dict
         for k, v in raw.items():
             if not isinstance(v, dict):
                 continue
-            try:
-                rec = _to_int(k)
-            except (TypeError, ValueError):
-                continue
+            rec = _to_int(k)
             fields = {str(n): int(o) for n, o in (v.get("fields") or {}).items()}
             out[rec] = {"length": int(v.get("length", 0)), "fields": fields}
         if out:

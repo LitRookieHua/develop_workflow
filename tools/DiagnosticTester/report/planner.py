@@ -228,9 +228,10 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
             add("0x10", "positive", "扩展会话切编程会话 10 02 并切回默认会话（末尾执行）",
                 "0x10 02 (Ext=Y)", "prog_session_check",
                 exec_order=920, params={"wait_ms": 3000})
+        app_seed_sub = "03" if any(s.sub == "03" for s in svc_by_sid.get("27", [])) else "01"
         add("0x10", "timing_persistence", "S3 会话超时校验（扩展+解锁后静默 5.5s 自动回默认会话并重新上锁）",
             "0x10 S3Server=5000ms", "s3_timeout_check",
-            params={"wait_ms": 5500, "has_f186": has_f186})
+            params={"wait_ms": 5500, "has_f186": has_f186, "seed_sub": app_seed_sub})
 
     # =========================================================================
     # 0x11 ECUReset
@@ -584,8 +585,10 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
                 {"name": "切回默认会话", "request": "1001", "expect": "5001", "is_check": False},
             ]})
         pos_subs = disable_subs28 + (["00"] if "00" in subs_28 else [])
-        add("0x28", "positive", "扩展会话 " + " / ".join(f"28 {s} 01" for s in pos_subs[:-1] if s != "00")
-            + " 与 28 00 01 恢复",
+        pos_title = "扩展会话 " + " / ".join(f"28 {s} 01" for s in disable_subs28)
+        if "00" in subs_28:
+            pos_title += " 与 28 00 01 恢复"
+        add("0x28", "positive", pos_title,
             "0x28 " + "/".join(pos_subs), "service_28_comm_ctrl",
             params={"subs": pos_subs})
 
@@ -717,14 +720,31 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
                 {"name": "短包 31 01 02 -> NRC 0x13", "request": "310102", "expect": "7F3113"},
                 {"name": "切回默认会话", "request": "1001", "expect": "5001", "is_check": False},
             ]})
-        add("0x31", "nrc", "NRC 0x12：不支持的子功能 (31 7F 02 03 -> 7F 31 12)",
+        nrc12_rid_spec = (
+            next((r for r in q.rids if r.ext_sess and r.locked), None)
+            or next((r for r in q.rids if r.ext_sess), None)
+        )
+        nrc12_rid = nrc12_rid_spec.rid if nrc12_rid_spec else "0203"
+        nrc12_rid_sp = f"{nrc12_rid[:2]} {nrc12_rid[2:]}"
+        nrc12_steps: list[dict[str, Any]] = [
+            {"name": "切扩展会话", "request": "1003", "expect": "5003", "is_check": False},
+        ]
+        if nrc12_rid_spec and not nrc12_rid_spec.locked:
+            if nrc12_rid_spec.app_unlocked:
+                nrc12_steps.append({"name": "App 级解锁", "security_access": "app", "is_check": False})
+            elif nrc12_rid_spec.imotion_unlocked:
+                nrc12_steps.append({"name": "Develop 级解锁", "security_access": "develop", "is_check": False})
+        nrc12_steps.extend([
+            {"name": f"发 31 7F {nrc12_rid_sp} -> NRC 0x12", "request": f"317F{nrc12_rid}", "expect": "7F3112"},
+            {"name": "切回默认会话", "request": "1001", "expect": "5001", "is_check": False},
+        ])
+        add("0x31", "nrc", f"NRC 0x12：不支持的子功能 (31 7F {nrc12_rid_sp} -> 7F 31 12)",
             "0x31 NRC 12", "raw_steps",
-            params={"steps": [
-                {"name": "切扩展会话", "request": "1003", "expect": "5003", "is_check": False},
-                {"name": "发 31 7F 02 03 -> NRC 0x12", "request": "317F0203", "expect": "7F3112"},
-                {"name": "切回默认会话", "request": "1001", "expect": "5001", "is_check": False},
-            ]})
-        zero_req_rid = next((r for r in q.rids if r.req_size == 0 and r.control_type == "01"), None)
+            params={"steps": nrc12_steps})
+        zero_req_rid = next(
+            (r for r in q.rids if r.ext_sess and r.req_size == 0 and r.control_type == "01"),
+            next((r for r in q.rids if r.req_size == 0 and r.control_type == "01"), None),
+        )
         if zero_req_rid:
             add("0x31", "nrc", f"NRC 0x13（总长度）：长包 31 01 {zero_req_rid.rid} 00 -> 7F 31 13",
                 f"0x31 NRC 13 (TotalLen, RID 0x{zero_req_rid.rid})", "raw_steps",
@@ -765,6 +785,7 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
         seen_rids: set[str] = set()
         for r in q.rids:
             is_calib = any(k in r.name.lower() for k in _CALIBRATION_KEYWORDS)
+            is_prog_only = bool(r.prog_sess and not r.ext_sess)
             # Request Data 是内部事件 ID/标识符时，工具无法合成合法值（如 ID=0 按需求回 0x31），
             # 相应解锁/正向用例默认关闭，待提供有效参数后再启用
             req_lc = (r.req_data or "").lower()
@@ -775,7 +796,17 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
                     f"RID 0x{r.rid} (Def=N)", "rid_default_rejected",
                     params={"rid": r.rid, "control_type": r.control_type,
                             "req_size": r.req_size, "name": r.name})
-                if not r.locked:
+                if is_prog_only:
+                    add("0x31", "nrc", f"NRC 0x31：编程专用 RID 0x{r.rid} {r.name} 扩展会话拒绝 (7F 31 31)",
+                        f"RID 0x{r.rid} (Ext=N, Prog=Y)", "raw_steps",
+                        params={"steps": [
+                            {"name": "切扩展会话", "request": "1003", "expect": "5003", "is_check": False},
+                            {"name": f"扩展会话执行编程专用 RID 0x{r.rid} -> NRC 0x31",
+                             "request": f"31{r.control_type}{r.rid}{'00' * r.req_size}",
+                             "expect": "7F3131"},
+                            {"name": "切回默认会话", "request": "1001", "expect": "5001", "is_check": False},
+                        ]})
+                elif not r.locked:
                     add("0x31", "nrc", f"NRC 0x33：RID 0x{r.rid} {r.name} 扩展会话未解锁拒绝 (7F 31 33)",
                         f"RID 0x{r.rid} (Locked=N)", "raw_steps",
                         enabled=not needs_internal_id,
@@ -793,8 +824,12 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
                     unlock_lvl = "app"
                 elif r.imotion_unlocked:
                     unlock_lvl = "develop"
-            exec_enabled = (not is_calib) and (not needs_internal_id)
-            if is_calib:
+                elif r.boot_unlocked:
+                    unlock_lvl = "boot"
+            exec_enabled = (not is_calib) and (not needs_internal_id) and (not is_prog_only)
+            if is_prog_only:
+                exec_skip = "编程会话专用例程 (Bootloader + Boot 级解锁)，常规 App DCM 报告默认跳过"
+            elif is_calib:
                 exec_skip = "涉及摄像头硬件标定动作，默认关闭；台架需测标定时可开启"
             elif needs_internal_id:
                 exec_skip = "Request Data 为内部事件 ID，全 0 属非法参数（按需求回 0x31）；需提供有效 ID 后启用"
