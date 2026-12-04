@@ -10,6 +10,30 @@ diagnostic:
   response_id: 0x713
   functional_id: 0x7DF
 
+# NRC 0x22 车速条件（GetVehicleSpeed > 3 km/h）激励：BS_328h @0x328
+# 信号来自 DBC_SysDesc：VEH_SPEED_S_PR 47|16@0+ scale 1/128 km/h；
+# MCU Com 解包高字节在 byte5、低字节在 byte6；0xFFFF 视为 SNA(0)
+can_sim:
+  speed:
+    name: "RX · BS_328h (0x328) 车速"
+    can_id: 0x328
+    period_ms: 20
+    length: 8
+    signals:
+      - name: VEH_SPEED_S_PR
+        role: speed
+        start_bit: 47
+        length: 16
+        byte_order: motorola
+        factor: 0.0078125
+        min: 0
+        max: 511.98
+      - name: SPEED_S_PR_MCTR
+        role: counter
+        start_bit: 39
+        length: 4
+        byte_order: motorola
+
 timing:
   # 实测 19 02 0F 的 pending 到达需 ~63ms，P2=50 会与其竞态误判超时
   p2_ms: 200
@@ -35,3 +59,68 @@ security:
                    0x616277ff, 0x8cd16b85, 0x79b09727, 0x7198b307,
                    0x7dd79183, 0x2f7f1b17, 0x0eb2ff43, 0x6c6b262d,
                    0x4efe3885, 0xd028eabd, 0x0ae30f11, 0x3eea5c0d]
+
+# DEM 报告：RX 扩展数据记录 / 快照 DID / 快照激励定义（dem_cfg 数据驱动解析）
+# 依据 RX Dem_Cfg_EnvExtendedDataRec.h、Dem_Cfg_EnvDid.h、Dem_Cfg_EnvDataElement_DataSize.h
+# 与 evm_cfg_freezeframe_data.cpp（0x0601 里程、0x15A2 系统运行时间）
+dem:
+  # 19 06 扩展数据记录：记录号 -> {length, fields{字段名: 字节偏移}}
+  # RX 仅配置 Record 0x01 = [Occurrence(0), Ageing(1), Aged(2)]（3B）
+  extdata_records:
+    "01":
+      length: 3
+      fields: { occurrence: 0, aging: 1, aged: 2 }
+
+  # 19 04 冻结帧 DID 规格（FreezeFrame TypeA 顺序：0x15A0 -> 0x0601 -> 0x15A2）
+  # fields 中 role 决定期望值来源：odo_scale=常量、odo_upper/odo_lower=里程原始值 0.1km，
+  # runtime_upper/runtime_lower=引擎运行秒数（0x34E METER_OUT_09）
+  snapshot_dids:
+    "15A0":
+      name: 事件优先级
+      length: 1
+    "0601":
+      name: 里程
+      length: 6
+      fields:
+        - { role: odo_scale, offset: 0, length: 1, value: 1 }
+        - { role: odo_upper, offset: 1, length: 1 }
+        - { role: odo_lower, offset: 2, length: 2 }
+    "15A2":
+      name: 环境数据
+      length: 20
+      fields:
+        - { role: runtime_upper, offset: 7, length: 1 }
+        - { role: runtime_lower, offset: 8, length: 2 }
+
+  # 快照激励：RX 里程来源 CAN0 0x154 METER_OUT_03，引擎运行时间来源 CAN0 0x34E METER_OUT_09
+  # 0x34E E2E：CRC8-H1D(dataId=0x34E, init=0x77, crc@byte7)，滚动计数 byte6 低 4 位，每帧 +1
+  snapshot_inject:
+    repeat: 4          # 每个场景每报文连发帧数（覆盖 ECU 接收周期）
+    gap_ms: 40         # 每轮帧间隔
+    messages:
+      - name: METER_OUT_03
+        can_id: 0x154
+        period_ms: 100
+        length: 8
+        is_fd: true
+        signals:
+          - { name: ODO_SCALE, role: odo_scale, start_bit: 20, length: 1, byte_order: motorola, value: 1 }
+          - { name: ODO, role: odo, start_bit: 47, length: 24, byte_order: motorola, factor: 0.1 }
+      - name: METER_OUT_09
+        can_id: 0x34E
+        period_ms: 500
+        length: 8
+        is_fd: true
+        e2e: { type: crc8_h1d, data_id: 0x34E, init: 0x77, crc_index: 7, counter_offset: 6, counter_mask: 0x0F, counter_start: 1 }
+        signals:
+          - { name: MTR_ENG_On_Time_QF, role: static, value: 1, start_bit: 39, length: 1, byte_order: motorola }
+          - { name: MTR_ENG_On_Time_Hour, role: eng_hour, start_bit: 36, length: 5, byte_order: motorola }
+          - { name: MTR_ENG_On_Time_Minute, role: eng_minute, start_bit: 47, length: 6, byte_order: motorola }
+          - { name: MTR_ENG_On_Time_Second, role: eng_second, start_bit: 41, length: 6, byte_order: motorola }
+    scenarios:
+      - name: "场景1：里程 74565 km / 引擎运行 10:20:30"
+        odo_km: 74565.0
+        engine_on: "10:20:30"
+      - name: "场景2：里程 344865 km / 引擎运行 14:35:45"
+        odo_km: 344865.0
+        engine_on: "14:35:45"

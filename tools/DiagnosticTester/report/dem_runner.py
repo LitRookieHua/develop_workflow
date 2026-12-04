@@ -26,10 +26,102 @@ from .dem_cfg import (
     _parse_19_04_snapshot,
     _parse_19_06_extdata,
     _parse_19_dtcs,
+    compute_expected_snapshot_fields,
+    crc8_h1d,
+    parse_hms,
+    resolve_extdata_records,
+    resolve_field_record,
     resolve_snapshot_did_spec,
+    resolve_snapshot_dids,
 )
 from .renderer import render_reports
 from .runner import _ECU_INFO_DIDS, _new_run_subdir
+
+
+def _scenario_label(scenario: dict[str, Any]) -> str:
+    name = scenario.get("name")
+    if name:
+        return str(name)
+    return f"里程 {scenario.get('odo_km')} km / 引擎运行 {scenario.get('engine_on')}"
+
+
+def _signal_values(msg_cfg: dict[str, Any], scenario: dict[str, Any]) -> dict[str, float]:
+    h, m, s = parse_hms(scenario.get("engine_on", "0:0:0"))
+    odo_km = float(scenario.get("odo_km", 0.0))
+    vals: dict[str, float] = {}
+    for sig in msg_cfg.get("signals") or []:
+        name = str(sig["name"])
+        role = str(sig.get("role", ""))
+        if role == "odo":
+            vals[name] = odo_km
+        elif role == "eng_hour":
+            vals[name] = float(h)
+        elif role == "eng_minute":
+            vals[name] = float(m)
+        elif role == "eng_second":
+            vals[name] = float(s)
+        elif role in ("static", "odo_scale"):
+            vals[name] = float(sig.get("value", sig.get("default", 0.0)))
+        else:
+            vals[name] = float(sig.get("default", 0.0))
+    return vals
+
+
+def _apply_crc8_h1d(frame: CanFrame, e2e_cfg: dict[str, Any], counters: dict[int, int]) -> CanFrame:
+    cid = frame.can_id
+    mask = int(e2e_cfg.get("counter_mask", 0x0F))
+    cnt = counters.get(cid, int(e2e_cfg.get("counter_start", 1))) & mask
+    buf = bytearray(frame.data)
+    off = int(e2e_cfg.get("counter_offset", 6))
+    buf[off] = (buf[off] & (~mask & 0xFF)) | (cnt & mask)
+    crc_idx = int(e2e_cfg.get("crc_index", 7))
+    buf[crc_idx] = crc8_h1d(buf, int(e2e_cfg.get("data_id", cid)),
+                            init=int(e2e_cfg.get("init", 0x77)), crc_index=crc_idx)
+    counters[cid] = (cnt + 1) & mask
+    return CanFrame(
+        can_id=frame.can_id, data=bytes(buf), is_fd=frame.is_fd,
+        bitrate_switch=frame.bitrate_switch, is_extended=frame.is_extended,
+    )
+
+
+def _build_inject_frames(
+    inject_spec: dict[str, Any],
+    scenario: dict[str, Any],
+    counters: dict[int, int],
+) -> list[CanFrame]:
+    """按 dem.snapshot_inject.messages 定义构造一轮快照激励帧（含可选 E2E）。"""
+    import can_sim as generic
+
+    frames: list[CanFrame] = []
+    for msg in inject_spec.get("messages") or []:
+        sigs = []
+        for s in msg.get("signals") or []:
+            sigs.append(generic.CanSimSignal(
+                name=str(s["name"]), label=str(s.get("label", s["name"])),
+                start_bit=int(s["start_bit"]), length=int(s["length"]),
+                byte_order=str(s.get("byte_order", "intel")),
+                factor=float(s.get("factor", 1.0)), offset=float(s.get("offset", 0.0)),
+                min_val=float(s.get("min", 0.0)), max_val=float(s.get("max", 0.0)),
+                default=float(s.get("default", 0.0)),
+            ))
+        raw_id = msg["can_id"]
+        can_id = int(raw_id, 0) if isinstance(raw_id, str) else int(raw_id)
+        gmsg = generic.CanSimMessage(
+            name=str(msg.get("name", f"inject_0x{can_id:X}")),
+            can_id=can_id,
+            length=int(msg.get("length", 8)),
+            cycle_ms=int(msg.get("period_ms", 10)),
+            is_fd=bool(msg.get("is_fd", True)),
+            bitrate_switch=bool(msg.get("bitrate_switch", msg.get("is_fd", True))),
+            is_extended=bool(msg.get("is_extended", can_id > 0x7FF)),
+            signals=tuple(sigs),
+        )
+        frame = generic.build_frame(gmsg, _signal_values(msg, scenario))
+        e2e = msg.get("e2e")
+        if isinstance(e2e, dict) and str(e2e.get("type", "")).lower() == "crc8_h1d":
+            frame = _apply_crc8_h1d(frame, e2e, counters)
+        frames.append(frame)
+    return frames
 
 
 def run_dem_report(
@@ -53,7 +145,9 @@ def run_dem_report(
     can_cfg = cfg["can"]
     levels = cfg["security_levels"]
     dem_cfg = cfg.get("dem") or {}
+    snap_dids = resolve_snapshot_dids(cfg)
     snap_did_spec = resolve_snapshot_did_spec(cfg)
+    ext_records = resolve_extdata_records(cfg)
     can_odo_id = int(dem_cfg.get("can_odo_id", 0x6B2))
     can_time_id = int(dem_cfg.get("can_time_id", 0x630))
 
@@ -309,93 +403,146 @@ def run_dem_report(
                             req_f = f"31012A81{ev_id:04X}01"
                             req_p = f"31012A81{ev_id:04X}00"
                             req_s4 = f"1904{dtc_code}FF"
+                            inject_spec = dem_cfg.get("snapshot_inject") or {}
 
-                            def _inject_snap_can(km_val: int, dt_tuple: tuple[int, int, int, int, int, int]) -> tuple[str, str]:
-                                f_odo, exp_odo = _build_j02_diagnose01(km_val)
-                                f_ti, exp_ti = _build_j02_bdu_tiinfo(*dt_tuple)
-                                for _ in range(3):
-                                    fr1 = CanFrame(can_id=can_odo_id, data=f_odo, is_fd=can_cfg["fd"], bitrate_switch=can_cfg["fd"])
-                                    fr2 = CanFrame(can_id=can_time_id, data=f_ti, is_fd=can_cfg["fd"], bitrate_switch=can_cfg["fd"])
-                                    driver.send(fr1)
-                                    driver.send(fr2)
-                                    rec.frame(fr1, "TX")
-                                    rec.frame(fr2, "TX")
-                                    time.sleep(0.03)
-                                return exp_odo, exp_ti
+                            if inject_spec.get("scenarios") and inject_spec.get("messages"):
+                                scenarios = inject_spec["scenarios"]
+                                repeat = max(1, int(inject_spec.get("repeat", 4)))
+                                gap_ms = max(1, int(inject_spec.get("gap_ms", 40)))
+                                counters: dict[int, int] = {}
+                                observations: list[tuple[dict[str, Any], bool, dict[str, str], dict[str, list[tuple[int, str, str]]]]] = []
+                                for idx, scen in enumerate(scenarios, start=1):
+                                    if idx > 1:
+                                        tx(uds, rec, f"场景{idx - 1}恢复 PASSED", req_p)
+                                    tx(uds, rec, f"场景{idx}清故障", "14FFFFFF")
+                                    time.sleep(0.05)
+                                    for _ in range(repeat):
+                                        for fr in _build_inject_frames(inject_spec, scen, counters):
+                                            driver.send(fr)
+                                            rec.frame(fr, "TX")
+                                        time.sleep(gap_ms / 1000.0)
+                                    r_f = tx(uds, rec, f"[场景{idx}] 注入 Event {ev_id} FAILED", req_f)
+                                    rec_step(req_f, "71012A81", r_f)
+                                    time.sleep(0.1)
+                                    r_s = tx(uds, rec, f"[场景{idx}] 读快照 19 04 {dtc_code} FF", req_s4)
+                                    dids = _parse_19_04_snapshot(r_s.response, snap_did_spec)["dids"]
+                                    exp_fields = compute_expected_snapshot_fields(snap_dids, scen)
+                                    rec_step(req_s4, f"5904{dtc_code} ({_scenario_label(scen)})", r_s)
+                                    observations.append((scen, r_s.ok, dids, exp_fields))
+                                tx(uds, rec, "恢复 PASSED", req_p)
+                                tx(uds, rec, "清故障", "14FFFFFF")
 
-                            # 场景 1：模拟快照数据 1 (里程=74565 km, 时间=2026-12-03 10:20:30)
-                            tx(uds, rec, "场景1清故障", "14FFFFFF")
-                            time.sleep(0.05)
-                            exp_odo1, exp_ti1 = _inject_snap_can(0x012345, (2026, 12, 3, 10, 20, 30))
-                            r_f1 = tx(uds, rec, f"[场景1] 注入 Event {ev_id} FAILED", req_f)
-                            rec_step(req_f, "71012A81 (场景1造故障)", r_f1)
-                            time.sleep(0.1)
-                            r1 = tx(uds, rec, f"[场景1] 读快照 19 04 {dtc_code} FF", req_s4)
-                            rec_step(req_s4, f"5904{dtc_code} (2B52={exp_odo1},2B53={exp_ti1})", r1)
-                            dids1 = _parse_19_04_snapshot(r1.response, snap_did_spec)["dids"]
-
-                            # 场景 2：清故障后模拟快照数据 2 (里程=344865 km, 时间=2027-06-15 14:35:45)
-                            tx(uds, rec, "恢复 PASSED", req_p)
-                            tx(uds, rec, "场景2清故障", "14FFFFFF")
-                            time.sleep(0.05)
-                            exp_odo2, exp_ti2 = _inject_snap_can(0x054321, (2027, 6, 15, 14, 35, 45))
-                            r_f2 = tx(uds, rec, f"[场景2] 注入 Event {ev_id} FAILED", req_f)
-                            rec_step(req_f, "71012A81 (场景2造故障)", r_f2)
-                            time.sleep(0.1)
-                            r2 = tx(uds, rec, f"[场景2] 读快照 19 04 {dtc_code} FF", req_s4)
-                            rec_step(req_s4, f"5904{dtc_code} (2B52={exp_odo2},2B53={exp_ti2})", r2)
-                            dids2 = _parse_19_04_snapshot(r2.response, snap_did_spec)["dids"]
-
-                            tx(uds, rec, "恢复 PASSED", req_p)
-                            tx(uds, rec, "清故障", "14FFFFFF")
-
-                            ok1 = (
-                                r1.ok
-                                and all(d in dids1 for d in snap_did_spec)
-                                and dids1.get("2B52") == exp_odo1
-                                and dids1.get("2B53") == exp_ti1
-                            )
-                            ok2 = (
-                                r2.ok
-                                and all(d in dids2 for d in snap_did_spec)
-                                and dids2.get("2B52") == exp_odo2
-                                and dids2.get("2B53") == exp_ti2
-                            )
-                            if not (ok1 and ok2):
-                                verdict = "FAIL"
-                                note = (
-                                    f"双场景快照不匹配: "
-                                    f"S1(2B52={dids1.get('2B52')}/exp={exp_odo1}, 2B53={dids1.get('2B53')}/exp={exp_ti1}); "
-                                    f"S2(2B52={dids2.get('2B52')}/exp={exp_odo2}, 2B53={dids2.get('2B53')}/exp={exp_ti2})"
-                                )
+                                failures: list[str] = []
+                                summary: list[str] = []
+                                for scen, rok, dids, exp_fields in observations:
+                                    label = _scenario_label(scen)
+                                    if not rok:
+                                        failures.append(f"{label}: 19 04 无响应")
+                                    missing = [d for d in snap_dids if d not in dids]
+                                    if missing:
+                                        failures.append(f"{label}: 缺 DID {missing}")
+                                    for did, checks in exp_fields.items():
+                                        val = dids.get(did, "")
+                                        for off, exp_hex, role in checks:
+                                            act = val[off * 2:off * 2 + len(exp_hex)]
+                                            if act != exp_hex:
+                                                failures.append(f"{label}: {did}.{role}={act or 'NA'}(期望 {exp_hex})")
+                                    summary.append(label + " → " + ", ".join(f"{d}={dids.get(d, 'NA')}" for d in snap_dids))
+                                if failures:
+                                    verdict = "FAIL"
+                                    note = "快照字段不匹配: " + "; ".join(failures)
+                                else:
+                                    note = "双场景快照字段精准匹配: " + " | ".join(summary)
                             else:
-                                note = (
-                                    f"双场景快照精准匹配: "
-                                    f"S1(2B50={dids1['2B50']}, 2B52={dids1['2B52']}, 2B53={dids1['2B53']}) → "
-                                    f"S2(2B50={dids2['2B50']}, 2B52={dids2['2B52']}, 2B53={dids2['2B53']})"
+                                # 旧 J02 专用激励路径（配置未提供 dem.snapshot_inject 时）
+
+                                def _inject_snap_can(km_val: int, dt_tuple: tuple[int, int, int, int, int, int]) -> tuple[str, str]:
+                                    f_odo, exp_odo = _build_j02_diagnose01(km_val)
+                                    f_ti, exp_ti = _build_j02_bdu_tiinfo(*dt_tuple)
+                                    for _ in range(3):
+                                        fr1 = CanFrame(can_id=can_odo_id, data=f_odo, is_fd=can_cfg["fd"], bitrate_switch=can_cfg["fd"])
+                                        fr2 = CanFrame(can_id=can_time_id, data=f_ti, is_fd=can_cfg["fd"], bitrate_switch=can_cfg["fd"])
+                                        driver.send(fr1)
+                                        driver.send(fr2)
+                                        rec.frame(fr1, "TX")
+                                        rec.frame(fr2, "TX")
+                                        time.sleep(0.03)
+                                    return exp_odo, exp_ti
+
+                                # 场景 1：模拟快照数据 1 (里程=74565 km, 时间=2026-12-03 10:20:30)
+                                tx(uds, rec, "场景1清故障", "14FFFFFF")
+                                time.sleep(0.05)
+                                exp_odo1, exp_ti1 = _inject_snap_can(0x012345, (2026, 12, 3, 10, 20, 30))
+                                r_f1 = tx(uds, rec, f"[场景1] 注入 Event {ev_id} FAILED", req_f)
+                                rec_step(req_f, "71012A81 (场景1造故障)", r_f1)
+                                time.sleep(0.1)
+                                r1 = tx(uds, rec, f"[场景1] 读快照 19 04 {dtc_code} FF", req_s4)
+                                rec_step(req_s4, f"5904{dtc_code} (2B52={exp_odo1},2B53={exp_ti1})", r1)
+                                dids1 = _parse_19_04_snapshot(r1.response, snap_did_spec)["dids"]
+
+                                # 场景 2：清故障后模拟快照数据 2 (里程=344865 km, 时间=2027-06-15 14:35:45)
+                                tx(uds, rec, "恢复 PASSED", req_p)
+                                tx(uds, rec, "场景2清故障", "14FFFFFF")
+                                time.sleep(0.05)
+                                exp_odo2, exp_ti2 = _inject_snap_can(0x054321, (2027, 6, 15, 14, 35, 45))
+                                r_f2 = tx(uds, rec, f"[场景2] 注入 Event {ev_id} FAILED", req_f)
+                                rec_step(req_f, "71012A81 (场景2造故障)", r_f2)
+                                time.sleep(0.1)
+                                r2 = tx(uds, rec, f"[场景2] 读快照 19 04 {dtc_code} FF", req_s4)
+                                rec_step(req_s4, f"5904{dtc_code} (2B52={exp_odo2},2B53={exp_ti2})", r2)
+                                dids2 = _parse_19_04_snapshot(r2.response, snap_did_spec)["dids"]
+
+                                tx(uds, rec, "恢复 PASSED", req_p)
+                                tx(uds, rec, "清故障", "14FFFFFF")
+
+                                ok1 = (
+                                    r1.ok
+                                    and all(d in dids1 for d in snap_did_spec)
+                                    and dids1.get("2B52") == exp_odo1
+                                    and dids1.get("2B53") == exp_ti1
                                 )
+                                ok2 = (
+                                    r2.ok
+                                    and all(d in dids2 for d in snap_did_spec)
+                                    and dids2.get("2B52") == exp_odo2
+                                    and dids2.get("2B53") == exp_ti2
+                                )
+                                if not (ok1 and ok2):
+                                    verdict = "FAIL"
+                                    note = (
+                                        f"双场景快照不匹配: "
+                                        f"S1(2B52={dids1.get('2B52')}/exp={exp_odo1}, 2B53={dids1.get('2B53')}/exp={exp_ti1}); "
+                                        f"S2(2B52={dids2.get('2B52')}/exp={exp_odo2}, 2B53={dids2.get('2B53')}/exp={exp_ti2})"
+                                    )
+                                else:
+                                    note = (
+                                        f"双场景快照精准匹配: "
+                                        f"S1(2B50={dids1['2B50']}, 2B52={dids1['2B52']}, 2B53={dids1['2B53']}) → "
+                                        f"S2(2B50={dids2['2B50']}, 2B52={dids2['2B52']}, 2B53={dids2['2B53']})"
+                                    )
 
                         elif kind == "extdata_19_06":
                             ev_id, dtc_code = int(p["event_id"]), p["dtc_code"]
+                            occ_rec = resolve_field_record(ext_records, "occurrence") or 1
+                            ag_rec = resolve_field_record(ext_records, "aging") or 2
                             tx(uds, rec, "清故障", "14FFFFFF")
                             time.sleep(0.05)
                             req_f = f"31012A81{ev_id:04X}01"
                             req_p = f"31012A81{ev_id:04X}00"
-                            req_r1 = f"1906{dtc_code}01"
-                            req_r2 = f"1906{dtc_code}02"
+                            req_r1 = f"1906{dtc_code}{occ_rec:02X}"
                             r_f1 = tx(uds, rec, "第 1 次注入 FAILED", req_f)
                             rec_step(req_f, "71012A81", r_f1)
                             time.sleep(0.08)
-                            r1 = tx(uds, rec, f"读 Rec01 验 Occ=1 ({req_r1})", req_r1)
+                            r1 = tx(uds, rec, f"读 Rec{occ_rec:02X} 验 Occ=1 ({req_r1})", req_r1)
                             rec_step(req_r1, f"5906{dtc_code} (Occ=01)", r1)
-                            p1 = _parse_19_06_extdata(r1.response)
+                            p1 = _parse_19_06_extdata(r1.response, ext_records)
 
                             r_dup = tx(uds, rec, "未恢复态重复注入 FAILED", req_f)
                             rec_step(req_f, "71012A81", r_dup)
                             time.sleep(0.05)
-                            r_d1 = tx(uds, rec, "读 Rec01 验重复 FAILED 仍 Occ=1", req_r1)
+                            r_d1 = tx(uds, rec, f"读 Rec{occ_rec:02X} 验重复 FAILED 仍 Occ=1", req_r1)
                             rec_step(req_r1, f"5906{dtc_code} (Occ=01)", r_d1)
-                            pd = _parse_19_06_extdata(r_d1.response)
+                            pd = _parse_19_06_extdata(r_d1.response, ext_records)
 
                             r_p1 = tx(uds, rec, "恢复 PASSED", req_p)
                             rec_step(req_p, "71012A81", r_p1)
@@ -403,31 +550,44 @@ def run_dem_report(
                             r_f2 = tx(uds, rec, "第 2 次注入 FAILED (复发)", req_f)
                             rec_step(req_f, "71012A81", r_f2)
                             time.sleep(0.08)
-                            r2 = tx(uds, rec, "读 Rec01 验复发 Occ=2", req_r1)
+                            r2 = tx(uds, rec, f"读 Rec{occ_rec:02X} 验复发 Occ=2", req_r1)
                             rec_step(req_r1, f"5906{dtc_code} (Occ=02)", r2)
-                            p2 = _parse_19_06_extdata(r2.response)
+                            p2 = _parse_19_06_extdata(r2.response, ext_records)
 
-                            r_ag = tx(uds, rec, f"读 Rec02 验 Aging 结构 ({req_r2})", req_r2)
-                            rec_step(req_r2, f"5906{dtc_code}02 (8B)", r_ag)
-                            pag = _parse_19_06_extdata(r_ag.response)
+                            r_ag_ok = r2.ok
+                            if ag_rec == occ_rec:
+                                aging_val = p2["aging"]
+                            else:
+                                req_r2 = f"1906{dtc_code}{ag_rec:02X}"
+                                r_ag = tx(uds, rec, f"读 Rec{ag_rec:02X} 验 Aging 结构 ({req_r2})", req_r2)
+                                rec_step(req_r2, f"5906{dtc_code}{ag_rec:02X}", r_ag)
+                                pag = _parse_19_06_extdata(r_ag.response, ext_records)
+                                aging_val = pag["aging"]
+                                r_ag_ok = r_ag.ok
 
                             tx(uds, rec, "恢复 PASSED", req_p)
                             tx(uds, rec, "清故障", "14FFFFFF")
                             ok_occ = (p1["occurrence"] == 1 and pd["occurrence"] == 1 and p2["occurrence"] == 2)
-                            ok_ag = (pag["aging"] is not None)
-                            if not (r1.ok and r_d1.ok and r2.ok and r_ag.ok and ok_occ and ok_ag):
+                            ok_ag = (aging_val is not None)
+                            prio = p2.get("priority")
+                            prio_txt = f", Priority=0x{prio:02X}" if prio is not None else ""
+                            if not (r1.ok and r_d1.ok and p1["occurrence"] is not None
+                                    and r2.ok and r_ag_ok and ok_occ and ok_ag):
                                 verdict = "FAIL"
-                                note = f"扩展数据异常: Occ={p1['occurrence']}->{pd['occurrence']}->{p2['occurrence']}, Aging={pag['aging']}"
+                                note = (f"扩展数据异常: Occ={p1['occurrence']}->{pd['occurrence']}->{p2['occurrence']}, "
+                                        f"Aging={aging_val} (Rec{ag_rec:02X})")
                             else:
-                                note = f"Occurrence 精准递增 (1→重复仍1→复发2), Priority=0x{p2['priority']:02X}, Aging={pag['aging']}"
+                                note = (f"Occurrence 精准递增 (1→重复仍1→复发2){prio_txt}, "
+                                        f"Aging={aging_val} (Rec{ag_rec:02X})")
 
                         elif kind == "aging_reset_cycle":
                             ev_id, dtc_code = int(p["event_id"]), p["dtc_code"]
                             aging_thr = int(p.get("aging_threshold", 40))
                             min_wait_s = max(0.8, float(p.get("wait_ms", 1500)) / 1000.0)
+                            ag_rec = resolve_field_record(ext_records, "aging") or 2
                             req_f = f"31012A81{ev_id:04X}01"
                             req_p = f"31012A81{ev_id:04X}00"
-                            req_r2 = f"1906{dtc_code}02"
+                            req_r2 = f"1906{dtc_code}{ag_rec:02X}"
                             unlock_lvl = levels.get("develop") or levels.get("app")
                             need_pass_in_cycle = False
 
@@ -439,9 +599,9 @@ def run_dem_report(
                             r_p = tx(uds, rec, f"恢复 Event {ev_id} PASSED", req_p)
                             rec_step(req_p, "71012A81", r_p)
                             time.sleep(0.1)
-                            r_a0 = tx(uds, rec, f"复位前读 Rec02 初始 Aging ({req_r2})", req_r2)
-                            rec_step(req_r2, f"5906{dtc_code}02", r_a0)
-                            a0 = _parse_19_06_extdata(r_a0.response)["aging"]
+                            r_a0 = tx(uds, rec, f"复位前读 Rec{ag_rec:02X} 初始 Aging ({req_r2})", req_r2)
+                            rec_step(req_r2, f"5906{dtc_code}{ag_rec:02X}", r_a0)
+                            a0 = _parse_19_06_extdata(r_a0.response, ext_records)["aging"]
 
                             r_exit = tx(uds, rec, "退出 Dem Debug Mode 准备循环复位", "2E2A8000")
                             rec_step("2E2A8000", "6E2A80", r_exit)
@@ -503,7 +663,7 @@ def run_dem_report(
                                 if st_now is None:
                                     req_ext_ff = f"1906{dtc_code}FF"
                                     r_aged_ext = tx(uds, rec, f"[Cyc {cyc}] Aged 清除后读 {req_ext_ff} 验扩展数据已清", req_ext_ff)
-                                    parsed_aged_ext = _parse_19_06_extdata(r_aged_ext.response)
+                                    parsed_aged_ext = _parse_19_06_extdata(r_aged_ext.response, ext_records)
                                     aged_ext_resp_hex = r_aged_ext.response.hex().upper() if r_aged_ext.response else "(timeout)"
                                     aged_ext_cleared = (
                                         r_aged_ext.ok
@@ -514,7 +674,7 @@ def run_dem_report(
                                         l_cyc, l_rst, l_st, l_a, l_val = last_alive_snap
                                         rec_step("1101", f"5101 (第{l_cyc}次复位)", l_rst)
                                         rec_step("190209", f"590209{dtc_code} (bit3=1)", l_st)
-                                        rec_step(req_r2, f"5906{dtc_code}02 (Aging={l_val})", l_a)
+                                        rec_step(req_r2, f"5906{dtc_code}{ag_rec:02X} (Aging={l_val})", l_a)
                                     rec_step("1101", f"5101 (第{cyc}次复位->Aged清除)", r_rst)
                                     rec_step("190209", "590209 (无DTC,已老化清除)", r_st)
                                     rec_step(req_ext_ff, f"5906{dtc_code} (无扩展数据,6B)", r_aged_ext)
@@ -523,8 +683,8 @@ def run_dem_report(
                                         fail_reason = f"第 {cyc} 次复位 DTC 已老化清除，但 19 06 仍残留扩展数据 ({aged_ext_resp_hex})"
                                     break
 
-                                r_ak = tx(uds, rec, f"[Cyc {cyc}] 读 Rec02 Aging", req_r2)
-                                ak = _parse_19_06_extdata(r_ak.response)["aging"]
+                                r_ak = tx(uds, rec, f"[Cyc {cyc}] 读 Rec{ag_rec:02X} Aging", req_r2)
+                                ak = _parse_19_06_extdata(r_ak.response, ext_records)["aging"]
                                 need_pass_in_cycle = bool(st_now & 0x40)
 
                                 if cyc == 1:
@@ -532,7 +692,7 @@ def run_dem_report(
                                     first_bit1_cleared = ((st_now & 0x08) != 0 and (st_now & 0x02) == 0)
                                     rec_step("1101", "5101 (第1次复位)", r_rst)
                                     rec_step("190209", f"590209{dtc_code} (bit3=1,bit1=0)", r_st)
-                                    rec_step(req_r2, f"5906{dtc_code}02 (Aging步进)", r_ak)
+                                    rec_step(req_r2, f"5906{dtc_code}{ag_rec:02X} (Aging步进)", r_ak)
                                     if not first_bit1_cleared:
                                         fail_reason = f"第 1 次 11 01 后 bit1 未清零或未持久 (st=0x{st_now:02X}, Aging={a0}->{ak})"
                                         break
@@ -543,12 +703,12 @@ def run_dem_report(
                                         if cyc >= 2 and ak <= prev_a:
                                             monotonic_ok = False
                                             fail_reason = f"第 {cyc} 次复位 Aging 未递增 ({prev_a}->{ak})"
-                                            rec_step(req_r2, f"5906{dtc_code}02 (Aging={prev_a + 1})", r_ak)
+                                            rec_step(req_r2, f"5906{dtc_code}{ag_rec:02X} (Aging={prev_a + 1})", r_ak)
                                             break
                                         if ak > prev_a + 1:
                                             monotonic_ok = False
                                             fail_reason = f"第 {cyc} 次复位 Aging 跳变异常 ({prev_a}->{ak})"
-                                            rec_step(req_r2, f"5906{dtc_code}02 (Aging={prev_a + 1})", r_ak)
+                                            rec_step(req_r2, f"5906{dtc_code}{ag_rec:02X} (Aging={prev_a + 1})", r_ak)
                                             break
                                     aging_trace.append(ak)
                                     last_alive_snap = (cyc, r_rst, r_st, r_ak, ak)

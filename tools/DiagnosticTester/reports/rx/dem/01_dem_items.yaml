@@ -1,0 +1,1353 @@
+meta:
+  project: RX
+  report_type: DEM
+  questionnaire_file: Dem + dtc_map.yaml
+  questionnaire_version: 76 DTCs / 6 ECs
+  dem_cfg_dir: \\10.0.12.42\yaohua\01_Src\02_Workspace_J6\src\mcu_app_j6\cpj_cmc\autosar\rx\BswRta\src\bsw\Dem
+  config_path: D:\Workspace\01_Projects\02_Src\11_AI\develop_workflow\tools\DiagnosticTester\configs\rx\rx_cx.yaml
+  created_at: '2026-12-04 16:58:39'
+  ec_count: 6
+  summary:
+    total: 91
+    enabled: 91
+    disabled: 0
+items:
+- id: DEM-001
+  module: dem_debug_gate
+  category: nrc
+  category_label: NRC
+  title: NRC 0x22：2A80=00 时发 31 01 2A81 与 2E 2A82 均返回 NRC 0x22
+  ref: 2A80 / 2A81 / 2A82
+  kind: debug_mode_gate
+  enabled: true
+  skip_reason: ''
+  params: {}
+- id: DEM-002
+  module: dem_debug_gate
+  category: positive
+  category_label: 正向
+  title: 开启 Dem Debug Mode (2E 2A80 01 -> 22 2A80 = 01) 并放开全部 EC
+  ref: 2E 2A80 / 2E 2A82
+  kind: debug_mode_enable
+  enabled: true
+  skip_reason: ''
+  params:
+    ec_count: 6
+- id: DEM-003
+  module: dem_ctrl_85
+  category: gating
+  category_label: 门控
+  title: 0x85 02 关 DTC 拦截 0x330009，0x85 01 开启后正常报出
+  ref: 0x85 02/01
+  kind: ctrl_85_gating
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '330009'
+    event_id: 82
+- id: DEM-004
+  module: dem_static
+  category: positive
+  category_label: 正向
+  title: 19 0A 支持 DTC 列表与 dtc_map.yaml (76 个) 1:1 对账
+  ref: 0x19 0A vs dtc_map.yaml
+  kind: static_19_0a
+  enabled: true
+  skip_reason: ''
+  params:
+    expected_dtcs:
+    - '330009'
+    - '330109'
+    - '516086'
+    - '516186'
+    - '516286'
+    - '516386'
+    - '516486'
+    - '516586'
+    - '574786'
+    - '577109'
+    - '577178'
+    - '577186'
+    - '577209'
+    - '577386'
+    - '579186'
+    - '579286'
+    - '579609'
+    - 579A86
+    - '614809'
+    - '614909'
+    - 614A86
+    - 614B86
+    - '627186'
+    - '627286'
+    - 627A86
+    - 627B86
+    - '650378'
+    - '650392'
+    - '650471'
+    - '658049'
+    - '658148'
+    - '658248'
+    - '658348'
+    - '658448'
+    - '658548'
+    - '658647'
+    - '658700'
+    - '658716'
+    - '658717'
+    - 65884B
+    - 65904B
+    - 65914B
+    - '659249'
+    - '659349'
+    - '659448'
+    - '659648'
+    - '659948'
+    - '660471'
+    - '660482'
+    - '660483'
+    - '660486'
+    - '660487'
+    - E14082
+    - E14083
+    - E14087
+    - E14182
+    - E14183
+    - E14187
+    - E14882
+    - E14883
+    - E14887
+    - E14A82
+    - E14A83
+    - E14A87
+    - E14B87
+    - E14E82
+    - E14E83
+    - E14E87
+    - E14F82
+    - E14F83
+    - E14F87
+    - E15682
+    - E15683
+    - E15687
+    - EA0788
+    - EA0888
+- id: DEM-005
+  module: dem_debounce
+  category: positive
+  category_label: 正向
+  title: Counter 去抖边界校验：DTC 0x330009 (阈值=10) 发 9 次 PREFAILED 不置位，第 10 次精准置位
+  ref: EventId=82 (min=-1, max=10)
+  kind: debounce_counter
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '330009'
+    event_id: 82
+    deb_min: -1
+    deb_max: 10
+- id: DEM-006
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x330009 (DemDTC_P330009_EMS_IimpError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=82 (DemEvent_EV_CANA_LIMP_HM_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '330009'
+    dtc_name: DemDTC_P330009_EMS_IimpError
+    event_id: 82
+    event_name: DemEvent_EV_CANA_LIMP_HM_INVALID
+- id: DEM-007
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x330109 (DemDTC_P330109_EMS_InvalidError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=31 (DemEvent_EV_CANA_ACCS_FAIL_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '330109'
+    dtc_name: DemDTC_P330109_EMS_InvalidError
+    event_id: 31
+    event_name: DemEvent_EV_CANA_ACCS_FAIL_INVALID
+- id: DEM-008
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x516086 (DemDTC_C116086_SET_FCM_Error) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=105 (DemEvent_EV_CANA_SET_FCM_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '516086'
+    dtc_name: DemDTC_C116086_SET_FCM_Error
+    event_id: 105
+    event_name: DemEvent_EV_CANA_SET_FCM_INVALID
+- id: DEM-009
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x516186 (DemDTC_C116186_SET_LDW_Fault) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=106 (DemEvent_EV_CANA_SET_LDW_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '516186'
+    dtc_name: DemDTC_C116186_SET_LDW_Fault
+    event_id: 106
+    event_name: DemEvent_EV_CANA_SET_LDW_INVALID
+- id: DEM-010
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x516286 (DemDTC_C116286_ACCS_SW_STATE_PR_Fault) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=39 (DemEvent_EV_CANA_ACCS_SW_STATE_PR_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '516286'
+    dtc_name: DemDTC_C116286_ACCS_SW_STATE_PR_Fault
+    event_id: 39
+    event_name: DemEvent_EV_CANA_ACCS_SW_STATE_PR_INVALID
+- id: DEM-011
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x516386 (DemDTC_C116386_SET_TSR_Speedsetting_Error) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=102 (DemEvent_EV_CANA_MTR_TSR_Speedsetting_RQ_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '516386'
+    dtc_name: DemDTC_C116386_SET_TSR_Speedsetting_Error
+    event_id: 102
+    event_name: DemEvent_EV_CANA_MTR_TSR_Speedsetting_RQ_INVALID
+- id: DEM-012
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x516486 (DemDTC_C116486_HL_SW_MODE_Fault) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=80 (DemEvent_EV_CANA_HL_SW_MODE_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '516486'
+    dtc_name: DemDTC_C116486_HL_SW_MODE_Fault
+    event_id: 80
+    event_name: DemEvent_EV_CANA_HL_SW_MODE_INVALID
+- id: DEM-013
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x516586 (DemDTC_C116586_SET_PVSN_DIST_Error) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=107 (DemEvent_EV_CANA_SET_PVSN_DIST_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '516586'
+    dtc_name: DemDTC_C116586_SET_PVSN_DIST_Error
+    event_id: 107
+    event_name: DemEvent_EV_CANA_SET_PVSN_DIST_INVALID
+- id: DEM-014
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x574786 (DemDTC_C174786_CVT_Fault) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=103 (DemEvent_EV_CANA_PRND_STAT_PR_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '574786'
+    dtc_name: DemDTC_C174786_CVT_Fault
+    event_id: 103
+    event_name: DemEvent_EV_CANA_PRND_STAT_PR_INVALID
+- id: DEM-015
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x577109 (DemDTC_C177109_EPS_SteeringFault) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=59 (DemEvent_EV_CANA_EPS_LatSteeringAgServiceST_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '577109'
+    dtc_name: DemDTC_C177109_EPS_SteeringFault
+    event_id: 59
+    event_name: DemEvent_EV_CANA_EPS_LatSteeringAgServiceST_INVALID
+- id: DEM-016
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x577178 (DemDTC_C177178_SAS_NotCalibrated) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=64 (DemEvent_EV_CANA_EPS_TAS_Calibrated_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '577178'
+    dtc_name: DemDTC_C177178_SAS_NotCalibrated
+    event_id: 64
+    event_name: DemEvent_EV_CANA_EPS_TAS_Calibrated_INVALID
+- id: DEM-017
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x577186 (DemDTC_C177186_EPS_TorqueFault) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=67 (DemEvent_EV_CANA_EPS_TorsionBarTorque_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '577186'
+    dtc_name: DemDTC_C177186_EPS_TorqueFault
+    event_id: 67
+    event_name: DemEvent_EV_CANA_EPS_TorsionBarTorque_INVALID
+- id: DEM-018
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x577209 (DemDTC_C177209_SAS_InvalidError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=65 (DemEvent_EV_CANA_EPS_TAS_Failure_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '577209'
+    dtc_name: DemDTC_C177209_SAS_InvalidError
+    event_id: 65
+    event_name: DemEvent_EV_CANA_EPS_TAS_Failure_INVALID
+- id: DEM-019
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x577386 (DemDTC_C177386_D_EPB_STAT_Fault) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=50 (DemEvent_EV_CANA_D_EPB_STAT_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '577386'
+    dtc_name: DemDTC_C177386_D_EPB_STAT_Fault
+    event_id: 50
+    event_name: DemEvent_EV_CANA_D_EPB_STAT_INVALID
+- id: DEM-020
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x579186 (DemDTC_C179186_VEH_SPEED_Fault) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=110 (DemEvent_EV_CANA_VEH_SPEED_S_PR_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '579186'
+    dtc_name: DemDTC_C179186_VEH_SPEED_Fault
+    event_id: 110
+    event_name: DemEvent_EV_CANA_VEH_SPEED_S_PR_INVALID
+- id: DEM-021
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x579286 (DemDTC_C179286_MBRE_ESP_PRT_Fault) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=84 (DemEvent_EV_CANA_MBRE_ESP_PRT_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '579286'
+    dtc_name: DemDTC_C179286_MBRE_ESP_PRT_Fault
+    event_id: 84
+    event_name: DemEvent_EV_CANA_MBRE_ESP_PRT_INVALID
+- id: DEM-022
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x579609 (DemDTC_C179609_SZS_Fault) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=109 (DemEvent_EV_CANA_SZS_INVALID1)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '579609'
+    dtc_name: DemDTC_C179609_SZS_Fault
+    event_id: 109
+    event_name: DemEvent_EV_CANA_SZS_INVALID1
+- id: DEM-023
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x579A86 (DemDTC_C179A86_BRK_SW_Fault) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=42 (DemEvent_EV_CANA_BRK_SW_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: 579A86
+    dtc_name: DemDTC_C179A86_BRK_SW_Fault
+    event_id: 42
+    event_name: DemEvent_EV_CANA_BRK_SW_INVALID
+- id: DEM-024
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x614809 (DemDTC_C214809_ESP_Fault) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=30 (DemEvent_EV_CANA_ACCS_FAIL_ASC_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '614809'
+    dtc_name: DemDTC_C214809_ESP_Fault
+    event_id: 30
+    event_name: DemEvent_EV_CANA_ACCS_FAIL_ASC_INVALID
+- id: DEM-025
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x614909 (DemDTC_C214909_SZS_Fault) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=108 (DemEvent_EV_CANA_SZS_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '614909'
+    dtc_name: DemDTC_C214909_SZS_Fault
+    event_id: 108
+    event_name: DemEvent_EV_CANA_SZS_INVALID
+- id: DEM-026
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x614A86 (DemDTC_C214A86_WIP_OP_Fault) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=111 (DemEvent_EV_CANA_WIP_OP_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: 614A86
+    dtc_name: DemDTC_C214A86_WIP_OP_Fault
+    event_id: 111
+    event_name: DemEvent_EV_CANA_WIP_OP_INVALID
+- id: DEM-027
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x614B86 (DemDTC_C214B86_SET_Seatbelt_Error) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=49 (DemEvent_EV_CANA_DRV_SBLT_DISP_PR_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: 614B86
+    dtc_name: DemDTC_C214B86_SET_Seatbelt_Error
+    event_id: 49
+    event_name: DemEvent_EV_CANA_DRV_SBLT_DISP_PR_INVALID
+- id: DEM-028
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x627186 (DemDTC_C227186_SAS_SteeringAngleSignalInvalid) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=63 (DemEvent_EV_CANA_EPS_SteerPinionAg_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '627186'
+    dtc_name: DemDTC_C227186_SAS_SteeringAngleSignalInvalid
+    event_id: 63
+    event_name: DemEvent_EV_CANA_EPS_SteerPinionAg_INVALID
+- id: DEM-029
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x627286 (DemDTC_C227286_SAS_SteeringAngleRateInvalid) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=62 (DemEvent_EV_CANA_EPS_SteerPinionAgRate_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '627286'
+    dtc_name: DemDTC_C227286_SAS_SteeringAngleRateInvalid
+    event_id: 62
+    event_name: DemEvent_EV_CANA_EPS_SteerPinionAgRate_INVALID
+- id: DEM-030
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x627A86 (DemDTC_C227A86_SAS_SteeringPinionAgInvalid) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=60 (DemEvent_EV_CANA_EPS_SteerPinionAgQF_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: 627A86
+    dtc_name: DemDTC_C227A86_SAS_SteeringPinionAgInvalid
+    event_id: 60
+    event_name: DemEvent_EV_CANA_EPS_SteerPinionAgQF_INVALID
+- id: DEM-031
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x627B86 (DemDTC_C227B86_SAS_SteeringPinionAgRateInvalid) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=61 (DemEvent_EV_CANA_EPS_SteerPinionAgRateQF_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: 627B86
+    dtc_name: DemDTC_C227B86_SAS_SteeringPinionAgRateInvalid
+    event_id: 61
+    event_name: DemEvent_EV_CANA_EPS_SteerPinionAgRateQF_INVALID
+- id: DEM-032
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x650378 (DemDTC_C250378_FWV_CalibParamOutRange) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=185 (DemEvent_HCTDTC_FLC_Wide_CalibParamOutRange)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '650378'
+    dtc_name: DemDTC_C250378_FWV_CalibParamOutRange
+    event_id: 185
+    event_name: DemEvent_HCTDTC_FLC_Wide_CalibParamOutRange
+- id: DEM-033
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x650392 (DemDTC_C250392_FWV_MissingCalibration) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=181 (DemEvent_HCTDTC_CalibMissing_Cam_Front120)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '650392'
+    dtc_name: DemDTC_C250392_FWV_MissingCalibration
+    event_id: 181
+    event_name: DemEvent_HCTDTC_CalibMissing_Cam_Front120
+- id: DEM-034
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x650471 (DemDTC_C250471_FWV_CamBlind) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=182 (DemEvent_HCTDTC_CamBlind_Cam_Front120)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '650471'
+    dtc_name: DemDTC_C250471_FWV_CamBlind
+    event_id: 182
+    event_name: DemEvent_HCTDTC_CamBlind_Cam_Front120
+- id: DEM-035
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x658049 (DemDTC_C258049_FWV_SystemPowerFault) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=550 (DemEvent_SENSOR_VOLTAGE_ID_Cam_Front120)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '658049'
+    dtc_name: DemDTC_C258049_FWV_SystemPowerFault
+    event_id: 550
+    event_name: DemEvent_SENSOR_VOLTAGE_ID_Cam_Front120
+- id: DEM-036
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x658148 (DemDTC_C258148_TimeSync_Error) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=573 (DemEvent_TimeSync_Error)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '658148'
+    dtc_name: DemDTC_C258148_TimeSync_Error
+    event_id: 573
+    event_name: DemEvent_TimeSync_Error
+- id: DEM-037
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x658248 (DemDTC_C258248_FileSystemCorrupted) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=176 (DemEvent_FileSystemCorrupted_APP)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '658248'
+    dtc_name: DemDTC_C258248_FileSystemCorrupted
+    event_id: 176
+    event_name: DemEvent_FileSystemCorrupted_APP
+- id: DEM-038
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x658348 (DemDTC_C258348_ASW_Error) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=15 (DemEvent_CPULoadHigh)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '658348'
+    dtc_name: DemDTC_C258348_ASW_Error
+    event_id: 15
+    event_name: DemEvent_CPULoadHigh
+- id: DEM-039
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x658448 (DemDTC_C258448_PerceptionFault) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=189 (DemEvent_HCTDTC_PerceptionFault)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '658448'
+    dtc_name: DemDTC_C258448_PerceptionFault
+    event_id: 189
+    event_name: DemEvent_HCTDTC_PerceptionFault
+- id: DEM-040
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x658548 (DemDTC_C258548_SafetyLibError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=380 (DemEvent_ModuleMain_Mapped_A520_Core_CF)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '658548'
+    dtc_name: DemDTC_C258548_SafetyLibError
+    event_id: 380
+    event_name: DemEvent_ModuleMain_Mapped_A520_Core_CF
+- id: DEM-041
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x658647 (DemDTC_C258647_Acore_Timeout) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=11 (DemEvent_Acore_Timeout)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '658647'
+    dtc_name: DemDTC_C258647_Acore_Timeout
+    event_id: 11
+    event_name: DemEvent_Acore_Timeout
+- id: DEM-042
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x658700 (DemDTC_C258700_CAMERA_ERROR) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=12 (DemEvent_CAMERA_INIT_ID_Cam_Front120)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '658700'
+    dtc_name: DemDTC_C258700_CAMERA_ERROR
+    event_id: 12
+    event_name: DemEvent_CAMERA_INIT_ID_Cam_Front120
+- id: DEM-043
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x658716 (DemDTC_C258716_ECU_UnderVoltageFault) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=578 (DemEvent_VOLTAGE_KL30_UNDER_LEVEL1)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '658716'
+    dtc_name: DemDTC_C258716_ECU_UnderVoltageFault
+    event_id: 578
+    event_name: DemEvent_VOLTAGE_KL30_UNDER_LEVEL1
+- id: DEM-044
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x658717 (DemDTC_C258717_ECU_OverVoltageFault) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=576 (DemEvent_VOLTAGE_KL30_OVER_LEVEL1)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '658717'
+    dtc_name: DemDTC_C258717_ECU_OverVoltageFault
+    event_id: 576
+    event_name: DemEvent_VOLTAGE_KL30_OVER_LEVEL1
+- id: DEM-045
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x65884B (DemDTC_C25884B_ECU_SOCTEMP_TOOHIGH) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=565 (DemEvent_TEMPERATURE_J6B_CMN_TS1_TOO_HIGH)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: 65884B
+    dtc_name: DemDTC_C25884B_ECU_SOCTEMP_TOOHIGH
+    event_id: 565
+    event_name: DemEvent_TEMPERATURE_J6B_CMN_TS1_TOO_HIGH
+- id: DEM-046
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x65904B (DemDTC_C25904B_ECU_MCUTEMP_TOOHIGH) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=567 (DemEvent_TEMPERATURE_J6B_MCU_TS1_TOO_HIGH)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: 65904B
+    dtc_name: DemDTC_C25904B_ECU_MCUTEMP_TOOHIGH
+    event_id: 567
+    event_name: DemEvent_TEMPERATURE_J6B_MCU_TS1_TOO_HIGH
+- id: DEM-047
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x65914B (DemDTC_C25914B_ECU_NTCTEMP_TOOHIGH) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=571 (DemEvent_TEMPERATURE_NTC_TEMP_AD_TOO_HIGH)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: 65914B
+    dtc_name: DemDTC_C25914B_ECU_NTCTEMP_TOOHIGH
+    event_id: 571
+    event_name: DemEvent_TEMPERATURE_NTC_TEMP_AD_TOO_HIGH
+- id: DEM-048
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x659249 (DemDTC_C259249_ECU_MCU_VoltageFault) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=581 (DemEvent_VOLTAGE_VDD_CAM_1V8_OVER_LIMITATION)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '659249'
+    dtc_name: DemDTC_C259249_ECU_MCU_VoltageFault
+    event_id: 581
+    event_name: DemEvent_VOLTAGE_VDD_CAM_1V8_OVER_LIMITATION
+- id: DEM-049
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x659349 (DemDTC_C259349_ECU_SOC_VoltageFault) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=223 (DemEvent_MPQ70170_INT_ADC_ON_DEMAND_CHK)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '659349'
+    dtc_name: DemDTC_C259349_ECU_SOC_VoltageFault
+    event_id: 223
+    event_name: DemEvent_MPQ70170_INT_ADC_ON_DEMAND_CHK
+- id: DEM-050
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x659448 (DemDTC_C259448_MCU_Core_Dump) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=221 (DemEvent_MCU_BSW_STACK_OVERFLOW)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '659448'
+    dtc_name: DemDTC_C259448_MCU_Core_Dump
+    event_id: 221
+    event_name: DemEvent_MCU_BSW_STACK_OVERFLOW
+- id: DEM-051
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x659648 (DemDTC_C259648_MCU_BSW_Error) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=220 (DemEvent_MCU_BSW_IPCCOM_TIMEOUT)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '659648'
+    dtc_name: DemDTC_C259648_MCU_BSW_Error
+    event_id: 220
+    event_name: DemEvent_MCU_BSW_IPCCOM_TIMEOUT
+- id: DEM-052
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x659948 (DemDTC_C259948_SystemStartupFailure) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=552 (DemEvent_Startup_CurrentSlotFailedAnotherSuccess)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '659948'
+    dtc_name: DemDTC_C259948_SystemStartupFailure
+    event_id: 552
+    event_name: DemEvent_Startup_CurrentSlotFailedAnotherSuccess
+- id: DEM-053
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x660471 (DemDTC_C260471_FR_BlindError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=172 (DemEvent_EV_CANFR_ARS_SP_OperationMode_BLIND)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '660471'
+    dtc_name: DemDTC_C260471_FR_BlindError
+    event_id: 172
+    event_name: DemEvent_EV_CANFR_ARS_SP_OperationMode_BLIND
+- id: DEM-054
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x660482 (DemDTC_C260482_FR_RcError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=114 (DemEvent_EV_CANFR_ARS_CFG_MsgCounter_RC)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '660482'
+    dtc_name: DemDTC_C260482_FR_RcError
+    event_id: 114
+    event_name: DemEvent_EV_CANFR_ARS_CFG_MsgCounter_RC
+- id: DEM-055
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x660483 (DemDTC_C260483_FR_CrcError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=113 (DemEvent_EV_CANFR_ARS_CFG_CRC16_Checksum_CRC)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '660483'
+    dtc_name: DemDTC_C260483_FR_CrcError
+    event_id: 113
+    event_name: DemEvent_EV_CANFR_ARS_CFG_CRC16_Checksum_CRC
+- id: DEM-056
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x660486 (DemDTC_C260486_FR_InvalidError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=168 (DemEvent_EV_CANFR_ARS_OD_TaskValidFlag_INVALID)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '660486'
+    dtc_name: DemDTC_C260486_FR_InvalidError
+    event_id: 168
+    event_name: DemEvent_EV_CANFR_ARS_OD_TaskValidFlag_INVALID
+- id: DEM-057
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0x660487 (DemDTC_C260487_FR_Timeout) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=115 (DemEvent_EV_CANFR_ARS_CONFIG_STATE_TO)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '660487'
+    dtc_name: DemDTC_C260487_FR_Timeout
+    event_id: 115
+    event_name: DemEvent_EV_CANFR_ARS_CONFIG_STATE_TO
+- id: DEM-058
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE14082 (DemDTC_U214082_EMS_RcError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=99 (DemEvent_EV_CANA_MS_349h_CNT_RC)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E14082
+    dtc_name: DemDTC_U214082_EMS_RcError
+    event_id: 99
+    event_name: DemEvent_EV_CANA_MS_349h_CNT_RC
+- id: DEM-059
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE14083 (DemDTC_U214083_EMS_CrcError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=100 (DemEvent_EV_CANA_MS_349h_CRC_CRC)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E14083
+    dtc_name: DemDTC_U214083_EMS_CrcError
+    event_id: 100
+    event_name: DemEvent_EV_CANA_MS_349h_CRC_CRC
+- id: DEM-060
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE14087 (DemDTC_U214087_EMS_Timeout) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=96 (DemEvent_EV_CANA_MS_101h_TO)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E14087
+    dtc_name: DemDTC_U214087_EMS_Timeout
+    event_id: 96
+    event_name: DemEvent_EV_CANA_MS_101h_TO
+- id: DEM-061
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE14182 (DemDTC_U214182_CVT_RcError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=76 (DemEvent_EV_CANA_GS_338h_CNT_RC)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E14182
+    dtc_name: DemDTC_U214182_CVT_RcError
+    event_id: 76
+    event_name: DemEvent_EV_CANA_GS_338h_CNT_RC
+- id: DEM-062
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE14183 (DemDTC_U214183_CVT_CrcError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=77 (DemEvent_EV_CANA_GS_338h_CRC_CRC)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E14183
+    dtc_name: DemDTC_U214183_CVT_CrcError
+    event_id: 77
+    event_name: DemEvent_EV_CANA_GS_338h_CRC_CRC
+- id: DEM-063
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE14187 (DemDTC_U214187_CVT_Timeout) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=78 (DemEvent_EV_CANA_GS_338h_TO)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E14187
+    dtc_name: DemDTC_U214187_CVT_Timeout
+    event_id: 78
+    event_name: DemEvent_EV_CANA_GS_338h_TO
+- id: DEM-064
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE14882 (DemDTC_U214882_ASC_RcError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=32 (DemEvent_EV_CANA_ACCS_OUT2_CNT_RC)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E14882
+    dtc_name: DemDTC_U214882_ASC_RcError
+    event_id: 32
+    event_name: DemEvent_EV_CANA_ACCS_OUT2_CNT_RC
+- id: DEM-065
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE14883 (DemDTC_U214883_ASC_CrcError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=33 (DemEvent_EV_CANA_ACCS_OUT2_CRC_CRC)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E14883
+    dtc_name: DemDTC_U214883_ASC_CrcError
+    event_id: 33
+    event_name: DemEvent_EV_CANA_ACCS_OUT2_CRC_CRC
+- id: DEM-066
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE14887 (DemDTC_U214887_ASC_Timeout) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=34 (DemEvent_EV_CANA_ACCS_OUT2_TO)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E14887
+    dtc_name: DemDTC_U214887_ASC_Timeout
+    event_id: 34
+    event_name: DemEvent_EV_CANA_ACCS_OUT2_TO
+- id: DEM-067
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE14A82 (DemDTC_U214A82_EPS_RcError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=58 (DemEvent_EV_CANA_EPS_Counter_133_RC)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E14A82
+    dtc_name: DemDTC_U214A82_EPS_RcError
+    event_id: 58
+    event_name: DemEvent_EV_CANA_EPS_Counter_133_RC
+- id: DEM-068
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE14A83 (DemDTC_U214A83_EPS_CrcError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=56 (DemEvent_EV_CANA_EPS_Checksum_133_CRC)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E14A83
+    dtc_name: DemDTC_U214A83_EPS_CrcError
+    event_id: 56
+    event_name: DemEvent_EV_CANA_EPS_Checksum_133_CRC
+- id: DEM-069
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE14A87 (DemDTC_U214A87_EPS_Timeout) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=54 (DemEvent_EV_CANA_EPS_Adas_2_TO)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E14A87
+    dtc_name: DemDTC_U214A87_EPS_Timeout
+    event_id: 54
+    event_name: DemEvent_EV_CANA_EPS_Adas_2_TO
+- id: DEM-070
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE14B87 (DemDTC_U214B87_GW_Timeout) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=79 (DemEvent_EV_CANA_GW_OUT_01_TO)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E14B87
+    dtc_name: DemDTC_U214B87_GW_Timeout
+    event_id: 79
+    event_name: DemEvent_EV_CANA_GW_OUT_01_TO
+- id: DEM-071
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE14E82 (DemDTC_U214E82_METER_RcError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=87 (DemEvent_EV_CANA_METER_OUT_07_CNT_RC)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E14E82
+    dtc_name: DemDTC_U214E82_METER_RcError
+    event_id: 87
+    event_name: DemEvent_EV_CANA_METER_OUT_07_CNT_RC
+- id: DEM-072
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE14E83 (DemDTC_U214E83_METER_CrcError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=88 (DemEvent_EV_CANA_METER_OUT_07_CRC_CRC)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E14E83
+    dtc_name: DemDTC_U214E83_METER_CrcError
+    event_id: 88
+    event_name: DemEvent_EV_CANA_METER_OUT_07_CRC_CRC
+- id: DEM-073
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE14E87 (DemDTC_U214E87_METER_Timeout) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=85 (DemEvent_EV_CANA_METER_OUT_03_TO)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E14E87
+    dtc_name: DemDTC_U214E87_METER_Timeout
+    event_id: 85
+    event_name: DemEvent_EV_CANA_METER_OUT_03_TO
+- id: DEM-074
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE14F82 (DemDTC_U214F82_ETACS_RcError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=41 (DemEvent_EV_CANA_BRK_COUNT_RC)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E14F82
+    dtc_name: DemDTC_U214F82_ETACS_RcError
+    event_id: 41
+    event_name: DemEvent_EV_CANA_BRK_COUNT_RC
+- id: DEM-075
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE14F83 (DemDTC_U214F83_ETACS_CrcError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=72 (DemEvent_EV_CANA_ETACS_OUT3_CRC_CRC)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E14F83
+    dtc_name: DemDTC_U214F83_ETACS_CrcError
+    event_id: 72
+    event_name: DemEvent_EV_CANA_ETACS_OUT3_CRC_CRC
+- id: DEM-076
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE14F87 (DemDTC_U214F87_ETACS_Timeout) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=70 (DemEvent_EV_CANA_ETACS_OUT1_TO)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E14F87
+    dtc_name: DemDTC_U214F87_ETACS_Timeout
+    event_id: 70
+    event_name: DemEvent_EV_CANA_ETACS_OUT1_TO
+- id: DEM-077
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE15682 (DemDTC_U215682_SAS_RcError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=57 (DemEvent_EV_CANA_EPS_Counter_070_RC)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E15682
+    dtc_name: DemDTC_U215682_SAS_RcError
+    event_id: 57
+    event_name: DemEvent_EV_CANA_EPS_Counter_070_RC
+- id: DEM-078
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE15683 (DemDTC_U215683_SAS_CrcError) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=55 (DemEvent_EV_CANA_EPS_Checksum_070_CRC)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E15683
+    dtc_name: DemDTC_U215683_SAS_CrcError
+    event_id: 55
+    event_name: DemEvent_EV_CANA_EPS_Checksum_070_CRC
+- id: DEM-079
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xE15687 (DemDTC_U215687_SAS_Timeout) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=66 (DemEvent_EV_CANA_EPS_TAS_Out_1_TO)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: E15687
+    dtc_name: DemDTC_U215687_SAS_Timeout
+    event_id: 66
+    event_name: DemEvent_EV_CANA_EPS_TAS_Out_1_TO
+- id: DEM-080
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xEA0788 (DemDTC_U2A0788_CAN_ACAN_Busoff) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=13 (DemEvent_CAN_ACAN_Busoff)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: EA0788
+    dtc_name: DemDTC_U2A0788_CAN_ACAN_Busoff
+    event_id: 13
+    event_name: DemEvent_CAN_ACAN_Busoff
+- id: DEM-081
+  module: dem_dtc_cycle
+  category: positive
+  category_label: 正向
+  title: DTC 0xEA0888 (DemDTC_U2A0888_CAN_FRCAN_Busoff) 注入 FAILED→核对置位→PASSED→核对恢复→清除
+  ref: EventId=14 (DemEvent_CAN_FRCAN_Busoff)
+  kind: dtc_inject_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: EA0888
+    dtc_name: DemDTC_U2A0888_CAN_FRCAN_Busoff
+    event_id: 14
+    event_name: DemEvent_CAN_FRCAN_Busoff
+- id: DEM-082
+  module: dem_occurrence
+  category: positive
+  category_label: 正向
+  title: 19 06 故障发生次数校验（0x330009：首次 Occ=1 → 重复 FAILED 仍=1 → 复发 Occ=2）
+  ref: 0x19 06 Rec01 / DTC 0x330009
+  kind: extdata_19_06
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '330009'
+    event_id: 82
+- id: DEM-083
+  module: dem_snapshot
+  category: positive
+  category_label: 正向
+  title: 19 04 快照双场景构造校验（0x330009：场景1 里程/时间1 注入读回匹配 → 场景2 里程/时间2 注入读回匹配）
+  ref: 0x19 04 / CAN 0x154+0x34E / DTC 0x330009
+  kind: snapshot_19_04
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '330009'
+    event_id: 82
+- id: DEM-084
+  module: dem_enable_cond
+  category: gating
+  category_label: 门控
+  title: Enable Condition[0] (EC_FRCANBusNormal) 单项门控：置 false 拦截 0x660471，置 true 正常报出
+  ref: 2E 2A82 EC[0] / EventId=172 (ECG_NET_FRCAN)
+  kind: ec_gating
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '660471'
+    event_id: 172
+    ec_id: 0
+    ec_name: EC_FRCANBusNormal
+    ec_count: 6
+- id: DEM-085
+  module: dem_enable_cond
+  category: gating
+  category_label: 门控
+  title: Enable Condition[1] (EC_ACANBusNormal) 单项门控：置 false 拦截 0x516086，置 true 正常报出
+  ref: 2E 2A82 EC[1] / EventId=105 (ECG_NET_ACAN)
+  kind: ec_gating
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '516086'
+    event_id: 105
+    ec_id: 1
+    ec_name: EC_ACANBusNormal
+    ec_count: 6
+- id: DEM-086
+  module: dem_enable_cond
+  category: gating
+  category_label: 门控
+  title: Enable Condition[2] (EC_NetDiagStart_FRCAN) 单项门控：置 false 拦截 0x330009，置 true 正常报出
+  ref: 2E 2A82 EC[2] / EventId=82 (ECG_NET_EMS)
+  kind: ec_gating
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '330009'
+    event_id: 82
+    ec_id: 2
+    ec_name: EC_NetDiagStart_FRCAN
+    ec_count: 6
+- id: DEM-087
+  module: dem_enable_cond
+  category: gating
+  category_label: 门控
+  title: Enable Condition[3] (EC_NetDiagStart_ACAN) 单项门控：置 false 拦截 0x330009，置 true 正常报出
+  ref: 2E 2A82 EC[3] / EventId=82 (ECG_NET_EMS)
+  kind: ec_gating
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '330009'
+    event_id: 82
+    ec_id: 3
+    ec_name: EC_NetDiagStart_ACAN
+    ec_count: 6
+- id: DEM-088
+  module: dem_enable_cond
+  category: gating
+  category_label: 门控
+  title: Enable Condition[4] (EC_DiagStart) 单项门控：置 false 拦截 0x650378，置 true 正常报出
+  ref: 2E 2A82 EC[4] / EventId=185 (ECG_Rcore)
+  kind: ec_gating
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '650378'
+    event_id: 185
+    ec_id: 4
+    ec_name: EC_DiagStart
+    ec_count: 6
+- id: DEM-089
+  module: dem_enable_cond
+  category: gating
+  category_label: 门控
+  title: Enable Condition[5] (DemEnableCondition_VoltageNormal) 单项门控：置 false 拦截 0x330009，置 true 正常报出
+  ref: 2E 2A82 EC[5] / EventId=82 (ECG_NET_EMS)
+  kind: ec_gating
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '330009'
+    event_id: 82
+    ec_id: 5
+    ec_name: DemEnableCondition_VoltageNormal
+    ec_count: 6
+- id: DEM-090
+  module: dem_fim
+  category: linkage
+  category_label: 联动
+  title: FiM 与 Event 位图闭环（0x330009：全清→验 2A0D/2A1D 全 0→造故障→验 2A0D 置位与 2A1D 符合配置）
+  ref: EventId=82 / 22 2A0D / 22 2A1D
+  kind: fim_event_check
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '330009'
+    event_id: 82
+    expected_fim_prefix_hex: ''
+- id: DEM-091
+  module: dem_aging
+  category: persistence
+  category_label: 持久性
+  title: Aging 老化计数步进至 Aged 清除全周期校验（0x330009，阈值=40：注入→恢复→循环 11 01 复位→验 bit1=0、Aging 递增至 39 并于阈值自动清除及 19 06 扩展数据清空）
+  ref: 0x19 06 Rec01 / 0x11 01 / DTC 0x330009 (thr=40)
+  kind: aging_reset_cycle
+  enabled: true
+  skip_reason: ''
+  params:
+    dtc_code: '330009'
+    event_id: 82
+    aging_threshold: 40
+    wait_ms: 1500

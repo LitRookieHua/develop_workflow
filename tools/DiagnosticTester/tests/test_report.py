@@ -248,6 +248,66 @@ def test_dem_snapshot_and_extdata_parsers():
     assert f_spd[0] == crc8_h2f(f_spd, 3, crc_index=0, kf=DEFAULT_J02_IBRS01_KF)
 
 
+def test_dem_rx_config_driven_layouts():
+    """RX：19 06 Rec01=[Occ,Aging,Aged] 与 0x0601/0x15A2 字段期望、CRC8-H1D 数据驱动解析。"""
+    from report.dem_report import (
+        CRC8_H1D_TABLE,
+        _parse_19_06_extdata,
+        compute_expected_snapshot_fields,
+        crc8_h1d,
+        resolve_extdata_records,
+        resolve_field_record,
+        resolve_snapshot_dids,
+    )
+
+    cfg = {
+        "dem": {
+            "extdata_records": {"01": {"length": 3, "fields": {"occurrence": 0, "aging": 1, "aged": 2}}},
+            "snapshot_dids": {
+                "15A0": {"name": "事件优先级", "length": 1},
+                "0601": {"name": "里程", "length": 6, "fields": [
+                    {"role": "odo_scale", "offset": 0, "length": 1, "value": 1},
+                    {"role": "odo_upper", "offset": 1, "length": 1},
+                    {"role": "odo_lower", "offset": 2, "length": 2},
+                ]},
+                "15A2": {"name": "环境数据", "length": 20, "fields": [
+                    {"role": "runtime_upper", "offset": 7, "length": 1},
+                    {"role": "runtime_lower", "offset": 8, "length": 2},
+                ]},
+            },
+        }
+    }
+
+    ext = resolve_extdata_records(cfg)
+    assert resolve_field_record(ext, "occurrence") == 1 and resolve_field_record(ext, "aging") == 1
+
+    # 59 06 33 00 09 2F 01 01 01 00 -> Rec01 occurrence=1 aging=1 aged=0
+    r = _parse_19_06_extdata(bytes.fromhex("59063300092F01010100"), ext)
+    assert r["occurrence"] == 1 and r["aging"] == 1 and r["priority"] is None
+    assert r["record_fields"][1] == {"occurrence": 1, "aging": 1, "aged": 0}
+    r2 = _parse_19_06_extdata(bytes.fromhex("59063300092F01020100"), ext)
+    assert r2["occurrence"] == 2 and r2["aging"] == 1
+
+    snap = resolve_snapshot_dids(cfg)
+    assert snap["0601"]["length"] == 6 and snap["15A2"]["length"] == 20
+    exp = compute_expected_snapshot_fields(snap, {"odo_km": 74565.0, "engine_on": "10:20:30"})
+    # 74565 km -> raw 745650 = 0x0B60B2；运行 37230s = 0x916E
+    assert exp["0601"] == [(0, "01", "odo_scale"), (1, "0B", "odo_upper"), (2, "60B2", "odo_lower")]
+    assert exp["15A2"] == [(7, "00", "runtime_upper"), (8, "916E", "runtime_lower")]
+
+    exp2 = compute_expected_snapshot_fields(snap, {"odo_km": 344865.0, "engine_on": "14:35:45"})
+    assert exp2["0601"][2] == (2, "9F4A", "odo_lower")  # 3448650 = 0x349F4A
+    assert exp2["15A2"][1] == (8, "CD41", "runtime_lower")  # 52545 = 0xCD41
+
+    # CRC8-H1D 表与 RX NetCom_CRC.cpp 前 4 项一致（poly 0x1D, MSB-first）
+    assert CRC8_H1D_TABLE[:4] == (0x00, 0x1D, 0x3A, 0x27)
+    # crc 字节自身被跳过：任意改写被跳过字节不影响结果
+    buf = bytearray.fromhex("0000000000C00100")
+    c1 = crc8_h1d(buf, 0x34E, init=0x77, crc_index=7)
+    buf[7] = 0xFF
+    assert crc8_h1d(buf, 0x34E, init=0x77, crc_index=7) == c1
+
+
 def test_dem_plan_generates_debounce_and_aging(tmp_path: Path):
     """验证 DEM plan 能解析 Dem_Cfg_Deb.h 并生成 Debounce / Snapshot / ExtData / Aging 9 大模块。"""
     from report.dem_report import plan_dem_report
@@ -294,6 +354,6 @@ def test_dem_plan_generates_debounce_and_aging(tmp_path: Path):
     aging_item = next(it for it in plan["items"] if it["kind"] == "aging_reset_cycle")
     assert aging_item["params"]["aging_threshold"] == 40
     ov_item = next(it for it in plan["items"] if it["kind"] == "dtc_inject_cycle" and it["params"]["dtc_code"] == "9B8017")
-    assert ov_item["enabled"] is False
+    assert ov_item["enabled"] is True and ov_item["skip_reason"] == ""
 
 

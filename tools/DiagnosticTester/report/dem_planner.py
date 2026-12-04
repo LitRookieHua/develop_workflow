@@ -13,7 +13,18 @@ from .dem_cfg import (
     DEM_MODULE_LABELS,
     DEM_MODULE_ORDER,
     parse_dem_cfg,
+    resolve_extdata_records,
+    resolve_field_record,
+    resolve_snapshot_dids,
 )
+
+
+def _load_config(config_path: str | Path) -> dict[str, Any]:
+    try:
+        data = yaml.safe_load(Path(config_path).read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError):
+        return {}
+    return data if isinstance(data, dict) else {}
 
 
 def _render_dem_items_markdown(plan: dict[str, Any]) -> str:
@@ -78,6 +89,23 @@ def plan_dem_report(
     items: list[dict[str, Any]] = []
     seq = 0
 
+    cfg = _load_config(config_path)
+    dem_cfg = cfg.get("dem") or {}
+    ext_records = resolve_extdata_records(cfg)
+    occ_rec = resolve_field_record(ext_records, "occurrence") or 1
+    ag_rec = resolve_field_record(ext_records, "aging") or 2
+    occ_record_refs = "/".join(f"Rec{r:02X}" for r in ([occ_rec] + ([ag_rec] if ag_rec != occ_rec else [])))
+    inject_spec = dem_cfg.get("snapshot_inject") or {}
+    inject_ids: list[int] = []
+    for msg in inject_spec.get("messages") or []:
+        raw_id = msg.get("can_id")
+        if raw_id is None:
+            continue
+        inject_ids.append(int(raw_id, 0) if isinstance(raw_id, str) else int(raw_id))
+    if not inject_ids:
+        inject_ids = [int(dem_cfg.get("can_odo_id", 0x6B2)), int(dem_cfg.get("can_time_id", 0x630))]
+    snap_can_ref = "+".join(f"0x{cid:X}" for cid in inject_ids)
+
     def add(module: str, category: str, title: str, ref: str, kind: str,
             enabled: bool = True, skip_reason: str = "", params: dict[str, Any] | None = None):
         nonlocal seq
@@ -131,14 +159,13 @@ def plan_dem_report(
             })
 
     # 5. 全量 DTC 置位/恢复/清除闭环
+    # 过/欠压 Event 也默认执行：Debug Mode 下经 31 01 2A81 事件注入只改 DEM 内部事件状态，
+    # 不会真正拉低/抬高供电电压，故不会触发业务层电源保护断通（仅真实电压故障才联动）。
     for entry in parsed["dtc_entries"]:
-        is_volt = ("overvoltage" in entry["dtc_name"].lower() or "undervoltage" in entry["dtc_name"].lower())
         add("dem_dtc_cycle", "positive",
             f"DTC 0x{entry['dtc_code']} ({entry['dtc_name']}) 注入 FAILED→核对置位→PASSED→核对恢复→清除",
             f"EventId={entry['event_id']} ({entry['event_name']})",
             "dtc_inject_cycle",
-            enabled=not is_volt,
-            skip_reason="过/欠压 Event 会触发业务层电源保护断通，默认跳过（单独测试时开启）" if is_volt else "",
             params={
                 "dtc_code": entry["dtc_code"],
                 "dtc_name": entry["dtc_name"],
@@ -146,18 +173,18 @@ def plan_dem_report(
                 "event_name": entry["event_name"],
             })
 
-    # 6. 故障发生次数验证（19 06 Rec01 Occurrence Counter）
+    # 6. 故障发生次数验证（19 06 Occurrence Counter）
     if rep:
         add("dem_occurrence", "positive",
             f"19 06 故障发生次数校验（0x{rep['dtc_code']}：首次 Occ=1 → 重复 FAILED 仍=1 → 复发 Occ=2）",
-            f"0x19 06 Rec01/Rec02 / DTC 0x{rep['dtc_code']}", "extdata_19_06",
+            f"0x19 06 {occ_record_refs} / DTC 0x{rep['dtc_code']}", "extdata_19_06",
             params={"dtc_code": rep["dtc_code"], "event_id": rep["event_id"]})
 
     # 7. 快照冻结帧双场景构造与回读校验（独立模块：模拟快照1→造故障读回校验；模拟快照2→造故障读回校验）
     if rep:
         add("dem_snapshot", "positive",
             f"19 04 快照双场景构造校验（0x{rep['dtc_code']}：场景1 里程/时间1 注入读回匹配 → 场景2 里程/时间2 注入读回匹配）",
-            f"0x19 04 / CAN 0x6B2+0x630 / DTC 0x{rep['dtc_code']}", "snapshot_19_04",
+            f"0x19 04 / CAN {snap_can_ref} / DTC 0x{rep['dtc_code']}", "snapshot_19_04",
             params={"dtc_code": rep["dtc_code"], "event_id": rep["event_id"]})
 
     # 8. Enable Condition 逐项门控（每个 EC 单独 1 条用例：仅置该 EC=false 拦截对应 Event，置 true 放行）
@@ -198,7 +225,7 @@ def plan_dem_report(
         aging_thr = int(rep.get("aging_threshold", 40))
         add("dem_aging", "persistence",
             f"Aging 老化计数步进至 Aged 清除全周期校验（0x{rep['dtc_code']}，阈值={aging_thr}：注入→恢复→循环 11 01 复位→验 bit1=0、Aging 递增至 {aging_thr - 1} 并于阈值自动清除及 19 06 扩展数据清空）",
-            f"0x19 06 Rec02 / 0x11 01 / DTC 0x{rep['dtc_code']} (thr={aging_thr})", "aging_reset_cycle",
+            f"0x19 06 Rec{ag_rec:02X} / 0x11 01 / DTC 0x{rep['dtc_code']} (thr={aging_thr})", "aging_reset_cycle",
             params={
                 "dtc_code": rep["dtc_code"], "event_id": rep["event_id"],
                 "aging_threshold": aging_thr, "wait_ms": 1500,

@@ -26,11 +26,11 @@ DEM_MODULE_LABELS = {
     "dem_static": "3. DTC 清单静态对账 (19 0A / 19 01)",
     "dem_debounce": "4. Debounce 去抖边界验证 (PREFAILED / PREPASSED)",
     "dem_dtc_cycle": "5. 全量 DTC 置位/恢复/清除闭环 (31 01 2A81)",
-    "dem_occurrence": "6. 故障发生次数验证 (19 06 Rec01 Occurrence)",
+    "dem_occurrence": "6. 故障发生次数验证 (19 06 Occurrence)",
     "dem_snapshot": "7. 快照冻结帧双场景构造与回读校验 (19 04)",
     "dem_enable_cond": "8. Enable Condition 逐项门控 (2E 2A82)",
     "dem_fim": "9. FiM 抑制联动与 Event 位图 (2A1D / 2A0D)",
-    "dem_aging": "10. Aging 老化计数步进至 Aged 清除 (19 06 Rec02 / 11 01)",
+    "dem_aging": "10. Aging 老化计数步进至 Aged 清除 (19 06 Aging / 11 01)",
 }
 
 DEM_CATEGORY_ORDER = ["nrc", "positive", "gating", "linkage", "persistence"]
@@ -67,28 +67,161 @@ DEFAULT_SNAPSHOT_DID_SPEC: dict[str, tuple[str, int]] = {
 # 兼容旧引用别名
 _SNAPSHOT_DID_SPEC = DEFAULT_SNAPSHOT_DID_SPEC
 
-_EXTDATA_REC_LEN: dict[int, int] = {
-    0x01: 2,  # [DTC_Priority(1B), FaultOccurrenceCounter(1B)]
-    0x02: 8,  # [AgingCounter(1B), Mileage(3B), TimeIndication+DateTime(4B)]
+# 缺省扩展数据记录布局（J02）：Rec01=[DTC_Priority, Occurrence]，Rec02=[Aging, ...]
+DEFAULT_EXTDATA_RECORDS: dict[int, dict[str, Any]] = {
+    1: {"length": 2, "fields": {"priority": 0, "occurrence": 1}},
+    2: {"length": 8, "fields": {"aging": 0}},
 }
 
+_EXTDATA_REC_LEN: dict[int, int] = {k: int(v["length"]) for k, v in DEFAULT_EXTDATA_RECORDS.items()}
 
-def resolve_snapshot_did_spec(cfg: dict[str, Any] | None = None) -> dict[str, tuple[str, int]]:
-    """优先从项目 yaml 的 dem.snapshot_dids 读取快照 DID 长度表，缺省回退 J02 默认规格。"""
+_CRC8_H1D_POLY = 0x1D
+
+
+def _make_crc8_h1d_table() -> tuple[int, ...]:
+    table = []
+    for i in range(256):
+        c = i
+        for _ in range(8):
+            c = ((c << 1) ^ _CRC8_H1D_POLY) & 0xFF if (c & 0x80) else ((c << 1) & 0xFF)
+        table.append(c)
+    return tuple(table)
+
+
+CRC8_H1D_TABLE = _make_crc8_h1d_table()
+
+
+def crc8_h1d(data: bytes | bytearray, data_id: int, init: int = 0x77, crc_index: int = 7) -> int:
+    """AUTOSAR CRC8-H1D（对照 NetCom_CRC.cpp get_crc_calculatecrc8h1d：dataId 高/低字节先入，跳过 crc 字节，无最终异或）。"""
+    crc = init & 0xFF
+    crc = CRC8_H1D_TABLE[crc ^ ((data_id >> 8) & 0xFF)]
+    crc = CRC8_H1D_TABLE[crc ^ (data_id & 0xFF)]
+    for i, b in enumerate(data):
+        if i == crc_index:
+            continue
+        crc = CRC8_H1D_TABLE[crc ^ b]
+    return crc
+
+
+def _to_int(v: Any) -> int:
+    if isinstance(v, int):
+        return v
+    s = str(v).strip()
+    return int(s, 16) if s.lower().startswith("0x") else int(s, 10)
+
+
+def resolve_extdata_records(cfg: dict[str, Any] | None = None) -> dict[int, dict[str, Any]]:
+    """读取项目 yaml 的 dem.extdata_records（记录号 -> {length, fields}），缺省回退 J02 默认布局。"""
+    dem_cfg = (cfg or {}).get("dem") or {}
+    raw = dem_cfg.get("extdata_records")
+    if isinstance(raw, dict) and raw:
+        out: dict[int, dict[str, Any]] = {}
+        for k, v in raw.items():
+            if not isinstance(v, dict):
+                continue
+            try:
+                rec = _to_int(k)
+            except (TypeError, ValueError):
+                continue
+            fields = {str(n): int(o) for n, o in (v.get("fields") or {}).items()}
+            out[rec] = {"length": int(v.get("length", 0)), "fields": fields}
+        if out:
+            return out
+    return {k: {"length": int(v["length"]), "fields": dict(v["fields"])} for k, v in DEFAULT_EXTDATA_RECORDS.items()}
+
+
+def resolve_field_record(records: dict[int, dict[str, Any]], field: str) -> int | None:
+    """按字段名查找所在扩展数据记录号（如 occurrence / aging）。"""
+    for rec in sorted(records):
+        if field in records[rec]["fields"]:
+            return rec
+    return None
+
+
+def resolve_snapshot_dids(cfg: dict[str, Any] | None = None) -> dict[str, dict[str, Any]]:
+    """读取 dem.snapshot_dids（支持 {name,length,fields} 或 [name,length] 或 length），缺省回退 J02 默认规格。"""
     dem_cfg = (cfg or {}).get("dem") or {}
     raw = dem_cfg.get("snapshot_dids")
+    out: dict[str, dict[str, Any]] = {}
     if isinstance(raw, dict) and raw:
-        out: dict[str, tuple[str, int]] = {}
         for k, v in raw.items():
             did = str(k).upper().replace("0X", "").zfill(4)
             if isinstance(v, dict):
-                out[did] = (str(v.get("name", did)), int(v["length"]))
+                fields = []
+                for f in v.get("fields") or []:
+                    fields.append({
+                        "role": str(f.get("role", "")),
+                        "offset": int(f.get("offset", 0)),
+                        "length": int(f.get("length", 1)),
+                        "value": f.get("value"),
+                    })
+                out[did] = {"name": str(v.get("name", did)), "length": int(v["length"]), "fields": fields}
             elif isinstance(v, (list, tuple)) and len(v) >= 2:
-                out[did] = (str(v[0]), int(v[1]))
+                out[did] = {"name": str(v[0]), "length": int(v[1]), "fields": []}
             else:
-                out[did] = (did, int(v))
+                out[did] = {"name": did, "length": int(v), "fields": []}
         return out
-    return dict(DEFAULT_SNAPSHOT_DID_SPEC)
+    for did, (name, length) in DEFAULT_SNAPSHOT_DID_SPEC.items():
+        out[did] = {"name": name, "length": length, "fields": []}
+    return out
+
+
+def resolve_snapshot_did_spec(cfg: dict[str, Any] | None = None) -> dict[str, tuple[str, int]]:
+    """快照 DID 长度表（供 19 04 解析），优先从项目 yaml 的 dem.snapshot_dids 读取。"""
+    return {did: (v["name"], v["length"]) for did, v in resolve_snapshot_dids(cfg).items()}
+
+
+def parse_hms(text: Any) -> tuple[int, int, int]:
+    parts = [int(x) for x in str(text).split(":")]
+    while len(parts) < 3:
+        parts.append(0)
+    return parts[0], parts[1], parts[2]
+
+
+def scenario_odo_raw(scenario: dict[str, Any]) -> int:
+    """里程物理值 -> 快照 0.1km 原始值（m_ODO_u32 = odo_km * 10）。"""
+    return int(round(float(scenario.get("odo_km", 0.0)) * 10.0))
+
+
+def scenario_runtime_seconds(scenario: dict[str, Any]) -> int:
+    h, m, s = parse_hms(scenario.get("engine_on", "0:0:0"))
+    return h * 3600 + m * 60 + s
+
+
+def _field_expected(role: str, length: int, field: dict[str, Any], odo_raw: int, runtime: int) -> str | None:
+    if role == "odo_scale":
+        return f"{int(field.get('value', 1)) & 0xFF:02X}"
+    if role == "odo_upper":
+        return f"{(odo_raw >> 16) & 0xFF:02X}"
+    if role == "odo_lower":
+        return f"{odo_raw & 0xFFFF:04X}"
+    if role == "runtime_upper":
+        return f"{(runtime >> 16) & 0xFF:02X}"
+    if role == "runtime_lower":
+        return f"{runtime & 0xFFFF:04X}"
+    if role == "static":
+        v = int(field.get("value", 0)) & ((1 << (8 * length)) - 1)
+        return v.to_bytes(length, "big").hex().upper()
+    return None
+
+
+def compute_expected_snapshot_fields(
+    snapshot_dids: dict[str, dict[str, Any]],
+    scenario: dict[str, Any],
+) -> dict[str, list[tuple[int, str, str]]]:
+    """按快照 DID 字段角色计算期望字节：{DID: [(offset, expected_hex, role), ...]}。"""
+    odo_raw = scenario_odo_raw(scenario)
+    runtime = scenario_runtime_seconds(scenario)
+    result: dict[str, list[tuple[int, str, str]]] = {}
+    for did, spec in snapshot_dids.items():
+        checks: list[tuple[int, str, str]] = []
+        for f in spec.get("fields") or []:
+            role = str(f.get("role", ""))
+            exp = _field_expected(role, int(f.get("length", 1)), f, odo_raw, runtime)
+            if exp is not None:
+                checks.append((int(f.get("offset", 0)), exp, role))
+        result[did] = checks
+    return result
 
 
 def parse_dem_cfg(dem_cfg_dir: str | Path, config_path: str | Path) -> dict[str, Any]:
@@ -269,9 +402,25 @@ def _build_j02_bdu_tiinfo(year: int, month: int, day: int, hour: int, minute: in
     return raw.to_bytes(8, "little"), f"{packed40:010X}"
 
 
+def _snapshot_entry_len(entry: Any) -> int | None:
+    if isinstance(entry, dict):
+        try:
+            return int(entry["length"])
+        except (KeyError, TypeError, ValueError):
+            return None
+    if isinstance(entry, (list, tuple)) and len(entry) >= 2:
+        try:
+            return int(entry[1])
+        except (TypeError, ValueError):
+            return None
+    if isinstance(entry, int):
+        return entry
+    return None
+
+
 def _parse_19_04_snapshot(
     resp: bytes | None,
-    did_spec: dict[str, tuple[str, int]] | None = None,
+    did_spec: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """解析 59 04 <DTC3B> <Status1B> (<RecNum1B> <DidCnt1B> (<DID2B><Data...>)...)..."""
     spec_map = did_spec or DEFAULT_SNAPSHOT_DID_SPEC
@@ -292,10 +441,10 @@ def _parse_19_04_snapshot(
                 break
             did = resp[pos:pos + 2].hex().upper()
             pos += 2
-            spec = spec_map.get(did)
-            if spec and pos + spec[1] <= len(resp):
-                val = resp[pos:pos + spec[1]].hex().upper()
-                pos += spec[1]
+            spec_len = _snapshot_entry_len(spec_map.get(did))
+            if spec_len is not None and pos + spec_len <= len(resp):
+                val = resp[pos:pos + spec_len].hex().upper()
+                pos += spec_len
                 rec_dids[did] = val
                 all_dids[did] = val
             else:
@@ -308,10 +457,18 @@ def _parse_19_04_snapshot(
     return {"dtc": dtc, "status": status, "records": records, "dids": all_dids}
 
 
-def _parse_19_06_extdata(resp: bytes | None) -> dict[str, Any]:
-    """解析 59 06 <DTC3B> <Status1B> (<RecNum1B> <Data...>)..."""
+def _parse_19_06_extdata(
+    resp: bytes | None,
+    records_spec: dict[int, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """解析 59 06 <DTC3B> <Status1B> (<RecNum1B> <Data...>)...，按配置的记录长度与字段偏移取命名值。"""
+    spec = records_spec if records_spec is not None else DEFAULT_EXTDATA_RECORDS
+    empty = {
+        "dtc": "", "status": None, "records": {}, "record_fields": {},
+        "priority": None, "occurrence": None, "aging": None,
+    }
     if not resp or len(resp) < 6 or resp[0] != 0x59 or resp[1] != 0x06:
-        return {"dtc": "", "status": None, "records": {}, "priority": None, "occurrence": None, "aging": None}
+        return empty
     dtc = resp[2:5].hex().upper()
     status = resp[5]
     pos = 6
@@ -319,19 +476,34 @@ def _parse_19_06_extdata(resp: bytes | None) -> dict[str, Any]:
     while pos < len(resp):
         rec_id = resp[pos]
         pos += 1
-        rlen = _EXTDATA_REC_LEN.get(rec_id)
-        if rlen is not None and pos + rlen <= len(resp):
-            records[rec_id] = resp[pos:pos + rlen]
-            pos += rlen
+        rec_len = int(spec.get(rec_id, {}).get("length", 0)) if isinstance(spec.get(rec_id), dict) else None
+        if rec_len and pos + rec_len <= len(resp):
+            records[rec_id] = resp[pos:pos + rec_len]
+            pos += rec_len
         else:
             records[rec_id] = resp[pos:]
             break
-    priority = records[0x01][0] if 0x01 in records and len(records[0x01]) >= 2 else None
-    occurrence = records[0x01][1] if 0x01 in records and len(records[0x01]) >= 2 else None
-    aging = records[0x02][0] if 0x02 in records and len(records[0x02]) >= 1 else None
+
+    record_fields: dict[int, dict[str, int]] = {}
+    for rec_id, data in records.items():
+        rec_spec = spec.get(rec_id)
+        if not isinstance(rec_spec, dict):
+            continue
+        rf: dict[str, int] = {}
+        for name, off in (rec_spec.get("fields") or {}).items():
+            if 0 <= int(off) < len(data):
+                rf[str(name)] = data[int(off)]
+        record_fields[rec_id] = rf
+
+    def _first(name: str) -> int | None:
+        for rec_id in sorted(record_fields):
+            if name in record_fields[rec_id]:
+                return record_fields[rec_id][name]
+        return None
+
     return {
-        "dtc": dtc, "status": status, "records": records,
-        "priority": priority, "occurrence": occurrence, "aging": aging,
+        "dtc": dtc, "status": status, "records": records, "record_fields": record_fields,
+        "priority": _first("priority"), "occurrence": _first("occurrence"), "aging": _first("aging"),
     }
 
 

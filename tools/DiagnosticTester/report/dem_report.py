@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from .dem_cfg import (
+    CRC8_H1D_TABLE,
+    DEFAULT_EXTDATA_RECORDS,
     DEFAULT_SNAPSHOT_DID_SPEC,
     DEM_CATEGORY_LABELS,
     DEM_CATEGORY_ORDER,
@@ -16,20 +18,32 @@ from .dem_cfg import (
     _parse_19_04_snapshot,
     _parse_19_06_extdata,
     _parse_19_dtcs,
+    compute_expected_snapshot_fields,
+    crc8_h1d,
     parse_dem_cfg,
+    resolve_extdata_records,
+    resolve_field_record,
     resolve_snapshot_did_spec,
+    resolve_snapshot_dids,
 )
 from .dem_planner import plan_dem_report
 from .dem_runner import run_dem_report
 
 __all__ = [
+    "CRC8_H1D_TABLE",
+    "DEFAULT_EXTDATA_RECORDS",
     "DEFAULT_SNAPSHOT_DID_SPEC",
     "DEM_CATEGORY_LABELS",
     "DEM_CATEGORY_ORDER",
     "DEM_MODULE_LABELS",
     "DEM_MODULE_ORDER",
+    "compute_expected_snapshot_fields",
+    "crc8_h1d",
     "parse_dem_cfg",
     "plan_dem_report",
+    "resolve_extdata_records",
+    "resolve_field_record",
     "resolve_snapshot_did_spec",
+    "resolve_snapshot_dids",
     "run_dem_report",
 ]

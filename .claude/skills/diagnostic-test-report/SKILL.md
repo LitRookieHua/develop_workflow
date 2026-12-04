@@ -146,4 +146,4 @@ python tools/DiagnosticTester/DiagnosticTester.py report dem-run `
 # 单模块快速回归示例：--modules dem_snapshot,dem_fim
 ```
 
-> 安全约定：过/欠压类 DTC（会触发硬件电源保护断通）默认 `enabled: false` 跳过；测试全程在 `2E 2A80 01` 隔离态执行，收尾无论异常均自动 `2E 2A80 00` + `14 FF FF FF` + `10 01` 恢复现场。
+> 安全约定：过/欠压类 DTC 不默认跳过——Debug Mode 下 `31 01 2A81` 事件注入只改 DEM 内部事件状态，不会真的拉低/抬高供电电压，故不会触发业务层电源保护断通（仅真实电压故障才联动）。测试全程在 `2E 2A80 01` 隔离态执行，收尾无论异常均自动 `2E 2A80 00` + `14 FF FF FF` + `10 01` 恢复现场。
