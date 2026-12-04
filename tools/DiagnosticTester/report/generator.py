@@ -26,8 +26,11 @@ def _step(
     did_hex: str | None = None,
     data_type: str | None = None,
     is_check: bool = True,
+    optional: bool = False,
 ) -> dict[str, Any]:
     s: dict[str, Any] = {"name": name, "is_check": is_check}
+    if optional:
+        s["optional"] = True
     if security_access is not None:
         s["security_access"] = security_access
     if request is not None:
@@ -71,7 +74,9 @@ def _build_steps_for_item(item: dict[str, Any]) -> list[dict[str, Any]]:
         spd = p.get("speed_kmh", 50.0)
         steps = [_step("切扩展会话", request="1003", expect="5003", is_check=False)]
         if p.get("unlock"):
-            steps.append(_step(f"{p['unlock']} 级解锁", security_access=p["unlock"], is_check=False))
+            # 车速超限窗口内 27 种子同样会被 NRC 0x22 拒绝，解锁仅作尽力（安全优先的项目才需要）
+            steps.append(_step(f"{p['unlock']} 级解锁", security_access=p["unlock"],
+                               is_check=False, optional=True))
         steps.append(_step(
             f"车速 {spd:.0f} km/h 下发 {req} -> {exp}",
             request=req,
@@ -165,13 +170,19 @@ def _build_steps_for_item(item: dict[str, Any]) -> list[dict[str, Any]]:
         return steps
 
     if kind == "service_28_comm_ctrl":
-        return [
-            _step("切扩展会话", request="1003", expect="5003", is_check=False),
-            _step("扩展会话禁止发送 28 01 01 -> 68 01", request="280101", expect="6801"),
-            _step("扩展会话禁止收发 28 03 01 -> 68 03", request="280301", expect="6803"),
-            _step("扩展会话恢复收发 28 00 01 -> 68 00", request="280001", expect="6800"),
-            _step("切回默认会话", request="1001", expect="5001", is_check=False),
-        ]
+        # 按问卷支持的子功能生成步骤：先逐个下发支持的禁用类子功能，再用 28 00 恢复
+        subs = p.get("subs") or ["01", "03", "00"]
+        name_map = {"00": "恢复收发", "01": "禁止发送", "02": "禁止接收", "03": "禁止收发"}
+        steps = [_step("切扩展会话", request="1003", expect="5003", is_check=False)]
+        for sub in subs:
+            if sub == "00":
+                continue
+            steps.append(_step(f"扩展会话{name_map.get(sub, '通讯控制')} 28 {sub} 01 -> 68 {sub}",
+                               request=f"28{sub}01", expect=f"68{sub}"))
+        if "00" in subs:
+            steps.append(_step("扩展会话恢复收发 28 00 01 -> 68 00", request="280001", expect="6800"))
+        steps.append(_step("切回默认会话", request="1001", expect="5001", is_check=False))
+        return steps
 
     if kind == "service_85_dtc_setting":
         return [
@@ -252,16 +263,27 @@ def _build_steps_for_item(item: dict[str, Any]) -> list[dict[str, Any]]:
         var_orig = f"orig_{did}"
         var_mod = f"mod_{did}"
         dummy = "00" * max(1, length)
-        steps = [
-            _step("切扩展会话", request="1003", expect="5003", is_check=False),
-            _step(f"备份 DID 0x{did} 原值", request=f"22{did}", expect=f"62{did}",
-                  expect_len=3 + length, save_payload_var=var_orig, did_hex=did, data_type=data_type),
-        ]
-        if not p.get("w_locked", False):
-            steps.append(_step(f"未解锁写 DID 0x{did} -> NRC 0x33",
-                               request=f"2E{did}{dummy}", expect="7F2E33"))
+        # 读 DID 在锁态被拒时，备份必须放在解锁之后，否则备份步骤本身会拿到 NRC 0x33
+        read_needs_unlock = (not p.get("r_locked", True)) and bool(p.get("r_app") or p.get("r_imotion"))
+        steps = [_step("切扩展会话", request="1003", expect="5003", is_check=False)]
+        if read_needs_unlock and unlock:
+            if not p.get("w_locked", False):
+                steps.append(_step(f"未解锁写 DID 0x{did} -> NRC 0x33",
+                                   request=f"2E{did}{dummy}", expect="7F2E33"))
+            steps.append(_step(f"{unlock} 级解锁", security_access=unlock, is_check=False))
+            steps.append(_step(f"备份 DID 0x{did} 原值", request=f"22{did}", expect=f"62{did}",
+                               expect_len=3 + length, save_payload_var=var_orig, did_hex=did, data_type=data_type))
+            need_unlock_before_write = False
+        else:
+            steps.append(_step(f"备份 DID 0x{did} 原值", request=f"22{did}", expect=f"62{did}",
+                               expect_len=3 + length, save_payload_var=var_orig, did_hex=did, data_type=data_type))
+            if not p.get("w_locked", False):
+                steps.append(_step(f"未解锁写 DID 0x{did} -> NRC 0x33",
+                                   request=f"2E{did}{dummy}", expect="7F2E33"))
+            need_unlock_before_write = bool(unlock)
+        if need_unlock_before_write:
+            steps.append(_step(f"{unlock} 级解锁", security_access=unlock, is_check=False))
         steps.extend([
-            _step(f"{unlock} 级解锁", security_access=unlock, is_check=False),
             _step(f"写入 DID 0x{did} 测试值", expect=f"6E{did}",
                   write_modified_from=var_orig, save_payload_var=var_mod,
                   did_hex=did, data_type=data_type),

@@ -70,7 +70,13 @@ def build_j02_ibrs_01_frame(
 
 
 class SpeedInjector:
-    """上下文管理器：后台按周期持续发车速帧，退出时先回零再停发。"""
+    """上下文管理器：后台按周期持续发车速帧，退出时先回零再停发。
+
+    can_sim.speed 两种配置形态：
+    1) 提供 signals 列表（通用）：按 start_bit/length/byte_order/factor 编码，
+       role=speed 的信号写当前车速，role=counter 的信号写滚动计数。
+    2) 仅提供 can_id/kf（J02 iBRS_01 兼容路径）：沿用 build_j02_ibrs_01_frame。
+    """
 
     def __init__(
         self,
@@ -80,8 +86,8 @@ class SpeedInjector:
         settle_s: float = 0.2,
     ):
         self._driver = driver
-        self._can_fd = bool(cfg.get("can", {}).get("fd", True))
         sim_spd = (cfg.get("can_sim") or {}).get("speed") or {}
+        self._can_fd = bool(sim_spd.get("fd", cfg.get("can", {}).get("fd", True)))
         self._can_id = int(sim_spd.get("can_id", 0xA0))
         self._period_s = max(0.005, float(sim_spd.get("period_ms", 10)) / 1000.0)
         self._kf = tuple(int(x) for x in sim_spd.get("kf", DEFAULT_J02_IBRS01_KF))
@@ -90,16 +96,66 @@ class SpeedInjector:
         self._stop = threading.Event()
         self._counter = 0
         self._thread: threading.Thread | None = None
+        self._generic = None
+        self._msg = None
+        if sim_spd.get("signals"):
+            self._build_generic_message(sim_spd)
 
-    def _send_once(self, kmh: float) -> None:
-        payload = build_j02_ibrs_01_frame(kmh, self._counter, self._kf, valid=True)
-        self._counter = (self._counter + 1) & 0x0F
-        frame = CanFrame(
+    def _build_generic_message(self, spec: dict[str, Any]) -> None:
+        # 顶层 can_sim 为通用报文编码模块，与本包文件同名但不同模块
+        import can_sim as generic
+
+        sigs = []
+        speed_sigs = []
+        counter_sigs = []
+        for s in spec.get("signals") or []:
+            sig = generic.CanSimSignal(
+                name=str(s.get("name") or "value"),
+                label=str(s.get("label") or s.get("name") or "value"),
+                start_bit=int(s["start_bit"]),
+                length=int(s["length"]),
+                byte_order=str(s.get("byte_order", "intel")),
+                factor=float(s.get("factor", 1.0)),
+                offset=float(s.get("offset", 0.0)),
+                min_val=float(s.get("min", 0.0)),
+                max_val=float(s.get("max", 0.0)),
+                default=float(s.get("default", 0.0)),
+            )
+            role = str(s.get("role", ""))
+            if role == "speed":
+                speed_sigs.append(sig)
+            elif role == "counter":
+                counter_sigs.append(sig)
+            sigs.append(sig)
+        self._generic = generic
+        self._speed_sigs = speed_sigs
+        self._counter_sigs = counter_sigs
+        self._msg = generic.CanSimMessage(
+            name=str(spec.get("name") or f"speed_0x{self._can_id:03X}"),
             can_id=self._can_id,
-            data=payload,
+            length=int(spec.get("length", 8)),
+            cycle_ms=int(spec.get("period_ms", 10)),
             is_fd=self._can_fd,
             bitrate_switch=self._can_fd,
+            signals=tuple(sigs),
         )
+
+    def _send_once(self, kmh: float) -> None:
+        if self._msg is not None:
+            vals: dict[str, float | int] = {sig.name: kmh for sig in self._speed_sigs}
+            for sig in self._counter_sigs:
+                vals[sig.name] = self._counter & ((1 << sig.length) - 1)
+            frame = self._generic.build_frame(self._msg, vals)
+            self._counter = (self._counter + 1) & 0x0F
+        else:
+            payload = build_j02_ibrs_01_frame(kmh, self._counter, self._kf, valid=True)
+            self._counter = (self._counter + 1) & 0x0F
+            frame = CanFrame(
+                can_id=self._can_id,
+                data=payload,
+                is_fd=self._can_fd,
+                bitrate_switch=self._can_fd,
+            )
         self._driver.send(frame)
 
     def _loop(self) -> None:

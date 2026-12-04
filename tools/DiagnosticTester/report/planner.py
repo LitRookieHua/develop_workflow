@@ -185,7 +185,7 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
         add("0x10", "nrc", "NRC 0x12 优先级校验：10 7F 00（ISO 14229: 12 > 总长度 13 -> 7F 10 12）",
             "0x10 NRC 12>13", "raw_nrc",
             params={"request": "107F00", "expect": "7F1012"})
-        if any(s.sub == "02" for s in svc_by_sid["10"]):
+        if any(s.sub == "02" and not s.def_sess for s in svc_by_sid["10"]):
             add("0x10", "nrc", "NRC 0x7E：默认会话禁止直接切编程会话 (10 02 -> 7F 10 7E)",
                 "0x10 02 (Def=N)", "raw_steps",
                 params={"steps": [
@@ -224,7 +224,7 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
         if has_f186:
             add("0x10", "positive", "活动会话 DID 0xF186 一致性校验（默认=01，扩展=03）",
                 "0x10 / DID 0xF186", "active_session_f186")
-        if any(s.sub == "02" for s in svc_by_sid["10"]):
+        if any(s.sub == "02" and s.ext_sess for s in svc_by_sid["10"]):
             add("0x10", "positive", "扩展会话切编程会话 10 02 并切回默认会话（末尾执行）",
                 "0x10 02 (Ext=Y)", "prog_session_check",
                 exec_order=920, params={"wait_ms": 3000})
@@ -238,12 +238,14 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
     # =========================================================================
     if "11" in sids:
         subs_11 = {s.sub for s in svc_by_sid["11"]}
-        add("0x11", "nrc", "NRC 0x7F：默认会话禁止 0x11 复位 (11 01 -> 7F 11 7F)",
-            "0x11 (Def=N)", "raw_steps",
-            params={"steps": [
-                {"name": "切默认会话", "request": "1001", "expect": "5001", "is_check": False},
-                {"name": "默认会话发 11 01 -> NRC 0x7F", "request": "1101", "expect": "7F117F"},
-            ]})
+        r11 = next((s for s in svc_by_sid["11"] if s.sub == "01"), svc_by_sid["11"][0])
+        if not r11.def_sess:
+            add("0x11", "nrc", "NRC 0x7F：默认会话禁止 0x11 复位 (11 01 -> 7F 11 7F)",
+                "0x11 (Def=N)", "raw_steps",
+                params={"steps": [
+                    {"name": "切默认会话", "request": "1001", "expect": "5001", "is_check": False},
+                    {"name": "默认会话发 11 01 -> NRC 0x7F", "request": "1101", "expect": "7F117F"},
+                ]})
         add("0x11", "nrc", "NRC 0x13（最小长度）：短包 11 -> 7F 11 13",
             "0x11 NRC 13 (MinLen)", "raw_steps",
             params={"steps": [
@@ -268,13 +270,14 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
                 {"name": "长包 11 01 00 -> NRC 0x13", "request": "110100", "expect": "7F1113"},
                 {"name": "切回默认会话", "request": "1001", "expect": "5001", "is_check": False},
             ]})
-        add("0x11", "nrc", "NRC 0x33：扩展会话未解锁禁止 0x11 复位 (11 01 -> 7F 11 33)",
-            "0x11 (Locked=N)", "raw_steps",
-            params={"steps": [
-                {"name": "切扩展会话", "request": "1003", "expect": "5003", "is_check": False},
-                {"name": "未解锁发 11 01 -> NRC 0x33", "request": "1101", "expect": "7F1133"},
-                {"name": "切回默认会话", "request": "1001", "expect": "5001", "is_check": False},
-            ]})
+        if not r11.locked:
+            add("0x11", "nrc", "NRC 0x33：扩展会话未解锁禁止 0x11 复位 (11 01 -> 7F 11 33)",
+                "0x11 (Locked=N)", "raw_steps",
+                params={"steps": [
+                    {"name": "切扩展会话", "request": "1003", "expect": "5003", "is_check": False},
+                    {"name": "未解锁发 11 01 -> NRC 0x33", "request": "1101", "expect": "7F1133"},
+                    {"name": "切回默认会话", "request": "1001", "expect": "5001", "is_check": False},
+                ]})
         add("0x11", "nrc", "NRC 0x22：车速超限 (50 km/h) 拒绝 ECU 复位 (11 01 -> 7F 11 22)",
             "0x11 NRC 22 (Speed > 3 km/h)", "nrc22_speed",
             enabled=speed_nrc22_enabled, skip_reason=speed_nrc22_skip,
@@ -440,9 +443,11 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
         app_seed_sz = app_spec.seed_size if app_spec else 12
         app_key_sz = app_spec.key_size if app_spec else 12
 
-        add("0x27", "nrc", f"NRC 0x7F：默认会话禁止 0x27 安全访问 (27 {seed_sub} -> 7F 27 7F)",
-            "0x27 (Default=N)", "sec_default_rejected",
-            params={"seed_sub": seed_sub})
+        seed_rows = [s for s in svc_by_sid["27"] if s.sub == seed_sub]
+        if not any(s.def_sess for s in seed_rows):
+            add("0x27", "nrc", f"NRC 0x7F：默认会话禁止 0x27 安全访问 (27 {seed_sub} -> 7F 27 7F)",
+                "0x27 (Default=N)", "sec_default_rejected",
+                params={"seed_sub": seed_sub})
         add("0x27", "nrc", "NRC 0x13（最小长度）：短包 27 -> 7F 27 13",
             "0x27 NRC 13 (MinLen)", "raw_steps",
             params={"steps": [
@@ -457,7 +462,7 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
                 {"name": "发 27 7F -> NRC 0x12", "request": "277F", "expect": "7F2712"},
                 {"name": "切回默认会话", "request": "1001", "expect": "5001", "is_check": False},
             ]})
-        if "11" in sec_subs:
+        if "11" in sec_subs and not any(s.sub == "11" and s.ext_sess for s in svc_by_sid["27"]):
             add("0x27", "nrc", "NRC 0x7E：扩展会话禁止 Boot 级取种子 (27 11 -> 7F 27 7E)",
                 "0x27 11 (Ext=N, Prog=Y)", "sec_boot_in_ext_rejected")
         add("0x27", "nrc", f"NRC 0x13（总长度）：长包 27 {seed_sub} 00 与取种子后错长度密钥 27 {key_sub} 00 -> 7F 27 13",
@@ -515,12 +520,17 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
     # ISO 14229-1: 7F -> 13(最小长度) -> 12 -> 13(总长度) -> 31 -> 22
     # =========================================================================
     if "28" in sids:
-        add("0x28", "nrc", "NRC 0x7F：默认会话禁止 0x28 通讯控制 (28 01 01 -> 7F 28 7F)",
-            "0x28 (Def=N)", "raw_steps",
-            params={"steps": [
-                {"name": "切默认会话", "request": "1001", "expect": "5001", "is_check": False},
-                {"name": "默认会话发 28 01 01 -> NRC 0x7F", "request": "280101", "expect": "7F287F"},
-            ]})
+        subs_28 = {s.sub for s in svc_by_sid["28"]}
+        # 按问卷实际支持的子功能选取请求，不绑定具体项目的子功能组合
+        req_sub28 = next((x for x in ("01", "03", "02", "00") if x in subs_28), "00")
+        disable_subs28 = [x for x in ("01", "03", "02") if x in subs_28]
+        if not any(s.def_sess for s in svc_by_sid["28"]):
+            add("0x28", "nrc", f"NRC 0x7F：默认会话禁止 0x28 通讯控制 (28 {req_sub28} 01 -> 7F 28 7F)",
+                "0x28 (Def=N)", "raw_steps",
+                params={"steps": [
+                    {"name": "切默认会话", "request": "1001", "expect": "5001", "is_check": False},
+                    {"name": f"默认会话发 28 {req_sub28} 01 -> NRC 0x7F", "request": f"28{req_sub28}01", "expect": "7F287F"},
+                ]})
         add("0x28", "nrc", "NRC 0x13（最小长度）：短包 28 -> 7F 28 13",
             "0x28 NRC 13 (MinLen)", "raw_steps",
             params={"steps": [
@@ -550,18 +560,22 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
                 {"name": "非法通讯类型 28 00 FF -> NRC 0x31", "request": "2800FF", "expect": "7F2831"},
                 {"name": "切回默认会话", "request": "1001", "expect": "5001", "is_check": False},
             ]})
-        add("0x28", "nrc", "NRC 0x22：车速超限 (50 km/h) 拒绝通讯控制 (28 01 01 -> 7F 28 22)",
+        nrc22_params = {"request": f"28{req_sub28}01", "expect": "7F2822", "speed_kmh": 50.0}
+        if "00" in subs_28:
+            nrc22_params["restore_request"] = "280001"
+        add("0x28", "nrc", f"NRC 0x22：车速超限 (50 km/h) 拒绝通讯控制 (28 {req_sub28} 01 -> 7F 28 22)",
             "0x28 NRC 22 (Speed > 3 km/h)", "nrc22_speed",
             enabled=speed_nrc22_enabled, skip_reason=speed_nrc22_skip,
-            params={"request": "280101", "expect": "7F2822", "speed_kmh": 50.0, "restore_request": "280001"})
-        add("0x28", "functional", "功能寻址 28 01 01 与 28 00 01 恢复",
-            "0x28 (P/F)", "raw_steps",
-            params={"steps": [
-                {"name": "切扩展会话", "request": "1003", "expect": "5003", "is_check": False},
-                {"name": "功能寻址 28 01 01 -> 68 01", "request": "280101", "expect": "6801", "addressing": "functional"},
-                {"name": "功能寻址 28 00 01 -> 68 00", "request": "280001", "expect": "6800", "addressing": "functional"},
-                {"name": "切回默认会话", "request": "1001", "expect": "5001", "is_check": False},
-            ]})
+            params=nrc22_params)
+        func_steps = [{"name": "切扩展会话", "request": "1003", "expect": "5003", "is_check": False},
+                      {"name": f"功能寻址 28 {req_sub28} 01 -> 68 {req_sub28}",
+                       "request": f"28{req_sub28}01", "expect": f"68{req_sub28}", "addressing": "functional"}]
+        if "00" in subs_28:
+            func_steps.append({"name": "功能寻址 28 00 01 -> 68 00",
+                               "request": "280001", "expect": "6800", "addressing": "functional"})
+        func_steps.append({"name": "切回默认会话", "request": "1001", "expect": "5001", "is_check": False})
+        add("0x28", "functional", f"功能寻址 28 {req_sub28} 01 与 28 00 01 恢复",
+            "0x28 (P/F)", "raw_steps", params={"steps": func_steps})
         add("0x28", "sprmib", "SPRMIB 抑制肯定响应 (28 80 01 -> 无响应)",
             "0x28 (SPRMIB=Y)", "raw_steps",
             params={"steps": [
@@ -569,8 +583,11 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
                 {"name": "28 80 01 抑制肯定响应（无回复）", "request": "288001", "expect_no_response": True, "timeout_ms": 250},
                 {"name": "切回默认会话", "request": "1001", "expect": "5001", "is_check": False},
             ]})
-        add("0x28", "positive", "扩展会话 28 01 01 / 28 03 01 与 28 00 01 恢复",
-            "0x28 00/01/03", "service_28_comm_ctrl")
+        pos_subs = disable_subs28 + (["00"] if "00" in subs_28 else [])
+        add("0x28", "positive", "扩展会话 " + " / ".join(f"28 {s} 01" for s in pos_subs[:-1] if s != "00")
+            + " 与 28 00 01 恢复",
+            "0x28 " + "/".join(pos_subs), "service_28_comm_ctrl",
+            params={"subs": pos_subs})
 
     # =========================================================================
     # 0x2E WriteDataByIdentifier (无子功能)
@@ -581,13 +598,14 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
         sample_did = writable_app.did if writable_app else "F190"
         sample_len = writable_app.length if writable_app else 17
 
-        add("0x2E", "nrc", f"NRC 0x7F：默认会话禁止 0x2E 写入 (2E {sample_did} -> 7F 2E 7F)",
-            "0x2E (Def=N)", "raw_steps",
-            params={"steps": [
-                {"name": "切默认会话", "request": "1001", "expect": "5001", "is_check": False},
-                {"name": f"默认会话写 0x{sample_did} -> NRC 0x7F",
-                 "request": f"2E{sample_did}{'00' * sample_len}", "expect": "7F2E7F"},
-            ]})
+        if not any(s.def_sess for s in svc_by_sid.get("2E", [])):
+            add("0x2E", "nrc", f"NRC 0x7F：默认会话禁止 0x2E 写入 (2E {sample_did} -> 7F 2E 7F)",
+                "0x2E (Def=N)", "raw_steps",
+                params={"steps": [
+                    {"name": "切默认会话", "request": "1001", "expect": "5001", "is_check": False},
+                    {"name": f"默认会话写 0x{sample_did} -> NRC 0x7F",
+                     "request": f"2E{sample_did}{'00' * sample_len}", "expect": "7F2E7F"},
+                ]})
         add("0x2E", "nrc", "NRC 0x13（最小长度）：短包 2E / 2E F1 -> 7F 2E 13",
             "0x2E NRC 13 (MinLen)", "raw_steps",
             params={"steps": [
@@ -606,14 +624,15 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
                  "request": f"2E{sample_did}{'00' * (sample_len + 1)}", "expect": "7F2E13"},
                 {"name": "切回默认会话", "request": "1001", "expect": "5001", "is_check": False},
             ]})
-        add("0x2E", "nrc", f"NRC 0x33：扩展会话未解锁禁止写 DID 0x{sample_did} (2E {sample_did} -> 7F 2E 33)",
-            "0x2E NRC 33 (Locked=N)", "raw_steps",
-            params={"steps": [
-                {"name": "切扩展会话", "request": "1003", "expect": "5003", "is_check": False},
-                {"name": f"未解锁写 0x{sample_did} -> NRC 0x33",
-                 "request": f"2E{sample_did}{'00' * sample_len}", "expect": "7F2E33"},
-                {"name": "切回默认会话", "request": "1001", "expect": "5001", "is_check": False},
-            ]})
+        if not any(s.locked for s in svc_by_sid.get("2E", [])):
+            add("0x2E", "nrc", f"NRC 0x33：扩展会话未解锁禁止写 DID 0x{sample_did} (2E {sample_did} -> 7F 2E 33)",
+                "0x2E NRC 33 (Locked=N)", "raw_steps",
+                params={"steps": [
+                    {"name": "切扩展会话", "request": "1003", "expect": "5003", "is_check": False},
+                    {"name": f"未解锁写 0x{sample_did} -> NRC 0x33",
+                     "request": f"2E{sample_did}{'00' * sample_len}", "expect": "7F2E33"},
+                    {"name": "切回默认会话", "request": "1001", "expect": "5001", "is_check": False},
+                ]})
         add("0x2E", "nrc", "NRC 0x31：写入不存在的 DID (2E FF FE 00 -> 7F 2E 31)",
             "0x2E NRC 31", "raw_steps",
             params={"steps": [
@@ -637,6 +656,9 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
             params={"request": f"2E{sample_did}{'00' * sample_len}", "expect": "7F2E72"})
 
         persist_candidates = []
+        # 问卷 remark 声明"DebugMode=0x00 时 2E 返回 NRC22"的 DID，写入依赖先切 Dem Debug Mode
+        debug_mode_did = next(
+            (x.did for x in q.dids if x.support_2e and "debug mode" in x.name.lower()), None)
         for d in q.dids:
             if not d.support_2e:
                 continue
@@ -653,13 +675,21 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
                     params={"did": d.did, "name": d.name, "length": d.length,
                             "data_type": d.data_type, "unlock": unlock_lvl})
                 continue
+            dep_skip = ""
+            if (debug_mode_did and d.did != debug_mode_did
+                    and "debugmode=0x00" in (d.remark or "").lower().replace(" ", "")
+                    and "nrc22" in (d.remark or "").lower().replace(" ", "")):
+                dep_skip = (f"依赖 Dem Debug Mode=0x01（先写 DID 0x{debug_mode_did}=01）；"
+                            f"DebugMode=0x00 时 2E 返回 NRC 0x22，默认跳过，补前置步骤后可启用")
             add("0x2E", "positive",
                 f"写 DID 0x{d.did} {d.name} ({d.length}B, {unlock_lvl or 'locked'}解锁: NRC33锁态拒绝→写→回读→恢复原值)",
                 f"DID 0x{d.did} ({d.data_source})", "did_write_restore",
+                enabled=not dep_skip, skip_reason=dep_skip,
                 params={
                     "did": d.did, "name": d.name, "length": d.length,
                     "data_type": d.data_type, "unlock": unlock_lvl,
                     "w_locked": d.w_locked,
+                    "r_locked": d.r_locked, "r_app": d.r_app, "r_imotion": d.r_imotion,
                 })
             if d.data_source.lower() == "nvmdid" and d.w_app and d.length <= 4:
                 persist_candidates.append(d)
@@ -735,6 +765,10 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
         seen_rids: set[str] = set()
         for r in q.rids:
             is_calib = any(k in r.name.lower() for k in _CALIBRATION_KEYWORDS)
+            # Request Data 是内部事件 ID/标识符时，工具无法合成合法值（如 ID=0 按需求回 0x31），
+            # 相应解锁/正向用例默认关闭，待提供有效参数后再启用
+            req_lc = (r.req_data or "").lower()
+            needs_internal_id = any(k in req_lc for k in ("event id", "eventid", "事件 id", "事件id"))
             if r.rid not in seen_rids and not r.def_sess:
                 seen_rids.add(r.rid)
                 add("0x31", "nrc", f"NRC 0x7F：RID 0x{r.rid} {r.name} 默认会话拒绝 (7F 31 7F)",
@@ -744,6 +778,8 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
                 if not r.locked:
                     add("0x31", "nrc", f"NRC 0x33：RID 0x{r.rid} {r.name} 扩展会话未解锁拒绝 (7F 31 33)",
                         f"RID 0x{r.rid} (Locked=N)", "raw_steps",
+                        enabled=not needs_internal_id,
+                        skip_reason="Request Data 为内部事件 ID，全 0 属非法参数（按需求回 0x31）；需提供有效 ID 后启用" if needs_internal_id else "",
                         params={"steps": [
                             {"name": "切扩展会话", "request": "1003", "expect": "5003", "is_check": False},
                             {"name": f"未解锁执行 RID 0x{r.rid} -> NRC 0x33",
@@ -757,10 +793,16 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
                     unlock_lvl = "app"
                 elif r.imotion_unlocked:
                     unlock_lvl = "develop"
+            exec_enabled = (not is_calib) and (not needs_internal_id)
+            if is_calib:
+                exec_skip = "涉及摄像头硬件标定动作，默认关闭；台架需测标定时可开启"
+            elif needs_internal_id:
+                exec_skip = "Request Data 为内部事件 ID，全 0 属非法参数（按需求回 0x31）；需提供有效 ID 后启用"
+            else:
+                exec_skip = ""
             add("0x31", "positive", f"RID 0x{r.rid} {r.name} (0x31 {r.control_type}) 正向执行",
                 f"RID 0x{r.rid} sub=0x{r.control_type}", "rid_execute",
-                enabled=not is_calib,
-                skip_reason="涉及摄像头硬件标定动作，默认关闭；台架需测标定时可开启" if is_calib else "",
+                enabled=exec_enabled, skip_reason=exec_skip,
                 params={
                     "rid": r.rid, "name": r.name, "control_type": r.control_type,
                     "req_size": r.req_size, "resp_size": r.resp_size,
@@ -817,12 +859,13 @@ def build_test_items(q: QuestionnaireData, project: str | None = None) -> dict[s
     # ISO 14229-1: 7F -> 13(最小长度) -> 12 -> 13(总长度) -> 31 -> 22
     # =========================================================================
     if "85" in sids:
-        add("0x85", "nrc", "NRC 0x7F：默认会话禁止 0x85 控制 DTC 设置 (85 02 -> 7F 85 7F)",
-            "0x85 (Def=N)", "raw_steps",
-            params={"steps": [
-                {"name": "切默认会话", "request": "1001", "expect": "5001", "is_check": False},
-                {"name": "默认会话发 85 02 -> NRC 0x7F", "request": "8502", "expect": "7F857F"},
-            ]})
+        if not any(s.def_sess for s in svc_by_sid["85"]):
+            add("0x85", "nrc", "NRC 0x7F：默认会话禁止 0x85 控制 DTC 设置 (85 02 -> 7F 85 7F)",
+                "0x85 (Def=N)", "raw_steps",
+                params={"steps": [
+                    {"name": "切默认会话", "request": "1001", "expect": "5001", "is_check": False},
+                    {"name": "默认会话发 85 02 -> NRC 0x7F", "request": "8502", "expect": "7F857F"},
+                ]})
         add("0x85", "nrc", "NRC 0x13（最小长度）：短包 85 -> 7F 85 13",
             "0x85 NRC 13 (MinLen)", "raw_steps",
             params={"steps": [

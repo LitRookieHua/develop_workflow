@@ -280,6 +280,9 @@ def _exec_single_step(
     delay_ms = step.get("delay_after_ms")
     if delay_ms is None:
         delay_ms = timing["step_delay_ms"]
+    # 真实 ECU 复位（11 xx 收到 51 xx 正响应）后需要约 2s 重启，避免后续步骤过早发送导致误 TIMEOUT
+    if result.response and result.response[0] == 0x51:
+        delay_ms = max(delay_ms, 2000)
     if delay_ms > 0:
         time.sleep(delay_ms / 1000.0)
 
@@ -447,7 +450,7 @@ def run_report(
                             txt = "".join(chr(b) if 32 <= b < 127 else "." for b in raw_p).rstrip("\x00 ")
                             ecu_info[f"0x{did_h} {_ECU_INFO_DIDS[did_h]}"] = txt or sr["response"][6:]
 
-                        if sr["verdict"] != "PASS":
+                        if sr["verdict"] != "PASS" and not st.get("optional"):
                             if case_verdict == "PASS":
                                 case_verdict = sr["verdict"]
                             # 若写入测试中途失败，仍继续执行 restore_from_var 步骤以恢复原值
