@@ -129,7 +129,7 @@
 ### 3.5 影响范围评估
 
 * 影响所有使用 Dcm_AutoGen 生成 DCM 服务表的 J6 变体：带子功能且会话受限的服务均可能在默认会话返回 0x7E/0x31，而非 0x7F。
-* 本轮仅修改 J02 develop 分支；DV 线待定（DV 问卷 0x11 Default=N，但现网行为依赖默认会话可用，需业务确认问卷口径后再同步）。
+* 本轮修改 J02 develop 与 DV 两条线：develop 走正规路径（问卷 → 生成器 → ISOLAR 重生成）；DV 线不重生成，移植 develop 产物后在 `Dcm_Lcfg_Dsd.c` 手工打 `J02PATCH P1`，保留 DV 特有需求 C097FAWVW-25（0x11 默认会话无解锁可用）。
 * 服务级掩码改为数据驱动后，0x19 收紧为 Default|Extended（编程会话返回 0x7F）；0x14/0x22/0x2E 在 HEAD 中已是正确值，无变化。
 
 ---
@@ -151,7 +151,9 @@
 | 3 | 问卷 History 升版 | `UDS_Diagnostic_Questionnaire_J02.xlsx` | V1.9 记录生成规则变化，数据单元格未改 | 无 |
 | 4 | 修正 TC-042 测试期望 | `reports/j02/dcm/01_test_items.yaml`、`02_testcases.yaml` | 期望 `7F2214` → `7F2213` 并注明 OEM 5-DID 上限 | 无（测试资产） |
 
-* **交接物**：V2 工作区分支 `feature/C097FAWVW-86-j02-dcm-nrc-compliance`，commit `353d46a1c`（DCM）、`c92083de2`（idia 0x11 复位流程）
+* **交接物**：
+  * develop：V2 工作区分支 `feature/C097FAWVW-86-j02-dcm-nrc-compliance`，commit `353d46a1c`（DCM）、`c92083de2`（idia 0x11 复位流程），PR #660（已合并）
+  * DV：V2 工作区分支 `feature/C097FAWVW-86-j02-dcm-nrc-compliance-dv`（基于 `release/FAWVW/J02_C097/DV` `6741abccc`），commit `ba69bbb15`，PR #664
 * **正式开发关联**：Story C097FAWVW-86
 
 ### 5.2 预防措施(Preventive Action,治同类)
@@ -161,6 +163,7 @@
 | 1 | 生成器默认按子功能会话并集生成服务级引用，防止 0x7F 路径缺失 | Dcm_AutoGen | 已更新 |
 | 2 | 保留 C85 A/B 回归用例，覆盖 0x11/0x27/0x28/0x31/0x85 默认会话 0x7F 与子功能 0x7E 回归 | `tests/harness/dcm_nrc_c85/` | 已新增 |
 | 3 | DCM 全量报告基线固化 0x19/0x2E/0x14 等服务级会话行为 | `tools/DiagnosticTester/reports/j02/dcm/` | 已更新 TC-042 |
+| 4 | DV 线 0x11 权限以 `J02PATCH P1` 显式保留，ISOLAR 重生成后按标记重放 | `Dcm_Lcfg_Dsd.c`（DV 分支） | 已新增 |
 
 ---
 
@@ -194,8 +197,9 @@
 | 分析开始 | 2026-12-03 | @Hua Yao | V2 基线建立 |
 | 根因确认 | 2026-12-03 | @Hua Yao | 问题 1/2 缺陷、TC-042 测试期望错误 |
 | 修复验证通过 | 2026-12-03 | @Hua Yao | A/B 对照 PASS 144/0 |
-| 正式提交 | 2026-12-03 | @Hua Yao | commit `353d46a1c` / `c92083de2`，PR 待建 |
-| 关闭 | — | — | PR 合并后按路线一推进至 IMPLEMENTED |
+| 正式提交 | 2026-12-03 | @Hua Yao | commit `353d46a1c` / `c92083de2`，PR #660（develop，已合并） |
+| DV 交付 | 2026-12-03 | @Hua Yao | commit `ba69bbb15`，PR #664（DV 线，J02PATCH P1 保留 0x11 权限，未做本地编译/台架验证） |
+| 关闭 | 2026-12-03 | @Hua Yao | PR #660（develop）、#664（DV）均合并；Story C097FAWVW-86 已解决，问题单推进至 IMPLEMENTED |
 
 ---
 
