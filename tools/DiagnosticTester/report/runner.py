@@ -287,6 +287,8 @@ def _exec_single_step(
         time.sleep(delay_ms / 1000.0)
 
     exp_disp = step.get("expect") or (" / ".join(step["expect_any"]) if step.get("expect_any") else "")
+    if not exp_disp and step.get("security_access") and step["security_access"] in levels:
+        exp_disp = f"67{levels[step['security_access']].key_sub:02X}"
     if step.get("expect_no_response"):
         exp_disp = "(无响应)"
     elif step.get("expect_len") is not None:

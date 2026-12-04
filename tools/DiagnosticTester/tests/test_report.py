@@ -394,5 +394,19 @@ def test_rx_prog_only_rids_and_data_driven_nrc12_and_s3(tmp_path: Path):
     with pytest.raises(FileNotFoundError):
         _load_config(tmp_path / "missing.yaml")
 
+    # 5. 报告渲染包含前置/收尾所有步骤（含 is_check=False 的 10 03 / 10 01 与安全解锁期望 67 02）
+    from report.renderer import _case_frame_lines
+    reqs, exps, resps = _case_frame_lines({
+        "steps": [
+            {"request": "1003", "expect": "5003", "response": "5003003200C8", "is_check": False},
+            {"request": "2701+2702", "expect": "", "response": "6702", "is_check": False},
+            {"request": "3101F00100000000", "expect": "7F3131", "response": "7101F00100", "is_check": True},
+            {"request": "1001", "expect": "5001", "response": "5001003200C8", "is_check": False},
+        ]
+    })
+    assert reqs == ["10 03", "27 01+2702", "31 01 F0 01 00 00 00 00", "10 01"]
+    assert exps == ["50 03", "67 02", "7F 31 31", "50 01"]
+    assert resps == ["50 03 00 32 00 C8", "67 02", "71 01 F0 01 00", "50 01 00 32 00 C8"]
+
 
 

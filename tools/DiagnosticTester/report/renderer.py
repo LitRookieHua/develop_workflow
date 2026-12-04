@@ -36,13 +36,23 @@ def _fmt_hex_line(s: str, max_bytes: int = 24) -> str:
 
 
 def _case_frame_lines(case: dict[str, Any], max_bytes: int = 24) -> tuple[list[str], list[str], list[str]]:
-    """方案 A：提取同一 Case 下所有检查步骤的真实 1:1 对齐报文行（请求 / 期望 / 实际响应）。"""
+    """提取同一 Case 下所有执行步骤的真实 1:1 对齐报文行（请求 / 期望 / 实际响应），包含前置切会话/解锁与收尾恢复。"""
     steps = case.get("steps") or []
-    checks = [s for s in steps if s.get("is_check", True)]
-    if checks:
-        reqs = [_fmt_hex_line(s.get("request", ""), max_bytes) for s in checks]
-        exps = [_fmt_hex_line(s.get("expect", ""), max_bytes) for s in checks]
-        resps = [_fmt_hex_line(s.get("response", ""), max_bytes) for s in checks]
+    if steps:
+        reqs: list[str] = []
+        exps: list[str] = []
+        resps: list[str] = []
+        for s in steps:
+            raw_req = str(s.get("request", "") or "")
+            raw_exp = str(s.get("expect", "") or "")
+            if not raw_exp and "+" in raw_req:
+                # 兼容旧 03_results.json 中安全解锁步骤 (27XX+27YY) 期望为空的情况
+                m_sec = re.fullmatch(r"27[0-9A-Fa-f]{2}\+27([0-9A-Fa-f]{2})", raw_req.strip())
+                if m_sec:
+                    raw_exp = f"67{m_sec.group(1).upper()}"
+            reqs.append(_fmt_hex_line(raw_req, max_bytes))
+            exps.append(_fmt_hex_line(raw_exp, max_bytes))
+            resps.append(_fmt_hex_line(s.get("response", ""), max_bytes))
         return reqs, exps, resps
     reqs = [_fmt_hex_line(x, max_bytes) for x in str(case.get("summary_req", "")).splitlines() if x.strip()]
     exps = [_fmt_hex_line(x, max_bytes) for x in str(case.get("summary_expect", "")).splitlines() if x.strip()]
