@@ -2,3 +2,5 @@
 check_dtc_table: ON
 gen_dem_table: ON
 gen_fim_code: ON
+# 快照数必须与 NvM/Fee 块长匹配: v2xeu NvM 28B/Fee 30B 对应单快照(28B 结构体)
+max_freeze_frame_records: 1

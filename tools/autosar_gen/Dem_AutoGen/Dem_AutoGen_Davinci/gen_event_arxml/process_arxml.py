@@ -613,7 +613,8 @@ def ProcessArxml(xml_path, excel_data):
         name = ['DEFINITION-REF', 'VALUE']
         attr = ['DEST', '']
         value = ['ECUC-INTEGER-PARAM-DEF', '']
-        text = ['/MICROSAR/Dem/DemConfigSet/DemEventParameter/DemMaxNumberFreezeFrameRecords', '2']
+        text = ['/MICROSAR/Dem/DemConfigSet/DemEventParameter/DemMaxNumberFreezeFrameRecords',
+                os.environ.get('DEM_MAX_FREEZE_FRAME_RECORDS', '2')]
         write_two_sub_node(dom, root, name, attr, value, text)
         father_node.appendChild(root)
 

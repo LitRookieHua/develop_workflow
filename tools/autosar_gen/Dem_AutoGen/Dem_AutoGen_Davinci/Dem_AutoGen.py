@@ -164,6 +164,8 @@ def discover_excel(evm_script: Path, excel_arg):
 
 
 FEATURES = ("check_dtc_table", "gen_dem_table", "gen_fim_code")
+# 可选参数 (非功能开关): 快照数需与 NvM/Fee 块长匹配, 按变体覆盖 (dem_max_freeze_frame_records)
+OPTIONS = {"max_freeze_frame_records": 2}
 
 
 def load_config(config_arg):
@@ -191,10 +193,11 @@ def load_config(config_arg):
         raise ValueError("未找到默认配置 %s" % path)
 
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    unknown = sorted(set(data) - set(FEATURES))
+    unknown = sorted(set(data) - set(FEATURES) - set(OPTIONS))
     if unknown:
         raise ValueError("%s 含未知功能项: %s (可用: %s)"
-                         % (path, ", ".join(unknown), ", ".join(FEATURES)))
+                         % (path, ", ".join(unknown),
+                            ", ".join(tuple(FEATURES) + tuple(OPTIONS))))
     missing = sorted(set(FEATURES) - set(data))
     if missing:
         raise ValueError("%s 缺少功能项: %s" % (path, ", ".join(missing)))
@@ -208,16 +211,21 @@ def load_config(config_arg):
             cfg[key] = val.upper() == "ON"
         else:
             raise ValueError("%s 中 %s 的值应为 ON 或 OFF" % (path, key))
+    for key, default in OPTIONS.items():
+        val = data.get(key, default)
+        if isinstance(val, bool) or not isinstance(val, int) or val < 1:
+            raise ValueError("%s 中 %s 的值应为正整数" % (path, key))
+        cfg[key] = val
     return path, cfg
 
 
-def run_step(title, cmd, cwd, tail_on_fail=25, check=True):
+def run_step(title, cmd, cwd, tail_on_fail=25, check=True, extra_env=None):
     print("[dem_autogen] ==> %s" % title)
     t0 = time.time()
     proc = subprocess.run(
         cmd, cwd=str(cwd), capture_output=True, text=True,
         encoding="utf-8", errors="replace",
-        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        env={**os.environ, "PYTHONIOENCODING": "utf-8", **(extra_env or {})},
     )
     dt = time.time() - t0
     if check and proc.returncode != 0:
@@ -354,6 +362,7 @@ def main():
     print("[dem_autogen] 配置      : %s" % cfg_path.name)
     print("[dem_autogen] 功能开关  : %s" % ", ".join(
         "%s=%s" % (k, "ON" if cfg[k] else "OFF") for k in FEATURES))
+    print("[dem_autogen] 快照数    : %d" % cfg["max_freeze_frame_records"])
     print("[dem_autogen] DTC 表    : %s" % excel.name)
     print("[dem_autogen] Sheet     : %s" % sheet)
     print("[dem_autogen] MCU 仓库  : %s" % repo)
@@ -388,7 +397,9 @@ def main():
                 (paths.evm_script / csv).unlink(missing_ok=True)
             run_step("Step 5/9c 生成 Event ARXML",
                      [sys.executable, str(GEN_EVENT), excel.name, sheet, str(paths.ecuc)],
-                     cwd=paths.evm_script)
+                     cwd=paths.evm_script,
+                     extra_env={"DEM_MAX_FREEZE_FRAME_RECORDS":
+                                str(cfg["max_freeze_frame_records"])})
             for csv in TEMP_CSVS:
                 (paths.evm_script / csv).unlink(missing_ok=True)
 
