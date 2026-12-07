@@ -1,0 +1,58 @@
+# F4CMC-131 / Story F4CMC-135: RX DCM NRC priority (0x10) + programming-only RID
+# session/security (F001/FF00/FF01) + F002 total-length checks.
+#
+# Baseline (red): P1 107F00 -> 7F1013 (want 7F1012); P2 F001/FF00/FF01 in extended
+# session without unlock -> positive; P3 3101F00200 -> positive (want 7F3113).
+# After fix (green): all expects below pass; the regression steps keep the
+# previously-correct behaviour (107F/10/100100/FE00/F002-positive/default 0x7F).
+steps:
+  # --- Problem 1: 0x10 NRC priority (ISO: subfunction 0x12 before total length 0x13) ---
+  - name: P1-107F00 无效子功能长包 -> 7F1012
+    request: "107F00"
+    expect: "7F1012"
+  - name: P1-回归-107F 无效子功能短包 -> 7F1012
+    request: "107F"
+    expect: "7F1012"
+  - name: P1-回归-10 缺子功能 -> 7F1013
+    request: "10"
+    expect: "7F1013"
+  - name: P1-回归-100100 合法子功能长包 -> 7F1013
+    request: "100100"
+    expect: "7F1013"
+
+  # --- 回归: 默认会话 0x31 服务级拒绝 (7F 31 7F), RID F001 ---
+  - name: 回归-默认会话 F001 服务级拒绝 -> 7F317F
+    request: "3101F00100000000"
+    expect: "7F317F"
+
+  # --- 进扩展会话（未解锁） ---
+  - name: 进扩展会话
+    request: "1003"
+    expect: "5003"
+
+  # --- Problem 2: programming-only RIDs (Prog=Y, Ext=N, L3=Y) 扩展会话须 0x31 ---
+  - name: P2-F001 CheckMemory 扩展会话拒绝 -> 7F3131
+    request: "3101F00100000000"
+    expect: "7F3131"
+  - name: P2-FF00 EraseMemory 扩展会话拒绝 -> 7F3131
+    request: "3101FF00000000000000000000"
+    expect: "7F3131"
+  - name: P2-FF01 CheckProgrammingDependencies 扩展会话拒绝 -> 7F3131
+    request: "3101FF01"
+    expect: "7F3131"
+
+  # --- 回归: FE00 扩展会话未解锁仍应 0x33（既有正确行为不被破坏） ---
+  - name: 回归-FE00 扩展会话未解锁 -> 7F3133
+    request: "3101FE00"
+    expect: "7F3133"
+
+  # --- Problem 3: F002 请求参数总长度校验 ---
+  - name: P3-F002 多 1 字节 -> 7F3113
+    request: "3101F00200"
+    expect: "7F3113"
+  # --- 回归: F002 正向（扩展会话，无请求参数）---
+  - name: 回归-F002 正向执行 -> 7101F00200
+    request: "3101F002"
+    expect: "7101F00200"
+
+on_fail: continue

@@ -1,0 +1,26 @@
+# F4CMC-135 positive-path guard: programming-only RIDs must still execute when
+# the ECU is in programming session AND Boot L3 is unlocked (security level 9).
+# Proves the new session/security gates do not over-block the legitimate
+# programming flow. Note: RX reaches programming session only via extended
+# (10 03 -> 10 02; direct 10 02 from default is 7F 10 7E per TC-004), and Boot
+# seed 27 11 is only available in programming session (TC-089).
+steps:
+  - name: 进扩展会话 10 03
+    request: "1003"
+    expect: "5003"
+  - name: 扩展切编程会话 10 02
+    request: "1002"
+    expect: "5002"
+  - name: Boot L3 安全解锁 27 11 / 27 12
+    security_access: boot
+  - name: F001 CheckMemory 编程+解锁 -> 正响应
+    request: "3101F00100000000"
+    expect: "7101F001"
+  - name: FF01 CheckProgrammingDependencies 编程+解锁 -> 正响应
+    request: "3101FF01"
+    expect: "7101FF01"
+  - name: 回默认会话 10 01
+    request: "1001"
+    expect: "5001"
+
+on_fail: continue
