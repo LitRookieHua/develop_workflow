@@ -200,7 +200,7 @@
 | 根因确认 | 2026-12-07 | @Hua Yao | 用户确认是问题；立项 D3ACYI-2762 |
 | 修复验证通过 | 2026-12-07 | Snow Xiao | HIL 按复现步骤验证通过 |
 | 正式提交 | 2026-12-07 | @Hua Yao | develop 20a847f4 / V460 daf07d23；PR #757 / #758 |
-| 关闭 | 待 PR 合并后 | — | Story 4→5；Problem 路线一至 IMPLEMENTED（合并后执行） |
+| 关闭 | 2026-12-07 | @Hua Yao | PR #757 / #758 均已合并；Story D3ACYI-2762 已解决；Problem D3ACYI-2760 至 IMPLEMENTED（RESOLVED 由测试侧回归关）；已通知报告人 |
 
 ---
 
