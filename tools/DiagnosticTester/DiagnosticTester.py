@@ -7,6 +7,7 @@
   python DiagnosticTester.py unlock --config <config.yaml> app             0x27 安全解锁
   python DiagnosticTester.py dem --config <config.yaml>                    故障检测报告（DTC/event/fimfid）
   python DiagnosticTester.py dem-map --config <config.yaml>                手动粘贴响应离线解析 DEM map
+  python DiagnosticTester.py sim --config <config.yaml> [--scenario 1]    台架环境模拟（周期发送 CAN 报文）
   python DiagnosticTester.py report plan --questionnaire <q.xlsx> --dir <dir>   阶段1：生成测试项目清单
   python DiagnosticTester.py report gen --dir <dir> [--config <config.yaml>]    阶段2：生成测试用例
   python DiagnosticTester.py report run --dir <dir> --config <config.yaml>      阶段3：跑用例并出三格式报告
@@ -29,6 +30,7 @@ from report import (
     plan_dem_report,
     plan_from_questionnaire,
     render_reports,
+    run_dem_env_sim,
     run_dem_report,
     run_report,
 )
@@ -297,6 +299,28 @@ def cmd_report_dem_run(args):
     return 0 if s["fail"] == 0 and s["timeout"] == 0 else 1
 
 
+def cmd_sim(args):
+    cfg = load_config(args.config)
+    driver = make_driver(cfg)
+    rec = Recorder(new_run_dir(LOGS_DIR, prefix=f"{config_project(args.config)}_sim"))
+    try:
+        summary = run_dem_env_sim(
+            cfg, driver,
+            scenario_selector=args.scenario,
+            overrides=args.set,
+            duration_s=args.duration,
+            log=rec.event,
+            on_send=lambda f: rec.frame(f, is_rx=False),
+        )
+    finally:
+        rec.close()
+        driver.close()
+    stats = "，".join(f"{n}={c}" for n, c in summary["frames"].items())
+    print(f"台架环境模拟结束（{summary['elapsed_s']:.1f}s）：{stats}")
+    print(f"日志目录：{rec.run_dir}")
+    return 0
+
+
 def cmd_chat(args):
     cfg = load_config(args.config)
     levels = cfg["security_levels"]
@@ -390,6 +414,18 @@ def main(argv=None):
     p_demmap = sub.add_parser("dem-map", help="手动粘贴响应离线解析 DEM map（不连 ECU）")
     p_demmap.add_argument("--config", required=True)
     p_demmap.set_defaults(func=cmd_dem_map)
+
+    p_sim = sub.add_parser(
+        "sim", help="台架环境模拟：按 dem.snapshot_inject 配置周期发送 CAN 报文"
+                    "（扮演缺失/失效的节点，如 0x311/0x328）")
+    p_sim.add_argument("--config", required=True, help="项目配置 yaml")
+    p_sim.add_argument("--scenario", default=None,
+                       help="场景序号（1 起）或名称关键字，默认第 1 个场景")
+    p_sim.add_argument("--set", action="append", default=None, metavar="KEY=VALUE",
+                       help="覆盖场景参数（可多次，如 --set speed_kmh=100 --set amb_temp_c=25.5）")
+    p_sim.add_argument("--duration", type=float, default=None, metavar="SEC",
+                       help="运行秒数；缺省持续发送直到 Ctrl+C")
+    p_sim.set_defaults(func=cmd_sim)
 
     p_rep = sub.add_parser("report", help="诊断测试报告三阶段工作流（plan / gen / run / render）")
     rep_sub = p_rep.add_subparsers(dest="report_cmd", required=True)

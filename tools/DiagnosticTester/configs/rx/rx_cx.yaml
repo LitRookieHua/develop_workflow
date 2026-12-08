@@ -89,11 +89,16 @@ dem:
       name: 环境数据
       length: 20
       fields:
+        - { role: amb_temp, offset: 4, length: 1 }
+        - { role: speed, offset: 5, length: 2 }
         - { role: runtime_upper, offset: 7, length: 1 }
         - { role: runtime_lower, offset: 8, length: 2 }
 
-  # 快照激励：RX 里程来源 CAN0 0x154 METER_OUT_03，引擎运行时间来源 CAN0 0x34E METER_OUT_09
+  # 快照激励：RX 里程来源 CAN0 0x154 METER_OUT_03，引擎运行时间来源 CAN0 0x34E METER_OUT_09，
+  # 车外温度来源 0x311 METER_OUT_04（无 E2E），车速来源 0x328 BS_328h
   # 0x34E E2E：CRC8-H1D(dataId=0x34E, init=0x77, crc@byte7)，滚动计数 byte6 低 4 位，每帧 +1
+  # 0x328 E2E（NetCom_Callout_Can.cpp）：CRC8-H1D(dataId=0x000, init=0x00) 仅覆盖 byte4~6
+  # 且 crc@byte7（data_offset=4/data_length=4），滚动计数 byte4 高 4 位（counter_shift=4），每帧 +1
   snapshot_inject:
     repeat: 4          # 每个场景每报文连发帧数（覆盖 ECU 接收周期）
     gap_ms: 40         # 每轮帧间隔
@@ -117,10 +122,29 @@ dem:
           - { name: MTR_ENG_On_Time_Hour, role: eng_hour, start_bit: 36, length: 5, byte_order: motorola }
           - { name: MTR_ENG_On_Time_Minute, role: eng_minute, start_bit: 47, length: 6, byte_order: motorola }
           - { name: MTR_ENG_On_Time_Second, role: eng_second, start_bit: 41, length: 6, byte_order: motorola }
+      - name: METER_OUT_04
+        can_id: 0x311
+        period_ms: 100
+        length: 8
+        is_fd: true
+        signals:
+          - { name: AMB_TEMP_MET, role: amb_temp, start_bit: 47, length: 8, byte_order: motorola, factor: 0.5, offset: -40, min: -40, max: 85 }
+      - name: BS_328h
+        can_id: 0x328
+        period_ms: 20
+        length: 8
+        is_fd: true
+        e2e: { type: crc8_h1d, data_id: 0x000, init: 0x00, crc_index: 7, data_offset: 4, data_length: 4, counter_offset: 4, counter_mask: 0xF0, counter_shift: 4, counter_start: 1 }
+        signals:
+          - { name: VEH_SPEED_S_PR, role: speed, start_bit: 47, length: 16, byte_order: motorola, factor: 0.0078125, min: 0, max: 511.98 }
     scenarios:
-      - name: "场景1：里程 74565 km / 引擎运行 10:20:30"
+      - name: "场景1：里程 74565 km / 引擎运行 10:20:30 / 车外 25.5°C / 车速 100 km/h"
         odo_km: 74565.0
         engine_on: "10:20:30"
-      - name: "场景2：里程 344865 km / 引擎运行 14:35:45"
+        amb_temp_c: 25.5
+        speed_kmh: 100.0
+      - name: "场景2：里程 344865 km / 引擎运行 14:35:45 / 车外 -12.5°C / 车速 511.98 km/h"
         odo_km: 344865.0
         engine_on: "14:35:45"
+        amb_temp_c: -12.5
+        speed_kmh: 511.98

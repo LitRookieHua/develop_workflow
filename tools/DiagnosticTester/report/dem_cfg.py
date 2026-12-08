@@ -187,7 +187,18 @@ def scenario_runtime_seconds(scenario: dict[str, Any]) -> int:
     return h * 3600 + m * 60 + s
 
 
-def _field_expected(role: str, length: int, field: dict[str, Any], odo_raw: int, runtime: int) -> str | None:
+def scenario_amb_temp_raw(scenario: dict[str, Any]) -> int:
+    """车外温度物理值 -> DBC 原始值（AMB_TEMP_MET factor 0.5 / offset -40）。"""
+    return int(round((float(scenario.get("amb_temp_c", 0.0)) + 40.0) / 0.5))
+
+
+def scenario_speed_raw(scenario: dict[str, Any]) -> int:
+    """车速物理值 -> DBC 原始值（VEH_SPEED_S_PR factor 1/128 km/h）。"""
+    return int(round(float(scenario.get("speed_kmh", 0.0)) * 128.0))
+
+
+def _field_expected(role: str, length: int, field: dict[str, Any], odo_raw: int, runtime: int,
+                    amb_raw: int = 0, speed_raw: int = 0) -> str | None:
     if role == "odo_scale":
         return f"{int(field.get('value', 1)) & 0xFF:02X}"
     if role == "odo_upper":
@@ -198,6 +209,10 @@ def _field_expected(role: str, length: int, field: dict[str, Any], odo_raw: int,
         return f"{(runtime >> 16) & 0xFF:02X}"
     if role == "runtime_lower":
         return f"{runtime & 0xFFFF:04X}"
+    if role == "amb_temp":
+        return f"{amb_raw & 0xFF:02X}"
+    if role == "speed":
+        return f"{speed_raw & 0xFFFF:04X}"
     if role == "static":
         v = int(field.get("value", 0)) & ((1 << (8 * length)) - 1)
         return v.to_bytes(length, "big").hex().upper()
@@ -211,12 +226,15 @@ def compute_expected_snapshot_fields(
     """按快照 DID 字段角色计算期望字节：{DID: [(offset, expected_hex, role), ...]}。"""
     odo_raw = scenario_odo_raw(scenario)
     runtime = scenario_runtime_seconds(scenario)
+    amb_raw = scenario_amb_temp_raw(scenario)
+    speed_raw = scenario_speed_raw(scenario)
     result: dict[str, list[tuple[int, str, str]]] = {}
     for did, spec in snapshot_dids.items():
         checks: list[tuple[int, str, str]] = []
         for f in spec.get("fields") or []:
             role = str(f.get("role", ""))
-            exp = _field_expected(role, int(f.get("length", 1)), f, odo_raw, runtime)
+            exp = _field_expected(role, int(f.get("length", 1)), f, odo_raw, runtime,
+                                  amb_raw=amb_raw, speed_raw=speed_raw)
             if exp is not None:
                 checks.append((int(f.get("offset", 0)), exp, role))
         result[did] = checks

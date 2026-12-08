@@ -30,6 +30,20 @@ python DiagnosticTester.py run testcase/<项目>/<用例>/<用例>.yaml --config
 - 退出码：0 全 PASS / 1 有 FAIL/TIMEOUT / 2 配置错 / 3 运行期异常
 - 也可经测试桩转发：`tests/harness/diag_test/run_case.py --testcase case_example.yaml --config ../../tools/DiagnosticTester/configs/<项目>/<配置>.yaml`
 
+### 3. 台架环境模拟 — `sim` 子命令
+
+适用：台架缺少部分环境报文发送方（如无 0x311 车外温度节点、0x328 发送方 E2E CRC 错误被 ECU 丢弃），快照/功能读到 SNA 哨兵时，用工具扮演缺失/失效节点持续发送。
+
+```bash
+python DiagnosticTester.py sim --config configs/<项目>/<配置>.yaml \
+    [--scenario <序号1起|名称关键字>] [--set key=value ...] [--duration 秒]
+```
+
+- 报文/信号/E2E 定义全部来自该配置 `dem.snapshot_inject` 节（数据驱动，复用 DEM 报告注入同一套帧构造）；各报文按自身 `period_ms` 周期发送，E2E 滚动计数逐帧 +1
+- `--set` 覆盖场景参数（如 `--set speed_kmh=100 --set amb_temp_c=25.5`）；`--duration` 缺省则持续发送直到 Ctrl+C
+- 注意：sim 占用 CAN 设备期间，同一设备不能再跑诊断用例；需要 UDS 交互时先停 sim（Com 侧信号在超时窗口内保持最后值）
+- 日志：`logs/<项目>_sim_<时间戳>/`（run.log + trace.blf）
+
 ## MCU 日志采集 — LogCollection
 
 适用：板子在跑时拉取 MCU 侧日志（/log/mcu），用于问题取证、插桩输出确认。

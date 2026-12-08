@@ -60,6 +60,10 @@ def _signal_values(msg_cfg: dict[str, Any], scenario: dict[str, Any]) -> dict[st
             vals[name] = float(m)
         elif role == "eng_second":
             vals[name] = float(s)
+        elif role == "amb_temp":
+            vals[name] = float(scenario.get("amb_temp_c", 0.0))
+        elif role == "speed":
+            vals[name] = float(scenario.get("speed_kmh", 0.0))
         elif role in ("static", "odo_scale"):
             vals[name] = float(sig.get("value", sig.get("default", 0.0)))
         else:
@@ -70,18 +74,60 @@ def _signal_values(msg_cfg: dict[str, Any], scenario: dict[str, Any]) -> dict[st
 def _apply_crc8_h1d(frame: CanFrame, e2e_cfg: dict[str, Any], counters: dict[int, int]) -> CanFrame:
     cid = frame.can_id
     mask = int(e2e_cfg.get("counter_mask", 0x0F))
-    cnt = counters.get(cid, int(e2e_cfg.get("counter_start", 1))) & mask
+    shift = int(e2e_cfg.get("counter_shift", 0))
+    cnt_mask = (mask >> shift) if shift else mask
+    cnt = counters.get(cid, int(e2e_cfg.get("counter_start", 1))) & cnt_mask
     buf = bytearray(frame.data)
     off = int(e2e_cfg.get("counter_offset", 6))
-    buf[off] = (buf[off] & (~mask & 0xFF)) | (cnt & mask)
+    buf[off] = (buf[off] & (~mask & 0xFF)) | ((cnt << shift) & mask)
     crc_idx = int(e2e_cfg.get("crc_index", 7))
-    buf[crc_idx] = crc8_h1d(buf, int(e2e_cfg.get("data_id", cid)),
-                            init=int(e2e_cfg.get("init", 0x77)), crc_index=crc_idx)
-    counters[cid] = (cnt + 1) & mask
+    data_off = int(e2e_cfg.get("data_offset", 0))
+    data_len = e2e_cfg.get("data_length")
+    window = buf if data_len is None else buf[data_off:data_off + int(data_len)]
+    buf[crc_idx] = crc8_h1d(window, int(e2e_cfg.get("data_id", cid)),
+                            init=int(e2e_cfg.get("init", 0x77)), crc_index=crc_idx - data_off)
+    counters[cid] = (cnt + 1) & cnt_mask
     return CanFrame(
         can_id=frame.can_id, data=bytes(buf), is_fd=frame.is_fd,
         bitrate_switch=frame.bitrate_switch, is_extended=frame.is_extended,
     )
+
+
+def _build_inject_frame(
+    msg: dict[str, Any],
+    scenario: dict[str, Any],
+    counters: dict[int, int],
+) -> CanFrame:
+    """按单条 dem.snapshot_inject.messages 定义构造一帧激励（含可选 E2E，counter 递增）。"""
+    import can_sim as generic
+
+    sigs = []
+    for s in msg.get("signals") or []:
+        sigs.append(generic.CanSimSignal(
+            name=str(s["name"]), label=str(s.get("label", s["name"])),
+            start_bit=int(s["start_bit"]), length=int(s["length"]),
+            byte_order=str(s.get("byte_order", "intel")),
+            factor=float(s.get("factor", 1.0)), offset=float(s.get("offset", 0.0)),
+            min_val=float(s.get("min", 0.0)), max_val=float(s.get("max", 0.0)),
+            default=float(s.get("default", 0.0)),
+        ))
+    raw_id = msg["can_id"]
+    can_id = int(raw_id, 0) if isinstance(raw_id, str) else int(raw_id)
+    gmsg = generic.CanSimMessage(
+        name=str(msg.get("name", f"inject_0x{can_id:X}")),
+        can_id=can_id,
+        length=int(msg.get("length", 8)),
+        cycle_ms=int(msg.get("period_ms", 10)),
+        is_fd=bool(msg.get("is_fd", True)),
+        bitrate_switch=bool(msg.get("bitrate_switch", msg.get("is_fd", True))),
+        is_extended=bool(msg.get("is_extended", can_id > 0x7FF)),
+        signals=tuple(sigs),
+    )
+    frame = generic.build_frame(gmsg, _signal_values(msg, scenario))
+    e2e = msg.get("e2e")
+    if isinstance(e2e, dict) and str(e2e.get("type", "")).lower() == "crc8_h1d":
+        frame = _apply_crc8_h1d(frame, e2e, counters)
+    return frame
 
 
 def _build_inject_frames(
@@ -90,38 +136,8 @@ def _build_inject_frames(
     counters: dict[int, int],
 ) -> list[CanFrame]:
     """按 dem.snapshot_inject.messages 定义构造一轮快照激励帧（含可选 E2E）。"""
-    import can_sim as generic
-
-    frames: list[CanFrame] = []
-    for msg in inject_spec.get("messages") or []:
-        sigs = []
-        for s in msg.get("signals") or []:
-            sigs.append(generic.CanSimSignal(
-                name=str(s["name"]), label=str(s.get("label", s["name"])),
-                start_bit=int(s["start_bit"]), length=int(s["length"]),
-                byte_order=str(s.get("byte_order", "intel")),
-                factor=float(s.get("factor", 1.0)), offset=float(s.get("offset", 0.0)),
-                min_val=float(s.get("min", 0.0)), max_val=float(s.get("max", 0.0)),
-                default=float(s.get("default", 0.0)),
-            ))
-        raw_id = msg["can_id"]
-        can_id = int(raw_id, 0) if isinstance(raw_id, str) else int(raw_id)
-        gmsg = generic.CanSimMessage(
-            name=str(msg.get("name", f"inject_0x{can_id:X}")),
-            can_id=can_id,
-            length=int(msg.get("length", 8)),
-            cycle_ms=int(msg.get("period_ms", 10)),
-            is_fd=bool(msg.get("is_fd", True)),
-            bitrate_switch=bool(msg.get("bitrate_switch", msg.get("is_fd", True))),
-            is_extended=bool(msg.get("is_extended", can_id > 0x7FF)),
-            signals=tuple(sigs),
-        )
-        frame = generic.build_frame(gmsg, _signal_values(msg, scenario))
-        e2e = msg.get("e2e")
-        if isinstance(e2e, dict) and str(e2e.get("type", "")).lower() == "crc8_h1d":
-            frame = _apply_crc8_h1d(frame, e2e, counters)
-        frames.append(frame)
-    return frames
+    return [_build_inject_frame(msg, scenario, counters)
+            for msg in inject_spec.get("messages") or []]
 
 
 def run_dem_report(

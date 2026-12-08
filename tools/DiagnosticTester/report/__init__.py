@@ -14,6 +14,7 @@ from .runner import run_report
 from .renderer import render_reports
 from .dem_planner import plan_dem_report
 from .dem_runner import run_dem_report
+from .dem_sim import run_dem_env_sim
 
 __all__ = [
     "QuestionnaireData",
@@ -24,4 +25,5 @@ __all__ = [
     "render_reports",
     "plan_dem_report",
     "run_dem_report",
+    "run_dem_env_sim",
 ]
