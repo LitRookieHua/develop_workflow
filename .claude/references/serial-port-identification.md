@@ -10,7 +10,7 @@ COM 号随 USB 重枚举漂移（J6 EVM 的 A 核见过 COM30→COM41→COM33）
   - **SERIAL-C = A 核串口**（刷写 `ProgramBoard_j6b.py --port` 用）
   - **SERIAL-D = R 核串口**（MCU RTOS 调试/插桩日志采集用，参照 `tests/harness/mcu_log/capture_com68.py`）
 - **普通 USB Serial Port**（设备描述为 `USB Serial Port`）：按 **COM 号从小到大排序，第 3 个 = A 核串口，第 4 个 = R 核串口**
-- **IFC 项目**：A 核串口**不枚举成 CH9114 四口，只有一个 COM 口**（普通 USB Serial Port，FTDI）。排除电源口后，**唯一的 USB Serial Port 即 A 核串口**，直接用于 `ProgramBoard_j6b.py --port`（2026-12-02 用户提供）
+- **单口 FTDI `USB Serial Port`**（如 IFC4 及部分仅引出单口的 J6 项目板卡）：排除电源口（KA3005P）后，若仅枚举出**唯一一个 `USB Serial Port`**，即直接判定为 **A 核串口**，直接用于 `ProgramBoard_j6b.py --port`（2026-12-02 / 2026-12-08 用户确认）
 
 ## TDA4 项目（波特率全部 115200）
 
