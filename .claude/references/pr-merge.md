@@ -13,7 +13,7 @@ reviewers 漏加 PR 就废（补加要走 PR 编辑接口且必须带 version）
 - release 分支的 feature 分支，PR 的 `toRef` 为对应 release 分支（如 `refs/heads/release/Chery/V2XEU_D065/V460`）
 - **PR 标题 = commit 标题，PR 内容 = commit 内容**
 - **多仓库依赖顺序（zos_msg / version_did / mcu 同时修改时，2026-10-22 用户确认）**：MCU 代码 PR **必须等 zos_msg 与 version_did 的 PR 全部 merge 后再创建**（MCU 提交依赖这两个仓库，CI 用目标分支的依赖仓库组合构建，提前 PR 会因新枚举/新表不在目标分支而 CI 失败）；zos_msg 与 version_did 互不依赖，可同时 PR。交付流程：三仓库 commit/push 一起做，但只创建 zos_msg/version_did 的 PR 并通知监控，全部 MERGED 后再创建 MCU PR（此时依赖已进目标分支，CI 直接可过，无需重触发）
-- 创建后按 §2 发飞书通知，并按 §3 建 PR 监控
+- 创建后立即按 §3 建 PR 监控；**飞书通知 owner 不在创建时发，等 OCR 评审结束后再发**（2026-12-08 用户定规，见 §2/§3）
 
 ## 1. reviewers 名单（按仓库）
 
@@ -25,7 +25,9 @@ PR reviewers 必加 2 人：韩乐乐 `Lucas.Han`、陶晓荣 `Xiaorong.Tao`（B
 
 **创建时漏加 reviewers 的补救**：用 PR 编辑接口补：`PUT .../pull-requests/<id>`，请求体带 `title/description/version(GET到的)/fromRef/toRef/reviewers`（version 必须带，否则 400；participants 接口会 403 不可用）。
 
-## 2. 飞书通知 owner（PR 创建后）
+## 2. 飞书通知 owner（OCR 评审结束后，2026-12-08 用户定规）
+
+**通知时序：PR 创建时不发通知**。先建 §3 监控，等 OCR 自动评审对当前 head 出结果（activities 出现「OCR 自动评审 · 评审完成」评论）且无阻断意见（有则先按 §4 处置，新 head 的 OCR 通过后再发）时，才发本节通知——避免 reviewer 在 OCR 意见落地前白审一轮。
 
 用 `lark-cli im +messages-send`（注意：**不要用 `lark-cli api POST /open-apis/im/v1/messages`，会 404**）。**消息格式遵循 [lark-messaging.md](lark-messaging.md)**（通知类，三行：功能 / PR链接 / 具体事项如"帮忙PR"），本节只管发给谁：
 
@@ -52,6 +54,7 @@ owner open_id（已解析，可直接用）：
 PR 创建 + 通知后，用 CronCreate 建一个每 10 分钟的定时任务（session-only，cron 用 `7-57/10 * * * *` 避开整点分钟），监控本 story 所有未合并 PR：
 
 1. 查状态：`GET https://bitbucket.imotion.ai:7990/rest/api/1.0/projects/<PROJ>/repos/<repo>/pull-requests/<id>`（认证见 [token-authentication.md](token-authentication.md)），state == `MERGED` 即完成
+1.5 **OCR 完成后放行 owner 通知（2026-12-08 用户定规）**：PR 创建时不发 §2 通知。每轮查 activities（同 2 的端点）找当前 head 的「OCR 自动评审」评论——出现「评审完成/评审结果」行且 0 阻断项，或阻断意见已按 §4 处置完 → 一次性发 §2 的 owner 通知（用已发标志防重发；OCR 未完成则简短带过继续等）
 2. **审批通过即自动 merge**：state == `OPEN` 且任意一位人工 reviewer（排除 bot_ci 等 bot 账号）`approved == true` → 立即 `POST .../pull-requests/<id>/merge?version=<GET到的version>` 自动合入（2026-09-21 用户确认：一人通过即可 merge，无需两位 reviewer 都通过）。merge 失败打印错误继续下轮监控
    - ⚠️ **审批状态判断必须用 activities 端点，不能用 GET PR 的 participants 字段**（2026-10-22 IDC310GAC-7888 实际发生）：本 Bitbucket 实例 PR GET 响应的 `participants` 数组返回空/不反映真实审批（韩乐乐与 bot_ci 均已 APPROVED 时仍显示 0 人），导致监控误判「无审批」两周不触发自动 merge。正确做法：`GET .../pull-requests/<id>/activities?limit=100`，取 `values[].action == "APPROVED"` 的 `user.name`——人工名单（韩乐乐/Lucas.Han、陶晓荣/Xiaorong.Tao、冯锡斌/Xibin.Feng 等）任一命中即人工批准，`bot_ci`/`imoci` 命中即 bot 批准。bot 批准 + 人工批准齐备即满足条件
    - **所有仓库（含 mcu_app_tda4，2026-10-14 实际发生）：imoci（bot_ci）CI 审批是强制要求**：人工 reviewer 全部 approved，merge 仍会被 veto（`Not all required reviewers have approved yet | imoci must review and approve`；CI 失败时还会加 `Some reviewers have requested changes: imoci`），必须等 CI 跑完 bot_ci 自动批后再 merge（CI 审批可能耗时 1 小时以上，期间监控轮次只需简短带过继续等）

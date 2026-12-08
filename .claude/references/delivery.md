@@ -14,9 +14,9 @@ git push
 
 commit 格式与全英文规则一律查 [git-rules.md](git-rules.md)（权威源）。push 后记下 commit hash（技术沉淀的笔记台账要用）。多分支/release 合入时第二个分支用 cherry-pick 移植（规则见 [workspace-setup.md](workspace-setup.md) §5）。
 
-## 2. 创建 PR + 飞书通知 owner + PR 监控
+## 2. 创建 PR + PR 监控（OCR 结束后通知 owner）
 
-⚠️ **关卡：创建 PR 前必读 [pr-merge.md](pr-merge.md)**（PR 创建 API、reviewers 名单、飞书通知对象与 open_id、PR 监控循环细则）。PR 标题 = commit 标题，PR 内容 = commit 内容；创建后按 pr-merge.md 发飞书通知并建每 10 分钟的 PR 监控（审批通过自动 merge、CI 失败处置、合并/拒绝通知本人）。
+⚠️ **关卡：创建 PR 前必读 [pr-merge.md](pr-merge.md)**（PR 创建 API、reviewers 名单、飞书通知对象与 open_id、PR 监控循环细则）。PR 标题 = commit 标题，PR 内容 = commit 内容；创建后按 pr-merge.md 建每 10 分钟的 PR 监控（审批通过自动 merge、CI 失败处置、合并/拒绝通知本人），**飞书通知 owner 等 OCR 评审结束后由监控放行**（2026-12-08 定规，见 pr-merge.md §2）。
 
 ## 3. 技术沉淀（仓库 docs + Obsidian 笔记）
 
