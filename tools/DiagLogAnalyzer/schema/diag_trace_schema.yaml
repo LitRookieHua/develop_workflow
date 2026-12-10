@@ -1,0 +1,486 @@
+# J02 诊断全链路日志单一真源 Schema (Single Source of Truth)
+# 由 gen_schema.py 一键生成:
+#   1. generated/DiagTrace_Events.h     (MCU C 结构体、MsgID 枚举、DLT 元数据表)
+#   2. generated/DiagTrace.h            (MCU 对外配置宏与 DiagTrace_Log* 接口声明)
+#   3. generated/DiagTrace.c            (MCU 运行时引擎、KV/DLT 编码器与全事件接口实现)
+#   4. generated/j02_diag_trace.xml     (标准 AUTOSAR DLT Fibex，供 dlt-viewer 导入)
+#   5. generated/diag_trace_schema.json (供 Python 解析器使用)
+
+version: "1.0"
+ecu_id: "J02R"
+diag_can_rx_ids: [0x754, 0x7DF, 0x700]
+diag_can_tx_id: 0x75C
+default_target:
+  inc_dir: "../../cpj_fawvw/veh_j02/autosar/Cdd/Adc_Gw/inc"
+  src_dir: "../../cpj_fawvw/veh_j02/autosar/Cdd/Adc_Gw/src"
+  os_cfg_c: "../../cpj_fawvw/veh_j02/os_cfg/src/os_cfg_core0.c"
+  os_runnable: "RE_HRTgt_10ms"
+
+enums:
+  cantp_stage:
+    0: "SF"
+    1: "FF"
+    2: "RX_END"
+    3: "FC"
+  cantp_err:
+    0: "OK"
+    1: "N_AS"
+    2: "N_BS"
+    3: "N_CR"
+    4: "OVFLW"
+    5: "WAIT_MAX"
+    6: "UNEXP"
+  pdur_path:
+    0: "CAN"
+    1: "IPC"
+  addr_mode:
+    0: "PHYS"
+    1: "FUNC"
+  dcm_status:
+    0: "POS_OK"
+    1: "POS_NOT_OK"
+    2: "NEG_OK"
+    3: "NEG_NOT_OK"
+  fsm_item:
+    0: "SES"
+    1: "SEC"
+  fsm_reason:
+    0: "REQ"
+    1: "S3_TOUT"
+    2: "RESET"
+    3: "ERR"
+  ipc_ch:
+    0: "UDS"
+    1: "TP"
+  mutex_decision:
+    0: "OK"
+    1: "NRC21"
+    2: "NRC78_FIFO"
+    3: "DROP"
+  dia_sec_op:
+    0: "SEED"
+    1: "KEY_OK"
+    2: "KEY_FAIL"
+    3: "LOCKED"
+  dia_rid_stage:
+    0: "START"
+    1: "STOP"
+    2: "RESULT"
+    3: "REJECT"
+  dia_cal_stage:
+    0: "START"
+    1: "PROG"
+    2: "OK"
+    3: "FAIL"
+    4: "TOUT"
+    5: "CAM_ERR"
+  dia_ota_cmd:
+    0: "PRECOND"
+    1: "STOP_DTC"
+    2: "START_DTC"
+    3: "STOP_COM"
+    4: "START_COM"
+    5: "RESET"
+    6: "CHKSUM_ERR"
+  ipc_err_type:
+    0: "OPEN_FAIL"
+    1: "SEND_FAIL"
+    2: "SIZE_ERR"
+    3: "FIFO_FULL"
+    4: "WDG_RST"
+    5: "UNSOL_RX"
+    6: "PARSE_ERR"
+
+events:
+  # ==================== SYS (0x00) ====================
+  - id: 0xDD000F01
+    name: "SYS_DROP"
+    apid: "SYS "
+    ctid: "DROP"
+    mod: "SYS"
+    evt: "DROP"
+    level: "L1"
+    dlt_level: "WARN"
+    context: "TASK"
+    desc: "DiagTrace RingBuffer overflow drop counter"
+    fields:
+      - { name: drop_cnt, type: u32, fmt: dec }
+
+  # ==================== CANIF (0x01) ====================
+  - id: 0xDD010101
+    name: "CANIF_RX"
+    apid: "CANI"
+    ctid: "RX  "
+    mod: "CANIF"
+    evt: "RX"
+    level: "L2"
+    dlt_level: "INFO"
+    context: "ISR"
+    desc: "Diagnostic CAN frame received at CanIf_RxIndication"
+    fields:
+      - { name: cid,  type: u32, fmt: hex0x }
+      - { name: pdu,  type: u16, fmt: dec }
+      - { name: dlc,  type: u8,  fmt: dec }
+      - { name: data, type: bytes64, fmt: hex }
+
+  - id: 0xDD010201
+    name: "CANIF_TXCF"
+    apid: "CANI"
+    ctid: "TX  "
+    mod: "CANIF"
+    evt: "TXCF"
+    level: "L2"
+    dlt_level: "INFO"
+    context: "ISR"
+    desc: "Diagnostic CAN frame TxConfirmation"
+    fields:
+      - { name: cid, type: u32, fmt: hex0x }
+      - { name: pdu, type: u16, fmt: dec }
+      - { name: res, type: u8,  fmt: dec }
+
+  - id: 0xDD010F01
+    name: "CANIF_BUSO"
+    apid: "CANI"
+    ctid: "ERR "
+    mod: "CANIF"
+    evt: "BUSO"
+    level: "L1"
+    dlt_level: "ERROR"
+    context: "ISR"
+    desc: "CAN Controller BusOff"
+    fields:
+      - { name: ctrl, type: u8, fmt: dec }
+      - { name: err,  type: u8, fmt: dec }
+
+  # ==================== CANTP (0x02) ====================
+  - id: 0xDD020101
+    name: "CANTP_RX"
+    apid: "CNTP"
+    ctid: "RX  "
+    mod: "CANTP"
+    evt: "RX"
+    level: "L2"
+    dlt_level: "INFO"
+    context: "ISR"
+    desc: "CanTp SF/FF/RxEnd milestone"
+    fields:
+      - { name: sdu,   type: u16, fmt: dec }
+      - { name: len,   type: u16, fmt: dec }
+      - { name: stage, type: u8,  enum: cantp_stage }
+      - { name: res,   type: u8,  fmt: dec }
+
+  - id: 0xDD020201
+    name: "CANTP_TXCF"
+    apid: "CNTP"
+    ctid: "TX  "
+    mod: "CANTP"
+    evt: "TXCF"
+    level: "L2"
+    dlt_level: "INFO"
+    context: "ISR"
+    desc: "CanTp TxConfirmation"
+    fields:
+      - { name: sdu, type: u16, fmt: dec }
+      - { name: res, type: u8,  fmt: dec }
+
+  - id: 0xDD020F01
+    name: "CANTP_ERR"
+    apid: "CNTP"
+    ctid: "TOUT"
+    mod: "CANTP"
+    evt: "ERR"
+    level: "L1"
+    dlt_level: "ERROR"
+    context: "ISR"
+    desc: "CanTp timeout or flow control error"
+    fields:
+      - { name: sdu, type: u16, fmt: dec }
+      - { name: err, type: u8,  enum: cantp_err }
+
+  # ==================== PDUR (0x03) ====================
+  - id: 0xDD030101
+    name: "PDUR_RX"
+    apid: "PDUR"
+    ctid: "RX  "
+    mod: "PDUR"
+    evt: "RX"
+    level: "L2"
+    dlt_level: "INFO"
+    context: "ISR"
+    desc: "PduR diagnostic Rx routing to DCM"
+    fields:
+      - { name: src, type: u16, fmt: dec }
+      - { name: dst, type: u16, fmt: dec }
+      - { name: len, type: u16, fmt: dec }
+      - { name: ret, type: u8,  fmt: dec }
+
+  - id: 0xDD030201
+    name: "PDUR_TX"
+    apid: "PDUR"
+    ctid: "TX  "
+    mod: "PDUR"
+    evt: "TX"
+    level: "L2"
+    dlt_level: "INFO"
+    context: "TASK"
+    desc: "PduR DCM response routing (DoCAN vs DoIP IPC) with total len + first 8B"
+    fields:
+      - { name: src,  type: u16, fmt: dec }
+      - { name: dst,  type: u16, fmt: dec }
+      - { name: len,  type: u16, fmt: dec }
+      - { name: path, type: u8,  enum: pdur_path }
+      - { name: ret,  type: u8,  fmt: dec }
+      - { name: data, type: bytes64, fmt: hex }
+
+  # ==================== DCM (0x04) ====================
+  - id: 0xDD040101
+    name: "DCM_RX"
+    apid: "DCM "
+    ctid: "RX  "
+    mod: "DCM"
+    evt: "RX"
+    level: "L1"
+    dlt_level: "INFO"
+    context: "TASK"
+    desc: "DCM service request received at DSD"
+    fields:
+      - { name: conn, type: u16, fmt: dec }
+      - { name: len,  type: u16, fmt: dec }
+      - { name: sid,  type: u8,  fmt: hex2 }
+      - { name: addr, type: u8,  enum: addr_mode }
+      - { name: ses,  type: u8,  fmt: hex2 }
+      - { name: sec,  type: u8,  fmt: hex2 }
+      - { name: data, type: bytes64, fmt: hex }
+
+  - id: 0xDD040201
+    name: "DCM_TXCF"
+    apid: "DCM "
+    ctid: "TX  "
+    mod: "DCM"
+    evt: "TXCF"
+    level: "L1"
+    dlt_level: "INFO"
+    context: "TASK"
+    desc: "DCM service confirmation (positive or negative response)"
+    fields:
+      - { name: conn,    type: u16, fmt: dec }
+      - { name: sid,     type: u8,  fmt: hex2 }
+      - { name: addr,    type: u8,  enum: addr_mode }
+      - { name: status,  type: u8,  enum: dcm_status }
+      - { name: nrc,     type: u8,  fmt: hex2 }
+      - { name: cost_us, type: u32, fmt: dec }
+
+  - id: 0xDD040301
+    name: "DCM_PEND"
+    apid: "DCM "
+    ctid: "PEND"
+    mod: "DCM"
+    evt: "PEND"
+    level: "L1"
+    dlt_level: "WARN"
+    context: "TASK"
+    desc: "DCM NRC 0x78 ResponsePending sent"
+    fields:
+      - { name: conn,       type: u16, fmt: dec }
+      - { name: sid,        type: u8,  fmt: hex2 }
+      - { name: cnt,        type: u8,  fmt: dec }
+      - { name: elapsed_us, type: u32, fmt: dec }
+
+  - id: 0xDD040401
+    name: "DCM_FSM"
+    apid: "DCM "
+    ctid: "FSM "
+    mod: "DCM"
+    evt: "FSM"
+    level: "L1"
+    dlt_level: "INFO"
+    context: "TASK"
+    desc: "DCM session or security state transition"
+    fields:
+      - { name: item,   type: u8, enum: fsm_item }
+      - { name: from_v, type: u8, fmt: hex2 }
+      - { name: to_v,   type: u8, fmt: hex2 }
+      - { name: reason, type: u8, enum: fsm_reason }
+
+  # ==================== DOIP / IPC (0x05) ====================
+  - id: 0xDD050101
+    name: "IPCT_RX"
+    apid: "IPCT"
+    ctid: "RX  "
+    mod: "IPCT"
+    evt: "RX"
+    level: "L2"
+    dlt_level: "INFO"
+    context: "CAT1_ISR"
+    desc: "DoIP UDS/TP frame enqueued in Cat1 MDMA ISR"
+    fields:
+      - { name: ch,   type: u8,  enum: ipc_ch }
+      - { name: len,  type: u16, fmt: dec }
+      - { name: seq,  type: u16, fmt: dec }
+      - { name: sid,  type: u8,  fmt: hex2 }
+      - { name: sub0, type: u8,  fmt: hex2 }
+      - { name: sub1, type: u8,  fmt: hex2 }
+      - { name: ovw,  type: u8,  fmt: dec }
+
+  - id: 0xDD050201
+    name: "IPCT_MUTX"
+    apid: "IPCT"
+    ctid: "MUTX"
+    mod: "IPCT"
+    evt: "MUTX"
+    level: "L1"
+    dlt_level: "INFO"
+    context: "TASK"
+    desc: "DoIP/DoCAN channel mutex decision"
+    fields:
+      - { name: ch,       type: u8, enum: pdur_path }
+      - { name: sid,      type: u8, fmt: hex2 }
+      - { name: sub,      type: u8, fmt: hex2 }
+      - { name: owner,    type: u8, enum: pdur_path }
+      - { name: decision, type: u8, enum: mutex_decision }
+
+  # ==================== DIA (0x06) ====================
+  - id: 0xDD060101
+    name: "DIA_SEC"
+    apid: "DIA "
+    ctid: "SEC "
+    mod: "DIA"
+    evt: "SEC"
+    level: "L1"
+    dlt_level: "INFO"
+    context: "TASK"
+    desc: "0x27 SecurityAccess seed/key verification milestone"
+    fields:
+      - { name: lvl,    type: u8, fmt: hex2 }
+      - { name: op,     type: u8, enum: dia_sec_op }
+      - { name: errcnt, type: u8, fmt: dec }
+      - { name: res,    type: u8, fmt: dec }
+
+  - id: 0xDD060201
+    name: "DIA_RID"
+    apid: "DIA "
+    ctid: "RID "
+    mod: "DIA"
+    evt: "RID"
+    level: "L1"
+    dlt_level: "INFO"
+    context: "TASK"
+    desc: "0x31 RoutineControl & calibration milestone/rejection"
+    fields:
+      - { name: rid,    type: u16, fmt: hex0x }
+      - { name: sub,    type: u8,  fmt: hex2 }
+      - { name: stage,  type: u8,  enum: dia_rid_stage }
+      - { name: nrc,    type: u8,  fmt: hex2 }
+      - { name: detail, type: u8,  fmt: dec }
+
+  - id: 0xDD060301
+    name: "DIA_OTA"
+    apid: "DIA "
+    ctid: "OTA "
+    mod: "DIA"
+    evt: "OTA"
+    level: "L1"
+    dlt_level: "INFO"
+    context: "TASK"
+    desc: "Download/OTA precondition, DTC/Com control, reset and checksum error"
+    fields:
+      - { name: cmd,    type: u8,  enum: dia_ota_cmd }
+      - { name: status, type: u8,  fmt: dec }
+      - { name: detail, type: u16, fmt: dec }
+
+  - id: 0xDD060401
+    name: "DIA_CAL"
+    apid: "DIA "
+    ctid: "CAL "
+    mod: "DIA"
+    evt: "CAL"
+    level: "L1"
+    dlt_level: "INFO"
+    context: "TASK"
+    desc: "Camera/EOL/AFT calibration lifecycle (start/progress/ok/fail/timeout/per-cam error)"
+    fields:
+      - { name: ctype, type: u8,  fmt: dec }
+      - { name: stage, type: u8,  enum: dia_cal_stage }
+      - { name: prog,  type: u8,  fmt: dec }
+      - { name: cam,   type: u8,  fmt: dec }
+      - { name: code,  type: u16, fmt: dec }
+
+  # ==================== EVM (0x07) ====================
+  - id: 0xDD070101
+    name: "EVM_EC"
+    apid: "EVM "
+    ctid: "EC  "
+    mod: "EVM"
+    evt: "EC"
+    level: "L1"
+    dlt_level: "INFO"
+    context: "TASK"
+    desc: "DEM EnableCondition bitmask transition (on-change only)"
+    fields:
+      - { name: prev_m, type: u32, fmt: hex0x }
+      - { name: cur_m,  type: u32, fmt: hex0x }
+
+  - id: 0xDD070201
+    name: "EVM_DTC"
+    apid: "EVM "
+    ctid: "DTC "
+    mod: "EVM"
+    evt: "DTC"
+    level: "L1"
+    dlt_level: "INFO"
+    context: "TASK"
+    desc: "DTC status transition callback"
+    fields:
+      - { name: dtc,    type: u32, fmt: hex0x }
+      - { name: old_st, type: u8,  fmt: hex2 }
+      - { name: new_st, type: u8,  fmt: hex2 }
+
+  # ==================== IPC (0x08) ====================
+  - id: 0xDD080101
+    name: "IPC_ERR"
+    apid: "IPC "
+    ctid: "ERR "
+    mod: "IPC"
+    evt: "ERR"
+    level: "L1"
+    dlt_level: "ERROR"
+    context: "TASK"
+    desc: "Unified IPC error/anomaly (open/send/size/fifo/watchdog/unsolicited)"
+    fields:
+      - { name: ins,    type: u8,  fmt: dec }
+      - { name: ch,     type: u8,  fmt: dec }
+      - { name: err,    type: u8,  enum: ipc_err_type }
+      - { name: detail, type: u8,  fmt: dec }
+      - { name: len,    type: u16, fmt: dec }
+
+  - id: 0xDD080201
+    name: "IPC_RX"
+    apid: "IPC "
+    ctid: "RX  "
+    mod: "IPC"
+    evt: "RX"
+    level: "L1"
+    dlt_level: "INFO"
+    context: "ISR"
+    desc: "IPC diagnostic/OTA/control frame received (total len + first 8B)"
+    fields:
+      - { name: ins,  type: u8,    fmt: dec }
+      - { name: ch,   type: u8,    fmt: dec }
+      - { name: len,  type: u16,   fmt: dec }
+      - { name: data, type: bytes64, fmt: hex }
+
+  - id: 0xDD080301
+    name: "IPC_TX"
+    apid: "IPC "
+    ctid: "TX  "
+    mod: "IPC"
+    evt: "TX"
+    level: "L1"
+    dlt_level: "INFO"
+    context: "TASK"
+    desc: "IPC diagnostic/OTA/control frame transmitted (total len + first 8B)"
+    fields:
+      - { name: ins,  type: u8,    fmt: dec }
+      - { name: ch,   type: u8,    fmt: dec }
+      - { name: len,  type: u16,   fmt: dec }
+      - { name: data, type: bytes64, fmt: hex }

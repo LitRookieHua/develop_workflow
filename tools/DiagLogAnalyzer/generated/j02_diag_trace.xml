@@ -1,0 +1,1044 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fx:FIBEX xmlns:fx="http://www.asam.net/xml/fbx" xmlns:ho="http://www.asam.net/xml" VERSION="3.1.0">
+  <fx:PROJECT ID="PRJ_J02R">
+    <ho:SHORT-NAME>J02R_DiagTrace</ho:SHORT-NAME>
+  </fx:PROJECT>
+  <fx:ELEMENTS>
+    <fx:PDUS>
+      <fx:PDU ID="PDU_SYS_DROP_0_drop_cnt">
+        <ho:SHORT-NAME>drop_cnt</ho:SHORT-NAME>
+        <ho:DESC>drop_cnt (u32, A_UINT32)</ho:DESC>
+        <fx:BYTE-LENGTH>4</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_CANIF_RX_0_cid">
+        <ho:SHORT-NAME>cid</ho:SHORT-NAME>
+        <ho:DESC>cid (u32, A_UINT32)</ho:DESC>
+        <fx:BYTE-LENGTH>4</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_CANIF_RX_1_pdu">
+        <ho:SHORT-NAME>pdu</ho:SHORT-NAME>
+        <ho:DESC>pdu (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_CANIF_RX_2_dlc">
+        <ho:SHORT-NAME>dlc</ho:SHORT-NAME>
+        <ho:DESC>dlc (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_CANIF_RX_3_data">
+        <ho:SHORT-NAME>data</ho:SHORT-NAME>
+        <ho:DESC>data (bytes64, A_BYTEFIELD)</ho:DESC>
+        <fx:BYTE-LENGTH>64</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_CANIF_TXCF_0_cid">
+        <ho:SHORT-NAME>cid</ho:SHORT-NAME>
+        <ho:DESC>cid (u32, A_UINT32)</ho:DESC>
+        <fx:BYTE-LENGTH>4</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_CANIF_TXCF_1_pdu">
+        <ho:SHORT-NAME>pdu</ho:SHORT-NAME>
+        <ho:DESC>pdu (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_CANIF_TXCF_2_res">
+        <ho:SHORT-NAME>res</ho:SHORT-NAME>
+        <ho:DESC>res (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_CANIF_BUSO_0_ctrl">
+        <ho:SHORT-NAME>ctrl</ho:SHORT-NAME>
+        <ho:DESC>ctrl (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_CANIF_BUSO_1_err">
+        <ho:SHORT-NAME>err</ho:SHORT-NAME>
+        <ho:DESC>err (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_CANTP_RX_0_sdu">
+        <ho:SHORT-NAME>sdu</ho:SHORT-NAME>
+        <ho:DESC>sdu (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_CANTP_RX_1_len">
+        <ho:SHORT-NAME>len</ho:SHORT-NAME>
+        <ho:DESC>len (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_CANTP_RX_2_stage">
+        <ho:SHORT-NAME>stage</ho:SHORT-NAME>
+        <ho:DESC>stage (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_CANTP_RX_3_res">
+        <ho:SHORT-NAME>res</ho:SHORT-NAME>
+        <ho:DESC>res (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_CANTP_TXCF_0_sdu">
+        <ho:SHORT-NAME>sdu</ho:SHORT-NAME>
+        <ho:DESC>sdu (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_CANTP_TXCF_1_res">
+        <ho:SHORT-NAME>res</ho:SHORT-NAME>
+        <ho:DESC>res (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_CANTP_ERR_0_sdu">
+        <ho:SHORT-NAME>sdu</ho:SHORT-NAME>
+        <ho:DESC>sdu (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_CANTP_ERR_1_err">
+        <ho:SHORT-NAME>err</ho:SHORT-NAME>
+        <ho:DESC>err (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_PDUR_RX_0_src">
+        <ho:SHORT-NAME>src</ho:SHORT-NAME>
+        <ho:DESC>src (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_PDUR_RX_1_dst">
+        <ho:SHORT-NAME>dst</ho:SHORT-NAME>
+        <ho:DESC>dst (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_PDUR_RX_2_len">
+        <ho:SHORT-NAME>len</ho:SHORT-NAME>
+        <ho:DESC>len (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_PDUR_RX_3_ret">
+        <ho:SHORT-NAME>ret</ho:SHORT-NAME>
+        <ho:DESC>ret (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_PDUR_TX_0_src">
+        <ho:SHORT-NAME>src</ho:SHORT-NAME>
+        <ho:DESC>src (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_PDUR_TX_1_dst">
+        <ho:SHORT-NAME>dst</ho:SHORT-NAME>
+        <ho:DESC>dst (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_PDUR_TX_2_len">
+        <ho:SHORT-NAME>len</ho:SHORT-NAME>
+        <ho:DESC>len (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_PDUR_TX_3_path">
+        <ho:SHORT-NAME>path</ho:SHORT-NAME>
+        <ho:DESC>path (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_PDUR_TX_4_ret">
+        <ho:SHORT-NAME>ret</ho:SHORT-NAME>
+        <ho:DESC>ret (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_PDUR_TX_5_data">
+        <ho:SHORT-NAME>data</ho:SHORT-NAME>
+        <ho:DESC>data (bytes64, A_BYTEFIELD)</ho:DESC>
+        <fx:BYTE-LENGTH>64</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DCM_RX_0_conn">
+        <ho:SHORT-NAME>conn</ho:SHORT-NAME>
+        <ho:DESC>conn (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DCM_RX_1_len">
+        <ho:SHORT-NAME>len</ho:SHORT-NAME>
+        <ho:DESC>len (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DCM_RX_2_sid">
+        <ho:SHORT-NAME>sid</ho:SHORT-NAME>
+        <ho:DESC>sid (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DCM_RX_3_addr">
+        <ho:SHORT-NAME>addr</ho:SHORT-NAME>
+        <ho:DESC>addr (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DCM_RX_4_ses">
+        <ho:SHORT-NAME>ses</ho:SHORT-NAME>
+        <ho:DESC>ses (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DCM_RX_5_sec">
+        <ho:SHORT-NAME>sec</ho:SHORT-NAME>
+        <ho:DESC>sec (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DCM_RX_6_data">
+        <ho:SHORT-NAME>data</ho:SHORT-NAME>
+        <ho:DESC>data (bytes64, A_BYTEFIELD)</ho:DESC>
+        <fx:BYTE-LENGTH>64</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DCM_TXCF_0_conn">
+        <ho:SHORT-NAME>conn</ho:SHORT-NAME>
+        <ho:DESC>conn (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DCM_TXCF_1_sid">
+        <ho:SHORT-NAME>sid</ho:SHORT-NAME>
+        <ho:DESC>sid (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DCM_TXCF_2_addr">
+        <ho:SHORT-NAME>addr</ho:SHORT-NAME>
+        <ho:DESC>addr (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DCM_TXCF_3_status">
+        <ho:SHORT-NAME>status</ho:SHORT-NAME>
+        <ho:DESC>status (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DCM_TXCF_4_nrc">
+        <ho:SHORT-NAME>nrc</ho:SHORT-NAME>
+        <ho:DESC>nrc (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DCM_TXCF_5_cost_us">
+        <ho:SHORT-NAME>cost_us</ho:SHORT-NAME>
+        <ho:DESC>cost_us (u32, A_UINT32)</ho:DESC>
+        <fx:BYTE-LENGTH>4</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DCM_PEND_0_conn">
+        <ho:SHORT-NAME>conn</ho:SHORT-NAME>
+        <ho:DESC>conn (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DCM_PEND_1_sid">
+        <ho:SHORT-NAME>sid</ho:SHORT-NAME>
+        <ho:DESC>sid (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DCM_PEND_2_cnt">
+        <ho:SHORT-NAME>cnt</ho:SHORT-NAME>
+        <ho:DESC>cnt (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DCM_PEND_3_elapsed_us">
+        <ho:SHORT-NAME>elapsed_us</ho:SHORT-NAME>
+        <ho:DESC>elapsed_us (u32, A_UINT32)</ho:DESC>
+        <fx:BYTE-LENGTH>4</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DCM_FSM_0_item">
+        <ho:SHORT-NAME>item</ho:SHORT-NAME>
+        <ho:DESC>item (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DCM_FSM_1_from_v">
+        <ho:SHORT-NAME>from_v</ho:SHORT-NAME>
+        <ho:DESC>from_v (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DCM_FSM_2_to_v">
+        <ho:SHORT-NAME>to_v</ho:SHORT-NAME>
+        <ho:DESC>to_v (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DCM_FSM_3_reason">
+        <ho:SHORT-NAME>reason</ho:SHORT-NAME>
+        <ho:DESC>reason (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPCT_RX_0_ch">
+        <ho:SHORT-NAME>ch</ho:SHORT-NAME>
+        <ho:DESC>ch (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPCT_RX_1_len">
+        <ho:SHORT-NAME>len</ho:SHORT-NAME>
+        <ho:DESC>len (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPCT_RX_2_seq">
+        <ho:SHORT-NAME>seq</ho:SHORT-NAME>
+        <ho:DESC>seq (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPCT_RX_3_sid">
+        <ho:SHORT-NAME>sid</ho:SHORT-NAME>
+        <ho:DESC>sid (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPCT_RX_4_sub0">
+        <ho:SHORT-NAME>sub0</ho:SHORT-NAME>
+        <ho:DESC>sub0 (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPCT_RX_5_sub1">
+        <ho:SHORT-NAME>sub1</ho:SHORT-NAME>
+        <ho:DESC>sub1 (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPCT_RX_6_ovw">
+        <ho:SHORT-NAME>ovw</ho:SHORT-NAME>
+        <ho:DESC>ovw (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPCT_MUTX_0_ch">
+        <ho:SHORT-NAME>ch</ho:SHORT-NAME>
+        <ho:DESC>ch (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPCT_MUTX_1_sid">
+        <ho:SHORT-NAME>sid</ho:SHORT-NAME>
+        <ho:DESC>sid (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPCT_MUTX_2_sub">
+        <ho:SHORT-NAME>sub</ho:SHORT-NAME>
+        <ho:DESC>sub (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPCT_MUTX_3_owner">
+        <ho:SHORT-NAME>owner</ho:SHORT-NAME>
+        <ho:DESC>owner (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPCT_MUTX_4_decision">
+        <ho:SHORT-NAME>decision</ho:SHORT-NAME>
+        <ho:DESC>decision (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DIA_SEC_0_lvl">
+        <ho:SHORT-NAME>lvl</ho:SHORT-NAME>
+        <ho:DESC>lvl (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DIA_SEC_1_op">
+        <ho:SHORT-NAME>op</ho:SHORT-NAME>
+        <ho:DESC>op (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DIA_SEC_2_errcnt">
+        <ho:SHORT-NAME>errcnt</ho:SHORT-NAME>
+        <ho:DESC>errcnt (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DIA_SEC_3_res">
+        <ho:SHORT-NAME>res</ho:SHORT-NAME>
+        <ho:DESC>res (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DIA_RID_0_rid">
+        <ho:SHORT-NAME>rid</ho:SHORT-NAME>
+        <ho:DESC>rid (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DIA_RID_1_sub">
+        <ho:SHORT-NAME>sub</ho:SHORT-NAME>
+        <ho:DESC>sub (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DIA_RID_2_stage">
+        <ho:SHORT-NAME>stage</ho:SHORT-NAME>
+        <ho:DESC>stage (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DIA_RID_3_nrc">
+        <ho:SHORT-NAME>nrc</ho:SHORT-NAME>
+        <ho:DESC>nrc (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DIA_RID_4_detail">
+        <ho:SHORT-NAME>detail</ho:SHORT-NAME>
+        <ho:DESC>detail (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DIA_OTA_0_cmd">
+        <ho:SHORT-NAME>cmd</ho:SHORT-NAME>
+        <ho:DESC>cmd (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DIA_OTA_1_status">
+        <ho:SHORT-NAME>status</ho:SHORT-NAME>
+        <ho:DESC>status (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DIA_OTA_2_detail">
+        <ho:SHORT-NAME>detail</ho:SHORT-NAME>
+        <ho:DESC>detail (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DIA_CAL_0_ctype">
+        <ho:SHORT-NAME>ctype</ho:SHORT-NAME>
+        <ho:DESC>ctype (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DIA_CAL_1_stage">
+        <ho:SHORT-NAME>stage</ho:SHORT-NAME>
+        <ho:DESC>stage (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DIA_CAL_2_prog">
+        <ho:SHORT-NAME>prog</ho:SHORT-NAME>
+        <ho:DESC>prog (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DIA_CAL_3_cam">
+        <ho:SHORT-NAME>cam</ho:SHORT-NAME>
+        <ho:DESC>cam (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_DIA_CAL_4_code">
+        <ho:SHORT-NAME>code</ho:SHORT-NAME>
+        <ho:DESC>code (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_EVM_EC_0_prev_m">
+        <ho:SHORT-NAME>prev_m</ho:SHORT-NAME>
+        <ho:DESC>prev_m (u32, A_UINT32)</ho:DESC>
+        <fx:BYTE-LENGTH>4</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_EVM_EC_1_cur_m">
+        <ho:SHORT-NAME>cur_m</ho:SHORT-NAME>
+        <ho:DESC>cur_m (u32, A_UINT32)</ho:DESC>
+        <fx:BYTE-LENGTH>4</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_EVM_DTC_0_dtc">
+        <ho:SHORT-NAME>dtc</ho:SHORT-NAME>
+        <ho:DESC>dtc (u32, A_UINT32)</ho:DESC>
+        <fx:BYTE-LENGTH>4</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_EVM_DTC_1_old_st">
+        <ho:SHORT-NAME>old_st</ho:SHORT-NAME>
+        <ho:DESC>old_st (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_EVM_DTC_2_new_st">
+        <ho:SHORT-NAME>new_st</ho:SHORT-NAME>
+        <ho:DESC>new_st (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPC_ERR_0_ins">
+        <ho:SHORT-NAME>ins</ho:SHORT-NAME>
+        <ho:DESC>ins (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPC_ERR_1_ch">
+        <ho:SHORT-NAME>ch</ho:SHORT-NAME>
+        <ho:DESC>ch (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPC_ERR_2_err">
+        <ho:SHORT-NAME>err</ho:SHORT-NAME>
+        <ho:DESC>err (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPC_ERR_3_detail">
+        <ho:SHORT-NAME>detail</ho:SHORT-NAME>
+        <ho:DESC>detail (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPC_ERR_4_len">
+        <ho:SHORT-NAME>len</ho:SHORT-NAME>
+        <ho:DESC>len (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPC_RX_0_ins">
+        <ho:SHORT-NAME>ins</ho:SHORT-NAME>
+        <ho:DESC>ins (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPC_RX_1_ch">
+        <ho:SHORT-NAME>ch</ho:SHORT-NAME>
+        <ho:DESC>ch (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPC_RX_2_len">
+        <ho:SHORT-NAME>len</ho:SHORT-NAME>
+        <ho:DESC>len (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPC_RX_3_data">
+        <ho:SHORT-NAME>data</ho:SHORT-NAME>
+        <ho:DESC>data (bytes64, A_BYTEFIELD)</ho:DESC>
+        <fx:BYTE-LENGTH>64</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPC_TX_0_ins">
+        <ho:SHORT-NAME>ins</ho:SHORT-NAME>
+        <ho:DESC>ins (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPC_TX_1_ch">
+        <ho:SHORT-NAME>ch</ho:SHORT-NAME>
+        <ho:DESC>ch (u8, A_UINT8)</ho:DESC>
+        <fx:BYTE-LENGTH>1</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPC_TX_2_len">
+        <ho:SHORT-NAME>len</ho:SHORT-NAME>
+        <ho:DESC>len (u16, A_UINT16)</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+      </fx:PDU>
+      <fx:PDU ID="PDU_IPC_TX_3_data">
+        <ho:SHORT-NAME>data</ho:SHORT-NAME>
+        <ho:DESC>data (bytes64, A_BYTEFIELD)</ho:DESC>
+        <fx:BYTE-LENGTH>64</fx:BYTE-LENGTH>
+      </fx:PDU>
+    </fx:PDUS>
+    <fx:FRAMES>
+      <fx:FRAME ID="ID_DD000F01">
+        <ho:SHORT-NAME>SYS_DROP</ho:SHORT-NAME>
+        <ho:DESC>DiagTrace RingBuffer overflow drop counter</ho:DESC>
+        <fx:BYTE-LENGTH>4</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_SYS_DROP_0">
+            <fx:PDU-REF ID-REF="PDU_SYS_DROP_0_drop_cnt" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD010101">
+        <ho:SHORT-NAME>CANIF_RX</ho:SHORT-NAME>
+        <ho:DESC>Diagnostic CAN frame received at CanIf_RxIndication</ho:DESC>
+        <fx:BYTE-LENGTH>71</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_CANIF_RX_0">
+            <fx:PDU-REF ID-REF="PDU_CANIF_RX_0_cid" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_CANIF_RX_1">
+            <fx:PDU-REF ID-REF="PDU_CANIF_RX_1_pdu" />
+            <fx:BIT-POSITION>32</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_CANIF_RX_2">
+            <fx:PDU-REF ID-REF="PDU_CANIF_RX_2_dlc" />
+            <fx:BIT-POSITION>48</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_CANIF_RX_3">
+            <fx:PDU-REF ID-REF="PDU_CANIF_RX_3_data" />
+            <fx:BIT-POSITION>56</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD010201">
+        <ho:SHORT-NAME>CANIF_TXCF</ho:SHORT-NAME>
+        <ho:DESC>Diagnostic CAN frame TxConfirmation</ho:DESC>
+        <fx:BYTE-LENGTH>7</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_CANIF_TXCF_0">
+            <fx:PDU-REF ID-REF="PDU_CANIF_TXCF_0_cid" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_CANIF_TXCF_1">
+            <fx:PDU-REF ID-REF="PDU_CANIF_TXCF_1_pdu" />
+            <fx:BIT-POSITION>32</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_CANIF_TXCF_2">
+            <fx:PDU-REF ID-REF="PDU_CANIF_TXCF_2_res" />
+            <fx:BIT-POSITION>48</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD010F01">
+        <ho:SHORT-NAME>CANIF_BUSO</ho:SHORT-NAME>
+        <ho:DESC>CAN Controller BusOff</ho:DESC>
+        <fx:BYTE-LENGTH>2</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_CANIF_BUSO_0">
+            <fx:PDU-REF ID-REF="PDU_CANIF_BUSO_0_ctrl" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_CANIF_BUSO_1">
+            <fx:PDU-REF ID-REF="PDU_CANIF_BUSO_1_err" />
+            <fx:BIT-POSITION>8</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD020101">
+        <ho:SHORT-NAME>CANTP_RX</ho:SHORT-NAME>
+        <ho:DESC>CanTp SF/FF/RxEnd milestone</ho:DESC>
+        <fx:BYTE-LENGTH>6</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_CANTP_RX_0">
+            <fx:PDU-REF ID-REF="PDU_CANTP_RX_0_sdu" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_CANTP_RX_1">
+            <fx:PDU-REF ID-REF="PDU_CANTP_RX_1_len" />
+            <fx:BIT-POSITION>16</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_CANTP_RX_2">
+            <fx:PDU-REF ID-REF="PDU_CANTP_RX_2_stage" />
+            <fx:BIT-POSITION>32</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_CANTP_RX_3">
+            <fx:PDU-REF ID-REF="PDU_CANTP_RX_3_res" />
+            <fx:BIT-POSITION>40</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD020201">
+        <ho:SHORT-NAME>CANTP_TXCF</ho:SHORT-NAME>
+        <ho:DESC>CanTp TxConfirmation</ho:DESC>
+        <fx:BYTE-LENGTH>3</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_CANTP_TXCF_0">
+            <fx:PDU-REF ID-REF="PDU_CANTP_TXCF_0_sdu" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_CANTP_TXCF_1">
+            <fx:PDU-REF ID-REF="PDU_CANTP_TXCF_1_res" />
+            <fx:BIT-POSITION>16</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD020F01">
+        <ho:SHORT-NAME>CANTP_ERR</ho:SHORT-NAME>
+        <ho:DESC>CanTp timeout or flow control error</ho:DESC>
+        <fx:BYTE-LENGTH>3</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_CANTP_ERR_0">
+            <fx:PDU-REF ID-REF="PDU_CANTP_ERR_0_sdu" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_CANTP_ERR_1">
+            <fx:PDU-REF ID-REF="PDU_CANTP_ERR_1_err" />
+            <fx:BIT-POSITION>16</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD030101">
+        <ho:SHORT-NAME>PDUR_RX</ho:SHORT-NAME>
+        <ho:DESC>PduR diagnostic Rx routing to DCM</ho:DESC>
+        <fx:BYTE-LENGTH>7</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_PDUR_RX_0">
+            <fx:PDU-REF ID-REF="PDU_PDUR_RX_0_src" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_PDUR_RX_1">
+            <fx:PDU-REF ID-REF="PDU_PDUR_RX_1_dst" />
+            <fx:BIT-POSITION>16</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_PDUR_RX_2">
+            <fx:PDU-REF ID-REF="PDU_PDUR_RX_2_len" />
+            <fx:BIT-POSITION>32</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_PDUR_RX_3">
+            <fx:PDU-REF ID-REF="PDU_PDUR_RX_3_ret" />
+            <fx:BIT-POSITION>48</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD030201">
+        <ho:SHORT-NAME>PDUR_TX</ho:SHORT-NAME>
+        <ho:DESC>PduR DCM response routing (DoCAN vs DoIP IPC) with total len + first 8B</ho:DESC>
+        <fx:BYTE-LENGTH>72</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_PDUR_TX_0">
+            <fx:PDU-REF ID-REF="PDU_PDUR_TX_0_src" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_PDUR_TX_1">
+            <fx:PDU-REF ID-REF="PDU_PDUR_TX_1_dst" />
+            <fx:BIT-POSITION>16</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_PDUR_TX_2">
+            <fx:PDU-REF ID-REF="PDU_PDUR_TX_2_len" />
+            <fx:BIT-POSITION>32</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_PDUR_TX_3">
+            <fx:PDU-REF ID-REF="PDU_PDUR_TX_3_path" />
+            <fx:BIT-POSITION>48</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_PDUR_TX_4">
+            <fx:PDU-REF ID-REF="PDU_PDUR_TX_4_ret" />
+            <fx:BIT-POSITION>56</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_PDUR_TX_5">
+            <fx:PDU-REF ID-REF="PDU_PDUR_TX_5_data" />
+            <fx:BIT-POSITION>64</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD040101">
+        <ho:SHORT-NAME>DCM_RX</ho:SHORT-NAME>
+        <ho:DESC>DCM service request received at DSD</ho:DESC>
+        <fx:BYTE-LENGTH>72</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_DCM_RX_0">
+            <fx:PDU-REF ID-REF="PDU_DCM_RX_0_conn" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DCM_RX_1">
+            <fx:PDU-REF ID-REF="PDU_DCM_RX_1_len" />
+            <fx:BIT-POSITION>16</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DCM_RX_2">
+            <fx:PDU-REF ID-REF="PDU_DCM_RX_2_sid" />
+            <fx:BIT-POSITION>32</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DCM_RX_3">
+            <fx:PDU-REF ID-REF="PDU_DCM_RX_3_addr" />
+            <fx:BIT-POSITION>40</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DCM_RX_4">
+            <fx:PDU-REF ID-REF="PDU_DCM_RX_4_ses" />
+            <fx:BIT-POSITION>48</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DCM_RX_5">
+            <fx:PDU-REF ID-REF="PDU_DCM_RX_5_sec" />
+            <fx:BIT-POSITION>56</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DCM_RX_6">
+            <fx:PDU-REF ID-REF="PDU_DCM_RX_6_data" />
+            <fx:BIT-POSITION>64</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD040201">
+        <ho:SHORT-NAME>DCM_TXCF</ho:SHORT-NAME>
+        <ho:DESC>DCM service confirmation (positive or negative response)</ho:DESC>
+        <fx:BYTE-LENGTH>10</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_DCM_TXCF_0">
+            <fx:PDU-REF ID-REF="PDU_DCM_TXCF_0_conn" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DCM_TXCF_1">
+            <fx:PDU-REF ID-REF="PDU_DCM_TXCF_1_sid" />
+            <fx:BIT-POSITION>16</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DCM_TXCF_2">
+            <fx:PDU-REF ID-REF="PDU_DCM_TXCF_2_addr" />
+            <fx:BIT-POSITION>24</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DCM_TXCF_3">
+            <fx:PDU-REF ID-REF="PDU_DCM_TXCF_3_status" />
+            <fx:BIT-POSITION>32</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DCM_TXCF_4">
+            <fx:PDU-REF ID-REF="PDU_DCM_TXCF_4_nrc" />
+            <fx:BIT-POSITION>40</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DCM_TXCF_5">
+            <fx:PDU-REF ID-REF="PDU_DCM_TXCF_5_cost_us" />
+            <fx:BIT-POSITION>48</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD040301">
+        <ho:SHORT-NAME>DCM_PEND</ho:SHORT-NAME>
+        <ho:DESC>DCM NRC 0x78 ResponsePending sent</ho:DESC>
+        <fx:BYTE-LENGTH>8</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_DCM_PEND_0">
+            <fx:PDU-REF ID-REF="PDU_DCM_PEND_0_conn" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DCM_PEND_1">
+            <fx:PDU-REF ID-REF="PDU_DCM_PEND_1_sid" />
+            <fx:BIT-POSITION>16</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DCM_PEND_2">
+            <fx:PDU-REF ID-REF="PDU_DCM_PEND_2_cnt" />
+            <fx:BIT-POSITION>24</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DCM_PEND_3">
+            <fx:PDU-REF ID-REF="PDU_DCM_PEND_3_elapsed_us" />
+            <fx:BIT-POSITION>32</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD040401">
+        <ho:SHORT-NAME>DCM_FSM</ho:SHORT-NAME>
+        <ho:DESC>DCM session or security state transition</ho:DESC>
+        <fx:BYTE-LENGTH>4</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_DCM_FSM_0">
+            <fx:PDU-REF ID-REF="PDU_DCM_FSM_0_item" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DCM_FSM_1">
+            <fx:PDU-REF ID-REF="PDU_DCM_FSM_1_from_v" />
+            <fx:BIT-POSITION>8</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DCM_FSM_2">
+            <fx:PDU-REF ID-REF="PDU_DCM_FSM_2_to_v" />
+            <fx:BIT-POSITION>16</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DCM_FSM_3">
+            <fx:PDU-REF ID-REF="PDU_DCM_FSM_3_reason" />
+            <fx:BIT-POSITION>24</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD050101">
+        <ho:SHORT-NAME>IPCT_RX</ho:SHORT-NAME>
+        <ho:DESC>DoIP UDS/TP frame enqueued in Cat1 MDMA ISR</ho:DESC>
+        <fx:BYTE-LENGTH>9</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_IPCT_RX_0">
+            <fx:PDU-REF ID-REF="PDU_IPCT_RX_0_ch" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_IPCT_RX_1">
+            <fx:PDU-REF ID-REF="PDU_IPCT_RX_1_len" />
+            <fx:BIT-POSITION>8</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_IPCT_RX_2">
+            <fx:PDU-REF ID-REF="PDU_IPCT_RX_2_seq" />
+            <fx:BIT-POSITION>24</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_IPCT_RX_3">
+            <fx:PDU-REF ID-REF="PDU_IPCT_RX_3_sid" />
+            <fx:BIT-POSITION>40</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_IPCT_RX_4">
+            <fx:PDU-REF ID-REF="PDU_IPCT_RX_4_sub0" />
+            <fx:BIT-POSITION>48</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_IPCT_RX_5">
+            <fx:PDU-REF ID-REF="PDU_IPCT_RX_5_sub1" />
+            <fx:BIT-POSITION>56</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_IPCT_RX_6">
+            <fx:PDU-REF ID-REF="PDU_IPCT_RX_6_ovw" />
+            <fx:BIT-POSITION>64</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD050201">
+        <ho:SHORT-NAME>IPCT_MUTX</ho:SHORT-NAME>
+        <ho:DESC>DoIP/DoCAN channel mutex decision</ho:DESC>
+        <fx:BYTE-LENGTH>5</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_IPCT_MUTX_0">
+            <fx:PDU-REF ID-REF="PDU_IPCT_MUTX_0_ch" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_IPCT_MUTX_1">
+            <fx:PDU-REF ID-REF="PDU_IPCT_MUTX_1_sid" />
+            <fx:BIT-POSITION>8</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_IPCT_MUTX_2">
+            <fx:PDU-REF ID-REF="PDU_IPCT_MUTX_2_sub" />
+            <fx:BIT-POSITION>16</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_IPCT_MUTX_3">
+            <fx:PDU-REF ID-REF="PDU_IPCT_MUTX_3_owner" />
+            <fx:BIT-POSITION>24</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_IPCT_MUTX_4">
+            <fx:PDU-REF ID-REF="PDU_IPCT_MUTX_4_decision" />
+            <fx:BIT-POSITION>32</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD060101">
+        <ho:SHORT-NAME>DIA_SEC</ho:SHORT-NAME>
+        <ho:DESC>0x27 SecurityAccess seed/key verification milestone</ho:DESC>
+        <fx:BYTE-LENGTH>4</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_DIA_SEC_0">
+            <fx:PDU-REF ID-REF="PDU_DIA_SEC_0_lvl" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DIA_SEC_1">
+            <fx:PDU-REF ID-REF="PDU_DIA_SEC_1_op" />
+            <fx:BIT-POSITION>8</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DIA_SEC_2">
+            <fx:PDU-REF ID-REF="PDU_DIA_SEC_2_errcnt" />
+            <fx:BIT-POSITION>16</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DIA_SEC_3">
+            <fx:PDU-REF ID-REF="PDU_DIA_SEC_3_res" />
+            <fx:BIT-POSITION>24</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD060201">
+        <ho:SHORT-NAME>DIA_RID</ho:SHORT-NAME>
+        <ho:DESC>0x31 RoutineControl &amp; calibration milestone/rejection</ho:DESC>
+        <fx:BYTE-LENGTH>6</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_DIA_RID_0">
+            <fx:PDU-REF ID-REF="PDU_DIA_RID_0_rid" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DIA_RID_1">
+            <fx:PDU-REF ID-REF="PDU_DIA_RID_1_sub" />
+            <fx:BIT-POSITION>16</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DIA_RID_2">
+            <fx:PDU-REF ID-REF="PDU_DIA_RID_2_stage" />
+            <fx:BIT-POSITION>24</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DIA_RID_3">
+            <fx:PDU-REF ID-REF="PDU_DIA_RID_3_nrc" />
+            <fx:BIT-POSITION>32</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DIA_RID_4">
+            <fx:PDU-REF ID-REF="PDU_DIA_RID_4_detail" />
+            <fx:BIT-POSITION>40</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD060301">
+        <ho:SHORT-NAME>DIA_OTA</ho:SHORT-NAME>
+        <ho:DESC>Download/OTA precondition, DTC/Com control, reset and checksum error</ho:DESC>
+        <fx:BYTE-LENGTH>4</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_DIA_OTA_0">
+            <fx:PDU-REF ID-REF="PDU_DIA_OTA_0_cmd" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DIA_OTA_1">
+            <fx:PDU-REF ID-REF="PDU_DIA_OTA_1_status" />
+            <fx:BIT-POSITION>8</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DIA_OTA_2">
+            <fx:PDU-REF ID-REF="PDU_DIA_OTA_2_detail" />
+            <fx:BIT-POSITION>16</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD060401">
+        <ho:SHORT-NAME>DIA_CAL</ho:SHORT-NAME>
+        <ho:DESC>Camera/EOL/AFT calibration lifecycle (start/progress/ok/fail/timeout/per-cam error)</ho:DESC>
+        <fx:BYTE-LENGTH>6</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_DIA_CAL_0">
+            <fx:PDU-REF ID-REF="PDU_DIA_CAL_0_ctype" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DIA_CAL_1">
+            <fx:PDU-REF ID-REF="PDU_DIA_CAL_1_stage" />
+            <fx:BIT-POSITION>8</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DIA_CAL_2">
+            <fx:PDU-REF ID-REF="PDU_DIA_CAL_2_prog" />
+            <fx:BIT-POSITION>16</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DIA_CAL_3">
+            <fx:PDU-REF ID-REF="PDU_DIA_CAL_3_cam" />
+            <fx:BIT-POSITION>24</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_DIA_CAL_4">
+            <fx:PDU-REF ID-REF="PDU_DIA_CAL_4_code" />
+            <fx:BIT-POSITION>32</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD070101">
+        <ho:SHORT-NAME>EVM_EC</ho:SHORT-NAME>
+        <ho:DESC>DEM EnableCondition bitmask transition (on-change only)</ho:DESC>
+        <fx:BYTE-LENGTH>8</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_EVM_EC_0">
+            <fx:PDU-REF ID-REF="PDU_EVM_EC_0_prev_m" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_EVM_EC_1">
+            <fx:PDU-REF ID-REF="PDU_EVM_EC_1_cur_m" />
+            <fx:BIT-POSITION>32</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD070201">
+        <ho:SHORT-NAME>EVM_DTC</ho:SHORT-NAME>
+        <ho:DESC>DTC status transition callback</ho:DESC>
+        <fx:BYTE-LENGTH>6</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_EVM_DTC_0">
+            <fx:PDU-REF ID-REF="PDU_EVM_DTC_0_dtc" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_EVM_DTC_1">
+            <fx:PDU-REF ID-REF="PDU_EVM_DTC_1_old_st" />
+            <fx:BIT-POSITION>32</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_EVM_DTC_2">
+            <fx:PDU-REF ID-REF="PDU_EVM_DTC_2_new_st" />
+            <fx:BIT-POSITION>40</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD080101">
+        <ho:SHORT-NAME>IPC_ERR</ho:SHORT-NAME>
+        <ho:DESC>Unified IPC error/anomaly (open/send/size/fifo/watchdog/unsolicited)</ho:DESC>
+        <fx:BYTE-LENGTH>6</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_IPC_ERR_0">
+            <fx:PDU-REF ID-REF="PDU_IPC_ERR_0_ins" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_IPC_ERR_1">
+            <fx:PDU-REF ID-REF="PDU_IPC_ERR_1_ch" />
+            <fx:BIT-POSITION>8</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_IPC_ERR_2">
+            <fx:PDU-REF ID-REF="PDU_IPC_ERR_2_err" />
+            <fx:BIT-POSITION>16</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_IPC_ERR_3">
+            <fx:PDU-REF ID-REF="PDU_IPC_ERR_3_detail" />
+            <fx:BIT-POSITION>24</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_IPC_ERR_4">
+            <fx:PDU-REF ID-REF="PDU_IPC_ERR_4_len" />
+            <fx:BIT-POSITION>32</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD080201">
+        <ho:SHORT-NAME>IPC_RX</ho:SHORT-NAME>
+        <ho:DESC>IPC diagnostic/OTA/control frame received (total len + first 8B)</ho:DESC>
+        <fx:BYTE-LENGTH>68</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_IPC_RX_0">
+            <fx:PDU-REF ID-REF="PDU_IPC_RX_0_ins" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_IPC_RX_1">
+            <fx:PDU-REF ID-REF="PDU_IPC_RX_1_ch" />
+            <fx:BIT-POSITION>8</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_IPC_RX_2">
+            <fx:PDU-REF ID-REF="PDU_IPC_RX_2_len" />
+            <fx:BIT-POSITION>16</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_IPC_RX_3">
+            <fx:PDU-REF ID-REF="PDU_IPC_RX_3_data" />
+            <fx:BIT-POSITION>32</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+      <fx:FRAME ID="ID_DD080301">
+        <ho:SHORT-NAME>IPC_TX</ho:SHORT-NAME>
+        <ho:DESC>IPC diagnostic/OTA/control frame transmitted (total len + first 8B)</ho:DESC>
+        <fx:BYTE-LENGTH>68</fx:BYTE-LENGTH>
+        <fx:PDU-INSTANCES>
+          <fx:PDU-INSTANCE ID="PI_IPC_TX_0">
+            <fx:PDU-REF ID-REF="PDU_IPC_TX_0_ins" />
+            <fx:BIT-POSITION>0</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_IPC_TX_1">
+            <fx:PDU-REF ID-REF="PDU_IPC_TX_1_ch" />
+            <fx:BIT-POSITION>8</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_IPC_TX_2">
+            <fx:PDU-REF ID-REF="PDU_IPC_TX_2_len" />
+            <fx:BIT-POSITION>16</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+          <fx:PDU-INSTANCE ID="PI_IPC_TX_3">
+            <fx:PDU-REF ID-REF="PDU_IPC_TX_3_data" />
+            <fx:BIT-POSITION>32</fx:BIT-POSITION>
+          </fx:PDU-INSTANCE>
+        </fx:PDU-INSTANCES>
+      </fx:FRAME>
+    </fx:FRAMES>
+  </fx:ELEMENTS>
+</fx:FIBEX>
