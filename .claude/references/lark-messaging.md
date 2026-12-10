@@ -70,4 +70,6 @@ https://jira.imotion.ai:7070/browse/IDC310BAIC-1417
 - **不用"您好"等客套开场，直接说事**（2026-10-22 用户规则）
 - 身份一律 `--as user`（bot 身份会显示为机器人）
 - open_id 查询用 lark-contact skill；搜索命中多人且后续操作有副作用时列候选给用户挑，不擅自选第一条
-- 多行消息的换行：bash 双引号里 `\n` 不会被转义（会原样发出字面 `\n`），必须用 ANSI-C 引号 `$'...\n...'` 让 bash 转成真实换行再传给 lark-cli，lark-cli 本身不做二次反转义（2026-10-26 踩坑后补此规则）
+- 多行消息的换行：
+  - bash 双引号里 `\n` 不会被转义（会原样发出字面 `\n`），必须用 ANSI-C 引号 `$'...\n...'` 让 bash 转成真实换行再传给 lark-cli，lark-cli 本身不做二次反转义（2026-10-26 踩坑后补此规则）
+  - **Windows 禁止通过 `lark-cli.cmd` 传多行 `--text`**（2026-12-09 踩坑：Python `shutil.which("lark-cli")` 解析到 `lark-cli.cmd`，`cmd.exe` 批处理遇到参数里的 `\n` 会静默截断，只发出第一行且仍返回 `ok: true`）。在 PowerShell (`pwsh`) 中直接调 `lark-cli`（走 `lark-cli.ps1` 直调 `node.exe`），或在 Python 中直接调 `["node", r"%APPDATA%\npm\node_modules\@larksuite\cli\scripts\run.js", ...]` 绕过 `cmd.exe`
