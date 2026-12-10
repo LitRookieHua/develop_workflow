@@ -182,7 +182,7 @@ J02（mcu_app_j6_v2，develop 基线）诊断存在三处缺陷/待更新项：�
     * 修复：**7 PASS / 0 FAIL / 0 TIMEOUT**（绿）——F19E 0x00 填充、0x22 功能寻址（F19E/F186）响应 62、L1 27 04 / L2 27 12 解锁成功
   * 2A81 冒烟（`rid_2a81_smoke.yaml`，20261210_144614）：修复固件上扩展会话 `31 01 2A81 00 01 01` 回 **7F 31 33**（securityAccessDenied，出自 P9 标记保留的 NRC33 人工校验体）——handler 在册且 PATCH 校验可达；若 RID 未注册则框架直接回 7F 31 31。注意 0x31 请求格式为 `31 <routineControlType> <RID> <data>`（子功能在前），RID 前置属非法子功能同样回 7F 31 31（首跑 312A81... 即此情形）
   * 回归：2A80/2A82/2A81 为纯移动（diff 逐字节核对 + 重生成幂等验证），L1/L2 解锁绿即覆盖 27 服务主路径
-* **正式提交后验证**：PR 合并后回填
+* **正式提交后验证**：PR #778（develop，head e235bd43f）/ PR #779（DV，head 8ac5ca2b6）均已于 2026-12-10 合入目标分支；OCR 四条 blocker 全部处理完毕（三条拒绝并附依据 resolve；NRC31 guard 意见经用户否决，临时修复 43ff2dee5 已 revert）
 
 ---
 
@@ -203,8 +203,8 @@ J02（mcu_app_j6_v2，develop 基线）诊断存在三处缺陷/待更新项：�
 | 分析开始 | 2026-12-10 | @Hua.Yao | V2 基线建立（develop@f64769166） |
 | 根因确认 | 2026-12-10 | @Hua.Yao | 用户确认立项，Story C097FAWVW-95 创建 |
 | 修复验证通过 | 2026-12-10 | @Hua.Yao | bench A/B：基线红 → 修复绿 |
-| 正式提交 | 待回填 | @Hua.Yao | develop + DV 两分支 PR |
-| 关闭 | 待回填 | — | Problem 单推进至 IMPLEMENTED |
+| 正式提交 | 2026-12-10 | @Hua.Yao | develop PR [#778](https://bitbucket.imotion.ai:7990/projects/MCU/repos/mcu_app_j6_v2/pull-requests/778/overview)（e235bd43f）+ DV PR [#779](https://bitbucket.imotion.ai:7990/projects/MCU/repos/mcu_app_j6_v2/pull-requests/779/overview)（8ac5ca2b6），均已合并 |
+| 关闭 | 2026-12-10 | — | Story C097FAWVW-95 已解决；C097FAWVW-83 / C097FAWVW-52 推进至 IMPLEMENTED；报告人已通知 |
 
 ---
 

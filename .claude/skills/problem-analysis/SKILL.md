@@ -95,7 +95,7 @@ description: JIRA 问题单分析与修复工作流（4 阶段：现场捕获与
 2. **编译**：命令与排障一律查 [build.md](../../references/build.md)
 3. **刷写（仅 J6，Windows 本地执行）**：命令、示例、`--img-dir` 规则、串口/电源 COM 识别、失败排查一律查 **[flashing.md](../../references/flashing.md)**（权威源）；`--img-dir` 指向 **V2 工作区**的编译输出（`Y:/01_Src/02_Workspace_J6_V2/src/<仓库>/build/<preset>/rpu_arm_gcc`）。TDA4_V2 无自动刷写工具，跳过刷写直接手动验证。
 
-4. **验证 —— 停下等待**：跑**阶段 2（4.5）的复现 testcase，期望通过（绿）**——与改前的红形成 A/B 对照；用户按问题单复现步骤手动验证修复效果；**可自动化的验证按 [validation-methods.md](../../references/validation-methods.md) 执行**——诊断相关验证用 DiagnosticTester（编写 testcase → 运行验证），采集 log 用 LogCollection，在线调试用 TRACE32（J6B `/t32-j6b-connect`、TDA4 `/t32-tda4-connect`，断点/内存/任务调度时序等内部状态取证），电源操作配套见该文档。验证通过后用户会说继续；验证不通过则回到修复点迭代。
+4. **验证 —— 停下等待**：跑**阶段 2（4.5）的复现 testcase，期望通过（绿）**——与改前的红形成 A/B 对照；用户按问题单复现步骤手动验证修复效果；**可自动化的验证按 [validation-methods.md](../../references/validation-methods.md) 执行**——诊断相关验证用 DiagnosticTester（编写 testcase → 运行验证），采集 log 用 LogCollection，在线调试用 TRACE32（J6B `/t32-j6b-connect`、TDA4 `/t32-tda4-connect`，断点/内存/任务调度时序等内部状态取证），电源操作配套见该文档。验证通过后直接进入阶段 4；验证不通过则回到修复点迭代。
 
 ## 阶段 4：审查与合流
 
