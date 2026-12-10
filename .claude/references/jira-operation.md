@@ -103,7 +103,7 @@ OPEN（开启/新建）→ IN_PROGRESS（进行中/开发中）→ RESOLVED（�
 
 > **必填字段填法（2026-12-01 IDC310GAC-9962 实测）**：31/41 步的必填字段**放进 transition body 不生效**（仍报「不能为空」）——先 `PUT /issue/<key>` 写入字段（204），再 `POST .../transitions` 只传 transition id 即可通过。41 步除 Link to Bugfix 外还要求 `customfield_12022`（Feature Test Results）。
 
-> **D31GWM 项目实测（2026-12-08 D31GWM-2648）**：Problem transition id 与 IDC310GAC 一致（121 → 31 → 41），31/41 步必填字段也一致。差异：**`customfield_12305` 必须传对象数组 `[{"key":"<story单号>"}]`**（PUT body 里）——传 easy-links JSON 字符串报 `data was not an array`；**Story 两步流转的 5 步（处理中 → 已解决）必填 `customfield_12022`**（英文测试结论，同样先 PUT 再 transition）。
+> **D31GWM 项目实测（2026-12-08 D31GWM-2648）**：Problem transition id 与 IDC310GAC 一致（121 → 31 → 41），31/41 步必填字段也一致。差异：**`customfield_12305` 必须传对象数组 `[{"key":"<story单号>"}]`**（PUT body 里）——传 easy-links JSON 字符串报 `data was not an array`；**Story 两步流转的 5 步（处理中 → 已解决）必填 `customfield_12022`**（英文测试结论，同样先 PUT 再 transition）。C097FAWVW 项目 Story 5 步同样必填 `customfield_12022`（2026-12-10 C097FAWVW-94 实测），transition id 4/5 一致。
 
 > **项目工作流差异（2026-11-20 F4CMC-100/101 实测）**：IDC310GAC 项目链 Implemented 后还有「→ 已解决」流转；**F4CMC 项目 Problem 单到 Implemented 即终点**（只剩 Re-Open/Duplicated/Limitation，先例 F4CMC-99/102/103 均停在 Implemented）。F4CMC 的 31 步实测只必填 `customfield_12017` + `duedate`（fixVersions 未要求）。
 >
