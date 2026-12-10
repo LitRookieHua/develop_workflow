@@ -272,18 +272,31 @@ def _locate_hpp_protos(text, sig_re):
 
 # ---------------------------------------------------------------- 生成模板
 
+# REQ-429/C097FAWVW-83: 该 DID 问卷固定值要求未使用字节填充 0x00,
+# 覆盖 REQ-450 "ASCII 右侧补 0x20" 通用规则; 其余 VersionDid 保持 0x20
+PAD_0X00_DIDS = {0xF19E}
+
+# 手写 checkRange handler 的 DID (生成区外维护, 查找表引用);
+# 其余 DID 一律 noCheckRangeOfDIDData
+CHECK_RANGE_HANDLERS = {
+    0x2A80: "gType_ov_dia_checkRange_0x2A80",   # C097FAWVW-81: 0/1
+    0x2A82: "gType_ov_dia_checkRange_0x2A82",   # C097FAWVW-81: 每字节 0/1
+}
+
+
 def _read_handler_version(did):
     arr = "%04X" % did
+    pad = "0x00" if did in PAD_0X00_DIDS else "0x20"
     return """    idia::EDidResult gType_ov_dia_DID_ReadHandler_0x%04X(zos::uint16_t f_index_u16, zos::uint8_t * const f_readDataBuffer_u8_p)
     {
         zos::uint8_t l_data_au8[256] = {0x00};
 
-        memset(l_data_au8, 0x20, sizeof(l_data_au8));
+        memset(l_data_au8, %s, sizeof(l_data_au8));
         memcpy(l_data_au8, g_DidData_%s_au8, strlen((const char *)g_DidData_%s_au8));
         memcpy(f_readDataBuffer_u8_p, l_data_au8, DID_LENGTH_0x%04X);
 
         return(idia::E_DID_OK);
-    }""" % (did, arr, arr, did)
+    }""" % (did, pad, arr, arr, did)
 
 
 def _read_handler_nvm(did, block):
@@ -381,8 +394,9 @@ def _write_handler_stub(did, reason):
 
 def _table_entry(d, write_handler):
     return ("        {0x%04X, %3d, DCOM_CFG_DID_NOT_IN_PDM,   gType_ov_dia_DID_ReadHandler_0x%04X,    %s,    "
-            "{ idia::gType_idia_noCheckRangeOfDIDData, %s,    %s,   %s,    %s} },"
+            "{ %s, %s,    %s,   %s,    %s} },"
             % (d["did"], d["length"], d["did"], write_handler,
+               CHECK_RANGE_HANDLERS.get(d["did"], "idia::gType_idia_noCheckRangeOfDIDData"),
                _session_enum(d["read_sessions"]), _session_enum(d["write_sessions"]),
                _sec_enum(d["read_sec"]), _sec_enum(d["write_sec"])))
 
@@ -530,6 +544,15 @@ def main():
             d["read_body"] = body
             planned.append(d)
         elif d["source"] == "VersionDid":
+            # 已有实现带 PATCH 标记 (人工补丁, 如 4635/F1D5) 则原样保留,
+            # 避免 §1.4 手工重放; 无标记才用模板重生成
+            existing = _extract_handler(read_cpp_text, "Read", did)
+            if existing is not None and "PATCH" in existing:
+                d["read_body"] = existing
+                if d["default_value"]:
+                    json_updates["ZX_DID_%04X" % did] = d["default_value"]
+                planned.append(d)
+                continue
             if ("%04X" % did) not in landing:
                 reason = "version_did 模板无 g_DidData_%04X 数组" % did
                 d["read_body"] = _read_handler_stub(did, reason)
@@ -545,6 +568,12 @@ def main():
                       % (did, d["name"]))
             planned.append(d)
         elif d["source"] == "NvmDid":
+            # 已有实现带 PATCH 标记 (人工补丁, 如 F15B 双 block 组合读) 则原样保留
+            existing = _extract_handler(read_cpp_text, "Read", did)
+            if existing is not None and "PATCH" in existing:
+                d["read_body"] = existing
+                planned.append(d)
+                continue
             block = NVM_BLOCK_MAP.get(did)
             if block is None:
                 reason = "无对应 NVM block 映射 (语义映射表)"
@@ -588,13 +617,19 @@ def main():
 
     write_dids = [d for d in planned if d["support_2e"]]
     write_stubbed = []
+    write_cpp_text = _read_file(paths["write_cpp"])
     for d in write_dids:
-        if d["source"] != "NvmDid" or not d.get("nvm_block"):
+        if d["source"] == "NvmDid" and d.get("nvm_block"):
+            d["write_body"] = _write_handler_nvm(d["did"], d["nvm_block"])
+            continue
+        # 现有 0x2E cpp 已有实现则复用 (手写 handler, 如 2A80/2A82/4635 patch)
+        body = _extract_handler(write_cpp_text, "Write", d["did"])
+        if body is not None:
+            d["write_body"] = body
+        else:
             reason = "Support $2E=Yes 但 Data Source %s 无有效 NVM block, 写 handler 待接入" % d["source"]
             d["write_body"] = _write_handler_stub(d["did"], reason)
             write_stubbed.append((d["did"], d["name"], reason))
-        else:
-            d["write_body"] = _write_handler_nvm(d["did"], d["nvm_block"])
 
     # ---- 组装各生成区 (统一 LF, 写回时转目标换行符) ----
     table_inner = "\n".join(_table_entry(

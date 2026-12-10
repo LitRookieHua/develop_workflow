@@ -10,7 +10,9 @@ NRC22 留空 TODO; excute/fill 为 TODO 骨架, 业务逻辑手动接入。
 
 重生成时保留已有业务方法体 (m_excute* / m_fillResponseBuffer* /
 m_updateCurrentStatusCyclicCustomer / m_validateNRC_22): 从旧 cpp 提取原文
-回填, 仅 NRC13/31/33 按问卷重新生成; 幂等 (骨架原样提取, 二次运行零 diff)。
+回填; NRC13/31/33 按问卷重新生成, 但体内含 PATCH 标记的人工校验
+(如 J02 0x2A81 的范围检查) 例外, 提取原文保留; 幂等 (骨架原样提取,
+二次运行零 diff)。
 
 用法:
   python gen_rid_code.py <excel> <vehicle_dir>
@@ -247,8 +249,8 @@ def _nrc13_method(cls, controls):
               "    uint16_t l_reqLength_u16 = static_cast<uint16_t>(f_MsgContext_p->reqDataLen);",
               "    uint8_t  l_subService_u8 = static_cast<uint8_t>(f_MsgContext_p->reqData[0]);",
               "",
-              '    LogSync("NRC13 check length , length: %d, subService: %d\\r\\n",'
-              " l_reqLength_u16, l_subService_u8);"]
+              # J02 dia_cfg 不链 Log.h, NRC 模板保持 (void)0 占位 (与存量基线一致)
+              "    (void)0;"]
     ctrls = sorted(controls)
     for i, ctrl in enumerate(ctrls):
         req = controls[ctrl]["req_size"]
@@ -286,7 +288,7 @@ def _nrc31_method(cls, sessions):
     lines += ["    Dcm_SesCtrlType SessionID = 0;",
               "",
               "    (void)Dcm_GetSesCtrlType(&SessionID);",
-              '    LogSync("NRC31 check session id, session id: %d\\r\\n", SessionID);',
+              "    (void)0;",
               "    if (%s)" % _neq_chain("SessionID", macros),
               "    {",
               "        *dataNegRespCode_u8 = idia::E_REQUEST_OUT_OF_RANGE;",
@@ -306,7 +308,7 @@ def _nrc33_method(cls, sec):
     lines += ["    Dcm_SecLevelType SecurityLevel = 0;",
               "",
               "    (void)Dcm_GetSecurityLevel(&SecurityLevel);",
-              '    LogSync("NRC33 check security level, security level: %d\\r\\n", SecurityLevel);',
+              "    (void)0;",
               "    if (%s)" % _neq_chain("SecurityLevel", exprs),
               "    {",
               "        *dataNegRespCode_u8 = idia::E_SECURITY_ACCESS_DENIED;",
@@ -366,6 +368,12 @@ def _handlers_inner(entries, old_text=None):
             kept = None
             if old_text is not None and name in PRESERVED_METHODS:
                 kept = _extract_rid_method(old_text, cls, name)
+            elif old_text is not None and name.startswith("m_validateNRC_"):
+                # NRC13/31/33 默认按问卷重建; 带内联 PATCH 标记的人工校验体
+                # (如 J02 0x2A81 的范围检查) 提取原文保留, 防重生成丢手改
+                cand = _extract_rid_method(old_text, cls, name)
+                if cand is not None and "PATCH" in cand:
+                    kept = cand
             rendered.append(kept if kept is not None else default)
         blocks.append("\n".join(banner) + "\n\n" + "\n\n".join(rendered))
     return "\n\n".join(blocks)
