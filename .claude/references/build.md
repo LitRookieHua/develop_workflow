@@ -13,14 +13,16 @@ imobuilder clean mcu_app_tda4 -r
 imobuilder build mcu_app_tda4 -r
 ```
 
-**J6 工作区**（老工作区 `02_Workspace_J6` / V2 `02_Workspace_J6_V2` 同式；`<mcu_app_j6|mcu_app_j6_v2>` 按 J6 双仓库规则选定，见 [workspace-setup.md](workspace-setup.md)）：
+**J6 工作区**（老工作区 `02_Workspace_J6` / V2 `02_Workspace_J6_V2` 同式；`<mcu_app_j6|mcu_app_j6_v2|mcu_app_j6_a>` 按 J6 多仓库规则选定，见 [workspace-setup.md](workspace-setup.md)）：
 
 ```bash
 ssh yaohua@10.0.12.42
 cd /comp/user_data/yaohua/01_Src/<02_Workspace_J6|02_Workspace_J6_V2>/
-imobuilder clean <mcu_app_j6|mcu_app_j6_v2> -r -x parking_dr uper_app
-imobuilder build <mcu_app_j6|mcu_app_j6_v2> -r -x parking_dr uper_app
+imobuilder clean <mcu_app_j6|mcu_app_j6_v2|mcu_app_j6_a> -r -x parking_dr uper_app
+imobuilder build <mcu_app_j6|mcu_app_j6_v2|mcu_app_j6_a> -r -x parking_dr uper_app
 ```
+
+⚠️ sxt 的构建目标是 **`mcu_app_j6_a`**（与仓库目录名 `mcu_app_j6_sxt` 不同，2026-12-10 确认），git 切分支在 `src/mcu_app_j6_sxt`，imobuilder 编译用 `mcu_app_j6_a`。
 
 ## 2. 关键规则
 

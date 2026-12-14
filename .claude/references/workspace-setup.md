@@ -9,7 +9,7 @@
 3. **工作区**：按项目定——TDA4 项目 → `01_Workspace_TDA4` 系，J6 项目 → `02_Workspace_J6` 系：
    - feature-development（开发）用老工作区：`01_Workspace_TDA4` / `02_Workspace_J6`
    - problem-analysis（分析）用 V2 工作区：`01_Workspace_TDA4_V2` / `02_Workspace_J6_V2`
-   - mcu 仓库随之确定（TDA4 → `mcu_app_tda4`；J6 双仓库见 §3）
+   - mcu 仓库随之确定（TDA4 → `mcu_app_tda4`；J6 多仓库见 §3）
 
 ## 2. .imobuilder 的 build_product
 
@@ -20,15 +20,17 @@
 
 ⚠️ 速查表仅供参考，**一律 `ls config/` 现查确认**，不凭记忆猜（V2 工作区同理）。
 
-## 3. J6 双仓库规则（2026-09-29 起 J6 工作区有两个 mcu 仓库）
+## 3. J6 多仓库规则（J6 工作区有多个 mcu 仓库）
 
 | 仓库 | 项目归属 |
 | --- | --- |
 | `mcu_app_j6` | 存量项目：T51（GAC）、N60（BAIC）、S52 等旧项目 |
 | `mcu_app_j6_v2` | 新项目：J02（FAWVW，preset `cpj_fawvw_j02_d310`）、GWM 新项目（c06g/de09g）、HONDA（h3ata3pda）等 |
+| `mcu_app_j6_sxt` | sxt（Smartxtruck/智加，JIRA 项目 IDC700ECT）；⚠️ imobuilder 构建目标名是 **`mcu_app_j6_a`**（与仓库目录名不同，见 [build.md](build.md)） |
 
 - 判断方法：看项目的 cpj 目录在哪个仓库下（如 `src/mcu_app_j6_v2/cpj_fawvw/veh_j02/`）；v2 仓库顶层只有 `cpj_fawvw / cpj_gwm / cpj_honda` 三个 cpj 目录
-- ⚠️ 两仓库都有 `cpj_gwm` 目录，不能只按 OEM 判断；GWM 项目要按具体车型确认在哪个仓库
+- ⚠️ `mcu_app_j6` 与 `mcu_app_j6_v2` 都有 `cpj_gwm` 目录，不能只按 OEM 判断；GWM 项目要按具体车型确认在哪个仓库
+- ⚠️ sxt 项目的 mcu 仓库是独立的 `mcu_app_j6_sxt`（2026-12-10 确认），不在 `mcu_app_j6` / `mcu_app_j6_v2` 里
 - 拿不准时问用户，不要默认选 `mcu_app_j6`
 
 ## 4. SSH 切分支 / 建 feature 分支

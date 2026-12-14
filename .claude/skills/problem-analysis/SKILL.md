@@ -15,7 +15,7 @@ description: JIRA 问题单分析与修复工作流（4 阶段：现场捕获与
 
 路径角色表见 CLAUDE.md「路径角色」（Y: 盘红线同 CLAUDE.md 安全红线）。本 skill 用 **V2 工作区**（`01_Workspace_TDA4_V2` / `02_Workspace_J6_V2`）完成问题修复全流程；需求开发（V1 老工作区）走 feature-development skill。
 
-- mcu 仓库：TDA4_V2 → `mcu_app_tda4`；J6_V2 按项目归属选 `mcu_app_j6`（存量项目）或 `mcu_app_j6_v2`（新项目），判断规则（J6 双仓库归属）一律查共用手册 [workspace-setup.md](../../references/workspace-setup.md)；拿不准时问用户
+- mcu 仓库：TDA4_V2 → `mcu_app_tda4`；J6_V2 按项目归属选 `mcu_app_j6`（存量项目）/ `mcu_app_j6_v2`（新项目）/ `mcu_app_j6_sxt`（sxt），判断规则（J6 多仓库归属）一律查共用手册 [workspace-setup.md](../../references/workspace-setup.md)；拿不准时问用户
 
 ## 阶段 1：现场捕获、数据回放与问题定性
 
