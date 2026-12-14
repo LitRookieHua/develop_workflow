@@ -17,7 +17,7 @@ reviewers 漏加 PR 就废（补加要走 PR 编辑接口且必须带 version）
 
 ## 1. reviewers 名单（按仓库）
 
-PR reviewers 必加 2 人：韩乐乐 `Lucas.Han`、陶晓荣 `Xiaorong.Tao`（Bitbucket 用户名）。在此基础上：
+PR reviewers 必加 1 人：陶晓荣 `Xiaorong.Tao`（Bitbucket 用户名）。韩乐乐 `Lucas.Han` 已于 2026-12-14 移出名单。在此基础上：
 
 - **mcu_app_tda4 / mcu_app_j6 / version_did 仓库额外加 1 人（2026-10-14 起，共 3 人）**：冯锡斌 `Xibin.Feng`。飞书通知也发他（mcu_app_j6_v2 维持 4 人名单不变）
 - **mcu_app_j6_v2 仓库额外加 2 人（2026-10-08 起，共 4 人）**：戴杰 `jie.dai`、王涛 `Samuel.Wang`。飞书通知也发这 4 人
@@ -36,14 +36,14 @@ PR reviewers 必加 2 人：韩乐乐 `Lucas.Han`、陶晓荣 `Xiaorong.Tao`（B
 
 | 仓库 | 通知对象 | 消息格式 |
 | --- | --- | --- |
-| mcu_app_tda4 / mcu_app_j6 / version_did | 韩乐乐、陶晓荣、冯锡斌（2026-10-14 起三人都通知） | `具体功能 + PR链接 + 帮忙PR下` |
-| mcu_app_j6_v2 | 韩乐乐、陶晓荣、戴杰、王涛（2026-10-08 起 4 人都通知） | `具体功能 + PR链接 + 帮忙PR下` |
+| mcu_app_tda4 / mcu_app_j6 / version_did | 陶晓荣、冯锡斌（2026-12-14 起韩乐乐移出，两人都通知） | `具体功能 + PR链接 + 帮忙PR下` |
+| mcu_app_j6_v2 | 陶晓荣、戴杰、王涛（2026-12-14 起韩乐乐移出，三人都通知） | `具体功能 + PR链接 + 帮忙PR下` |
 | zos_msg | 曾健荣、李翔 | `具体功能 + PR链接 + 帮忙PR下` |
 | zos_msg（额外） | 张飞（2026-10-14 起接替秦晋文） | `具体功能 + PR链接 + 帮忙强行合入` |
 
 owner open_id（已解析，可直接用）：
 
-- 韩乐乐 `ou_a438e91570fe6a9ec9eb4b820e2c1cbe`、陶晓荣 `ou_100ffeadd913f05918c99ebc7f5a12b9`、冯锡斌 `ou_7da5be388d18719b695b746f4e90fbbd`（mcu_app_tda4 / mcu_app_j6 / version_did）
+- 陶晓荣 `ou_100ffeadd913f05918c99ebc7f5a12b9`、冯锡斌 `ou_7da5be388d18719b695b746f4e90fbbd`（mcu_app_tda4 / mcu_app_j6 / version_did）
 - 戴杰 `ou_9d0c6482bd2b855cbde67c6e70d8f38e`、王涛 `ou_897cc603826a1a002fd40dc9309ed17f`（mcu_app_j6_v2 专用）
 - 曾健荣 `ou_225dc258fbed3172ff4a8c85ba7aebe9`、李翔 `ou_785c07e443037ff2aa9e30317bf9060b`、张飞 `ou_de2437f578fd662e8aae533e78395265`（负责强行合入通知；2026-09-29 曾改为秦晋文，2026-10-14 起改回张飞）
 
@@ -53,7 +53,7 @@ PR 创建 + 通知后，用 CronCreate 建一个每 10 分钟的定时任务（s
 
 1. 查状态：`GET https://bitbucket.imotion.ai:7990/rest/api/1.0/projects/<PROJ>/repos/<repo>/pull-requests/<id>`（认证见 [token-authentication.md](token-authentication.md)），state == `MERGED` 即完成
 2. **审批通过即自动 merge**：state == `OPEN` 且任意一位人工 reviewer（排除 bot_ci 等 bot 账号）`approved == true` → 立即 `POST .../pull-requests/<id>/merge?version=<GET到的version>` 自动合入（2026-09-21 用户确认：一人通过即可 merge，无需两位 reviewer 都通过）。merge 失败打印错误继续下轮监控
-   - ⚠️ **审批状态判断必须用 activities 端点，不能用 GET PR 的 participants 字段**（2026-10-22 IDC310GAC-7888 实际发生）：本 Bitbucket 实例 PR GET 响应的 `participants` 数组返回空/不反映真实审批（韩乐乐与 bot_ci 均已 APPROVED 时仍显示 0 人），导致监控误判「无审批」两周不触发自动 merge。正确做法：`GET .../pull-requests/<id>/activities?limit=100`，取 `values[].action == "APPROVED"` 的 `user.name`——人工名单（韩乐乐/Lucas.Han、陶晓荣/Xiaorong.Tao、冯锡斌/Xibin.Feng 等）任一命中即人工批准，`bot_ci`/`imoci` 命中即 bot 批准。bot 批准 + 人工批准齐备即满足条件
+   - ⚠️ **审批状态判断必须用 activities 端点，不能用 GET PR 的 participants 字段**（2026-10-22 IDC310GAC-7888 实际发生）：本 Bitbucket 实例 PR GET 响应的 `participants` 数组返回空/不反映真实审批（韩乐乐与 bot_ci 均已 APPROVED 时仍显示 0 人），导致监控误判「无审批」两周不触发自动 merge。正确做法：`GET .../pull-requests/<id>/activities?limit=100`，取 `values[].action == "APPROVED"` 的 `user.name`——人工名单（陶晓荣/Xiaorong.Tao、冯锡斌/Xibin.Feng、戴杰/jie.dai、王涛/Samuel.Wang 等）任一命中即人工批准，`bot_ci`/`imoci` 命中即 bot 批准。bot 批准 + 人工批准齐备即满足条件
    - **所有仓库（含 mcu_app_tda4，2026-10-14 实际发生）：imoci（bot_ci）CI 审批是强制要求**：人工 reviewer 全部 approved，merge 仍会被 veto（`Not all required reviewers have approved yet | imoci must review and approve`；CI 失败时还会加 `Some reviewers have requested changes: imoci`），必须等 CI 跑完 bot_ci 自动批后再 merge（CI 审批可能耗时 1 小时以上，期间监控轮次只需简短带过继续等）
    - **CI 失败（imoci NEEDS_WORK）的处置（2026-10-14 经验）**：
      - 查失败任务：`GET https://ci.imotion.ai/api/v1/build-tasks/<task_id>`（认证用 tokens.md 的 CI service token，见 [token-authentication.md](token-authentication.md)；task_id 从 Bitbucket build-status 的 url 取，如 `ci.imotion.ai/task/1349908/detail`），`data.detail.progress.build.<repo>.snapshots[0].commit_hash` 可看实际构建输入
@@ -65,7 +65,7 @@ PR 创建 + 通知后，用 CronCreate 建一个每 10 分钟的定时任务（s
    - merge 409 报 `PullRequestOutOfDateException` 时用响应体里的 `currentVersion` 重试；veto 详细原因在错误响应体的 `errors[].vetoes[].summaryMessage`
 3. **PR MERGED** → 飞书通知本人（姚华 `ou_1ec2bf00af2d4b80a88cc51ed6cdc6ee`，`lark-cli im +messages-send --as user`），该 PR 移出监控列表；监控列表为空（全部合并）→ 再通知本人「全部 PR 已合并」，CronDelete 停止监控，并**自动执行 SKILL.md 阶段 5 收尾步骤（关单+通知报告人，无需用户确认）**
 4. **PR DECLINED** → 同样飞书通知本人，但**继续监控**其余 PR（不删任务，等用户处理）
-5. **久未审批催审**（可选，用户要求时启用）：用状态文件计数，第 N 次（如 18 次）检测仍无审批 → 给韩乐乐发加急催审——先 `lark-cli im +messages-send --as bot --user-id <韩乐乐open_id> --text "..."`（加急要求 bot 是消息发送者），再 `lark-cli im messages urgent_app --message-id <id> --user-id-type open_id --data '{"user_id_list":["<韩乐乐open_id>"]}' --as bot`；bot 发送失败则降级 `--as user` 普通消息。加急只发一次（urgent_sent 标志）
+5. **久未审批催审**（可选，用户要求时启用）：用状态文件计数，第 N 次（如 18 次）检测仍无审批 → 给陶晓荣发加急催审——先 `lark-cli im +messages-send --as bot --user-id <陶晓荣open_id> --text "..."`（加急要求 bot 是消息发送者），再 `lark-cli im messages urgent_app --message-id <id> --user-id-type open_id --data '{"user_id_list":["<陶晓荣open_id>"]}' --as bot`；bot 发送失败则降级 `--as user` 普通消息。加急只发一次（urgent_sent 标志）
 6. 无变化则简短带过
 
 **飞书通知格式遵循 [lark-messaging.md](lark-messaging.md)**（通知类三行格式），状态类通知：
