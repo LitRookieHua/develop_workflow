@@ -14,6 +14,7 @@
 > * `2026-12-14`｜@Hua.Yao｜V1.4｜台架验证结论回写（26/26 全绿）：Default 会话实测 NRC 0x7F（Dcm RID 级，与 0203 的 idia NRC31 机制不同）；EVM A 标应答时序漂移 <1s~28s/无响应，失败终态 cause 两种合法值均实测（TIMEOUT→0x17 / A 核 FAIL 码未命中表→0x26），用例 cause 字节改前缀断言；一次性用例更名 calib_eol_start_timeout → calib_eol_start_fail
 > * `2026-12-14`｜@Hua.Yao｜V1.5｜OCR 处置回写（PR #824 评审）：280800 已修复（记录写返回值检查 + DiagTrace CAL 事件，develop `b859adf62` / DV cherry-pick `9d17fa59a`→PR #828）；280809 终态 absorb 经框架源码核实为幂等设计（ADR-15，不修）；280799 窗口竞态评估不可达不修；台架复验 34/34 全绿（含 0x0203 回归）；记录 0x0203 默认会话拒绝在当前 develop 固件上为 `7F 31 7F`（Dcm RID 级，旧固件为 idia NRC31 `7F 31 31`）
 > * `2026-12-14`｜@Hua.Yao｜V1.6｜OCR 二轮处置（PR #824 新 head `482ce6639` / DV cherry-pick `c66c975c7`）：280939 已修复——Z020/Z021 为 ReadWriteImmediately，`idiaIdBasedReadWrite` 把 PDM `E_WRITE_ACCEPTED` 映射为 `E_RESPONSE_PENDING`，280800 的返回值检查会把每次成功写误判为失败并打错误 trace；现 `E_RESPONSE_PENDING` 一并视为成功，仅真实拒绝/失败才 trace（源链 `iPdm_CoreNvmBswAdapter.cpp` L325-327 + `idia_dcm_helper.cpp` L84-89）；280995（终态后再 Start 不重启）与 280809 同源为 ADR-15 absorb 设计不修；280940（换算截断 ≤1 LSB / 成功路径无效标记过滤，A 核契约未定义且 EVM 成功路径不可达）不修；修复后台架复验 calib_rid 16/16 + calib_eol_start_fail 10/10
+> * `2026-12-14`｜@Hua.Yao｜V1.7｜参数换算重构（用户评审后定稿）：V1.4 两步换算的偏移在代数上完全抵消（DID = 物理值×10），第二步 `m_calibParamToDid` 无意义且常数与 A 核真实单位（角度弧度、位置毫米）不符。定稿结构：① `CalibrationInfoRam_st` 上移到共享层 `ov_dia_calibration.hpp` 全局作用域，66 个参数字段 uint16→float（RAM +132B），`CalibrationInfoRam` 全局定义随之移入共享层 `ov_dia_calibration.cpp`（存储跟随唯一写入方 HandleCalibrationResult，模块自包含，不再依赖各项目 user.cpp 提供定义；核实 ov_dia_calibration_user 仅 veh_j02 一份，无跨变体影响）；② 共享层 HandleCalibrationResult 直接赋值存 A 核物理值（rad/mm），彻底删除 ANGLE_/POSITION_ 四常数与共享层转换逻辑；③ 问卷 5.DID sheet AF 列定义的总线值编码（signed int16，`f(x)=0.1x`）整体收敛到 veh_j02 用户层 `m_storeCalibrationRecord`：`rad×572.9578→0.1°`、`mm×10→0.1mm`，四舍五入 + int16 补码截断（负值直接 float→uint16 为 UB，顺带吸收 OCR 280940 取整意见）；失败路径 0x8000 不变
 
 ---
 
@@ -319,10 +320,15 @@ cause 的消费方是 2B20/2B21 记录 Byte2（User_MemoryCalibrationResult 写 
   B1 状态（1=已标定 / 2=标定失败）、B2 失败原因（REQ-1647/1648 客户码，成功=0x00）、
   B3 reserve 0x00、B4-5 X / B6-7 Y / B8-9 Z（位置，signed ×0.1）、
   B10-11 Yaw / B12-13 Pitch / B14-15 Roll（角度，signed ×0.1），大端
-参数换算：A 核 IPC 原始值 raw = (物理值 + 偏移) × 1000（角度偏移 10、位置偏移 5）
-  → DID 值（0.1 单位）= raw/100 − 偏移×10（角度 100、位置 50）
-  成功：写入换算后的 FV120 参数；失败/超时：B4-15 全部写 0x8000（±3276.8 恰在
-  位置量程之外，作无效值标记，需求未定义失败时参数取值，本单约定）
+参数换算（V1.7，分层定稿）：A 核 IPC 报角度弧度、位置毫米。
+  共享层 HandleCalibrationResult 直接赋值存物理值——CalibrationInfoRam_st
+  （已上移共享层 hpp，参数字段 float）不做任何转换；
+  veh_j02 用户层 m_storeCalibrationRecord 编码为问卷总线值（signed int16，
+  问卷 5.DID sheet AF 列 f(x)=0.1x）：角度 ×572.9578（rad→0.1°，180/π×10）、
+  位置 ×10（mm→0.1mm），四舍五入后经 int16 补码截断存 uint16
+  （负值直接 float→uint16 为 UB）
+  成功：B4-15 大端写入编码后的 FV120 参数；失败/超时：B4-15 全部写 0x8000
+  （-3276.8 恰在位置量程之外，作无效值标记，需求未定义失败时参数取值，本单约定）
 写入方式：idiaIdBasedReadWrite(E_DIA_WRITE_REQUEST) 单次触发——iPdm 写路径
   同步 memcpy 到 PDM RAM 块后 NvM_WriteBlock 入队自主完成（已核实
   iPdm_CoreNvmBswAdapter.cpp），栈上缓冲在调用内消费完，无需轮询与状态机改动
