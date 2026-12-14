@@ -13,6 +13,7 @@
 > * `2026-12-14`｜@Hua.Yao｜V1.3｜钩子短路方案（评审后，替代 V1.2 的缓存消费设计）：前提不满足的 0x90 正响应由 NRC_22 钩子直接组（置 `E_POSITIVE_RESPONSE` 跳过 executeRequest，框架状态机不进执行段）；请求字节校验前移进钩子；消除"不启动的 Start 推进 DIA_SM → 下一个真 Start 被 absorb 吞掉回假 0xA0"的框架状态污染（本版不改 components/idia）
 > * `2026-12-14`｜@Hua.Yao｜V1.4｜台架验证结论回写（26/26 全绿）：Default 会话实测 NRC 0x7F（Dcm RID 级，与 0203 的 idia NRC31 机制不同）；EVM A 标应答时序漂移 <1s~28s/无响应，失败终态 cause 两种合法值均实测（TIMEOUT→0x17 / A 核 FAIL 码未命中表→0x26），用例 cause 字节改前缀断言；一次性用例更名 calib_eol_start_timeout → calib_eol_start_fail
 > * `2026-12-14`｜@Hua.Yao｜V1.5｜OCR 处置回写（PR #824 评审）：280800 已修复（记录写返回值检查 + DiagTrace CAL 事件，develop `b859adf62` / DV cherry-pick `9d17fa59a`→PR #828）；280809 终态 absorb 经框架源码核实为幂等设计（ADR-15，不修）；280799 窗口竞态评估不可达不修；台架复验 34/34 全绿（含 0x0203 回归）；记录 0x0203 默认会话拒绝在当前 develop 固件上为 `7F 31 7F`（Dcm RID 级，旧固件为 idia NRC31 `7F 31 31`）
+> * `2026-12-14`｜@Hua.Yao｜V1.6｜OCR 二轮处置（PR #824 新 head `482ce6639` / DV cherry-pick `c66c975c7`）：280939 已修复——Z020/Z021 为 ReadWriteImmediately，`idiaIdBasedReadWrite` 把 PDM `E_WRITE_ACCEPTED` 映射为 `E_RESPONSE_PENDING`，280800 的返回值检查会把每次成功写误判为失败并打错误 trace；现 `E_RESPONSE_PENDING` 一并视为成功，仅真实拒绝/失败才 trace（源链 `iPdm_CoreNvmBswAdapter.cpp` L325-327 + `idia_dcm_helper.cpp` L84-89）；280995（终态后再 Start 不重启）与 280809 同源为 ADR-15 absorb 设计不修；280940（换算截断 ≤1 LSB / 成功路径无效标记过滤，A 核契约未定义且 EVM 成功路径不可达）不修；修复后台架复验 calib_rid 16/16 + calib_eol_start_fail 10/10
 
 ---
 
@@ -373,7 +374,7 @@ Tester                     Dcm/0x31                     Calibration common layer
 | NvM 读 Z008 失败/首刷 | F15B 返回全 0 | 首刷返回新默认值；读失败沿 idiaIdBasedReadWrite 既有 NRC 路径 |
 | 超时（EOL 28s / AFT 25min） | 例程挂起 | common 层状态机 TIMEOUT 终态 → 03 响应 0x23 + 最后进度；原因码写 2B20/2B21 |
 | 从未启动就 03 / 终态后再 Start | 语义混淆 | 从未启动 03 → 框架 NRC 0x24；终态后首次再 Start 走框架 absorb 分支（正响应不重启，第二次才重启）——框架既有语义，测试用例固化 |
-| 2B20/2B21 写时 NvM 写失败 | 记录丢失 | PDM 单次触发 fire-and-forget（块为 ReadWriteImmediately，NvM 队列自主完成）；写返回值已检查（OCR 280800 修复，develop `b859adf62`），失败经 DiagTrace_LogDiaRid 记录 CAL 事件（rid/stage RESULT/NRC/cause）供离线诊断；失败仅影响本次记录，读侧仍回 RAM/旧值，后续标定终态会覆盖重写 |
+| 2B20/2B21 写时 NvM 写失败 | 记录丢失 | PDM 单次触发 fire-and-forget（块为 ReadWriteImmediately，NvM 队列自主完成）；写返回值已检查（OCR 280800 修复，develop `b859adf62`；OCR 280939 修正：`E_RESPONSE_PENDING`（PDM `E_WRITE_ACCEPTED` 的映射，正常排队成功返回）一并视为成功，develop `482ce6639`），失败经 DiagTrace_LogDiaRid 记录 CAL 事件（rid/stage RESULT/NRC/cause）供离线诊断；失败仅影响本次记录，读侧仍回 RAM/旧值，后续标定终态会覆盖重写 |
 | BSW 重生成覆盖手工改动 | J02 无 restore_handedit 白名单 | 本单不跑重生成（ADR-7）；后续如重跑 Nvm_AutoGen 需按 C097FAWVW-24 ADR-3 恢复手工改动并重放 J02PATCH P2 |
 
 * **安全机制追溯**：REQ-1649 前提条件 → §4.2.1；REQ-1647/1648 错误码 → §4.2.3；REQ-2090 默认值 → §4.2.4。
