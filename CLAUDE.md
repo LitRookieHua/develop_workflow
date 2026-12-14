@@ -36,7 +36,7 @@
 - `tests/harness/` 测试桩，两层结构（详见 `tests/harness/README.md`）：
   - **通用手段**：`diag_test/`（DiagnosticTester 跑用例）、`mcu_log/`（LogCollection / 调试串口采集）——只放与具体问题无关的通用工具
   - **问题专属**：`tests/harness/<模块名>_<harness描述>/`（如 `dcm_sec_relock_1003`、`dcm_did_f190`）——根目录放 python 脚本，`testcases/` 放用例，`logs/` 放运行产物与取证证据；越轻量、解耦越干净越好
-- `tools/` 工具**运行时权威源**（10_tools 已冻结不再更新，工具迭代在这里做）
+- `tools/` 工具**运行时权威源**（10_tools 已冻结不再更新，工具迭代在这里做）；新建独立 CI 工作区按需工具与用法见 [ci-workspace-creation.md](.claude/references/ci-workspace-creation.md)（日常 V1/V2 工作流无需调用）
 - `.tmp/` 临时文件（JIRA API 响应转储、取数中间产物等，不进 git）——**会话内产生的临时文件一律写 `.tmp/`，禁止落在仓库根目录**；`.tmp/` 内容可随时清理，重要结论要沉淀进 docs/ 或笔记后再清
 
 ## skill 入口

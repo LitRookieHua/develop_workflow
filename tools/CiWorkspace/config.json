@@ -1,0 +1,7 @@
+{
+  "ssh_host": "yaohua@10.0.12.42",
+  "workspace_root": "/comp/user_data/yaohua/01_Src",
+  "imobuilder_src": "/comp/user_data/yaohua/01_Src/02_Workspace_J6/.imobuilder",
+  "build_config_url": "ssh://git@bitbucket.imotion.ai:7999/bldtools/build_config.git",
+  "default_target": "mcu_app_j6_v2"
+}
