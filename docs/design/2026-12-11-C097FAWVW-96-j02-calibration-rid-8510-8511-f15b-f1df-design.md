@@ -12,6 +12,7 @@
 > * `2026-12-14`｜@Hua.Yao｜V1.2｜NRC_22 钩子合并方案（评审后）：进行中再 Start 改回 NRC 0x24（原 0x22）；前提位掩码计算移入 NRC_22 钩子单点缓存（`s_caliStartPrecondStatus_u8`），execute/fill 消费缓存不再重算
 > * `2026-12-14`｜@Hua.Yao｜V1.3｜钩子短路方案（评审后，替代 V1.2 的缓存消费设计）：前提不满足的 0x90 正响应由 NRC_22 钩子直接组（置 `E_POSITIVE_RESPONSE` 跳过 executeRequest，框架状态机不进执行段）；请求字节校验前移进钩子；消除"不启动的 Start 推进 DIA_SM → 下一个真 Start 被 absorb 吞掉回假 0xA0"的框架状态污染（本版不改 components/idia）
 > * `2026-12-14`｜@Hua.Yao｜V1.4｜台架验证结论回写（26/26 全绿）：Default 会话实测 NRC 0x7F（Dcm RID 级，与 0203 的 idia NRC31 机制不同）；EVM A 标应答时序漂移 <1s~28s/无响应，失败终态 cause 两种合法值均实测（TIMEOUT→0x17 / A 核 FAIL 码未命中表→0x26），用例 cause 字节改前缀断言；一次性用例更名 calib_eol_start_timeout → calib_eol_start_fail
+> * `2026-12-14`｜@Hua.Yao｜V1.5｜OCR 处置回写（PR #824 评审）：280800 已修复（记录写返回值检查 + DiagTrace CAL 事件，develop `b859adf62` / DV cherry-pick `9d17fa59a`→PR #828）；280809 终态 absorb 经框架源码核实为幂等设计（ADR-15，不修）；280799 窗口竞态评估不可达不修；台架复验 34/34 全绿（含 0x0203 回归）；记录 0x0203 默认会话拒绝在当前 develop 固件上为 `7F 31 7F`（Dcm RID 级，旧固件为 idia NRC31 `7F 31 31`）
 
 ---
 
@@ -372,7 +373,7 @@ Tester                     Dcm/0x31                     Calibration common layer
 | NvM 读 Z008 失败/首刷 | F15B 返回全 0 | 首刷返回新默认值；读失败沿 idiaIdBasedReadWrite 既有 NRC 路径 |
 | 超时（EOL 28s / AFT 25min） | 例程挂起 | common 层状态机 TIMEOUT 终态 → 03 响应 0x23 + 最后进度；原因码写 2B20/2B21 |
 | 从未启动就 03 / 终态后再 Start | 语义混淆 | 从未启动 03 → 框架 NRC 0x24；终态后首次再 Start 走框架 absorb 分支（正响应不重启，第二次才重启）——框架既有语义，测试用例固化 |
-| 2B20/2B21 写时 NvM 写失败 | 记录丢失 | PDM 单次触发 fire-and-forget（块为 ReadWriteImmediately，NvM 队列自主完成）；失败仅影响本次记录，读侧仍回 RAM/旧值，后续标定终态会覆盖重写 |
+| 2B20/2B21 写时 NvM 写失败 | 记录丢失 | PDM 单次触发 fire-and-forget（块为 ReadWriteImmediately，NvM 队列自主完成）；写返回值已检查（OCR 280800 修复，develop `b859adf62`），失败经 DiagTrace_LogDiaRid 记录 CAL 事件（rid/stage RESULT/NRC/cause）供离线诊断；失败仅影响本次记录，读侧仍回 RAM/旧值，后续标定终态会覆盖重写 |
 | BSW 重生成覆盖手工改动 | J02 无 restore_handedit 白名单 | 本单不跑重生成（ADR-7）；后续如重跑 Nvm_AutoGen 需按 C097FAWVW-24 ADR-3 恢复手工改动并重放 J02PATCH P2 |
 
 * **安全机制追溯**：REQ-1649 前提条件 → §4.2.1；REQ-1647/1648 错误码 → §4.2.3；REQ-2090 默认值 → §4.2.4。
@@ -391,7 +392,7 @@ Tester                     Dcm/0x31                     Calibration common layer
 ### 6.2 验收标准
 
 - [x] 编译通过（develop + DV 两分支，零警告）
-- [x] 会话/安全矩阵（2026-12-14 台架实测）：Default 下 8510/8511 拒绝 `7F 31 7F`（Dcm RID 级会话配置 serviceNotSupportedInActiveSession，问卷 9.Routine ID 会话列仅 Extended，不进 idia 校验链——与 0x0203 的 idia 层 NRC31 机制不同）；Extended 未解锁 NRC 0x33；解锁后通过
+- [x] 会话/安全矩阵（2026-12-14 台架实测）：Default 下 8510/8511 拒绝 `7F 31 7F`（Dcm RID 级会话配置 serviceNotSupportedInActiveSession，问卷 9.Routine ID 会话列仅 Extended，不进 idia 校验链；0x0203 在当前 develop 固件上同样为 Dcm 层 `7F 31 7F`——2026-12-14 复测发现，旧固件为 idia 层 NRC31 `7F 31 31`，机制已趋同）；Extended 未解锁 NRC 0x33；解锁后通过
 - [ ] `31 01 8510 00` 全满足 → `71 01 85 10 A0 00`（已实测）；注入各灯光/舱盖信号逐位验证 Byte2 位掩码（bit4~bit7）（待 BDU_50 注入）
 - [ ] 售后标定灯光打开仍可启动（Byte1=0xA0，Byte2 灯光位反映实际值）（待 BDU_50 注入）
 - [ ] 前提不满足 → 正响应 `71 01 85 10 90 <mask>`（钩子内直接组，不进执行段），不启动标定、无框架状态残留（03 仍按"从未启动"回 7F 31 24）（待 BDU_50 注入；reserve 字节路径已实测等价闭环）
@@ -403,9 +404,10 @@ Tester                     Dcm/0x31                     Calibration common layer
 
 ### 6.3 验证手段
 
-- `tools/DiagnosticTester`：`testcase/j02/calib_rid_8510_8511/`（2026-12-14 台架 26/26 全绿，规范顺序：先 calib_rid 后一次性用例，均需干净上电）
+- `tools/DiagnosticTester`：`testcase/j02/calib_rid_8510_8511/`（2026-12-14 台架 26/26 全绿 + 修复②后复验 34/34，规范顺序：先 calib_rid 后一次性用例，均需干净上电；证据 logs/calib_rid/20261214_140819、calib_eol_start_fail/20261214_140927、rid_0203_precondition/20261214_141109）
   - `calib_rid.yaml`（16 步）：会话矩阵（Default NRC7F）、NRC13（链内序 security→length，须解锁后测）、reserve 字节、F15B/F1DF、从未启动 03 → NRC24、被拒 Start 后 03 仍 NRC24（无状态残留）
-  - `calib_eol_start_fail.yaml`（一次性，10 步，原名 calib_eol_start_timeout）：reserve 拒绝 → Start 0xA0 → while 轮询至失败终态 0x23 → 2B21 记录核对（status/参数全字节 + cause 前缀，cause 0x17/0x26 均合法见步骤注释）→ 2B20 默认全零 → absorb 行为固化
+  - `calib_eol_start_fail.yaml`（一次性，10 步，原名 calib_eol_start_timeout）：reserve 拒绝 → Start 0xA0 → while 轮询至失败终态 0x23 → 2B21 记录核对（status/参数全字节 + cause 前缀，cause 0x17/0x26 均合法见步骤注释）→ 2B20 默认全零 → absorb 行为固化（终态后再 Start 0xA0 不重启 + 03 读残留终态 0x23，ADR-15）
+  - `rid_0203_precondition.yaml`（8 步，0x31 框架共用回归）：默认会话拒绝期望已随当前 develop 固件更新为 `7F 31 7F`（Dcm RID 级，旧固件 idia NRC31 `7F 31 31`；2026-11-28 vs 2026-12-14 行为变化，非本单引入）
 - 台架 A 核（EVM，BSD/hobot）实测特性：标定 IPC 应答时序漂移大（<1s ~ 28s 内回 FAIL，或不回），EVM 侧内部错误码（0x01/0xF9/total=6）不在 REQ-1647 表内 → 失败 cause 落默认 0x26；28s 无响应走 TIMEOUT 路径 cause=0x17。两条终态路径均已实测取证（DiagTrace CAL 事件 + /log/mcu/message）
 - 成功路径（0x22 + 参数换算）与 AFT 25min 全流程需 A 核环境联调（EVM 台架 A 核必回失败/超时）
 - 信号注入：`tests/harness/` 注入 BDU_50 帧（参照 dcm_rid_0203_precondition 先例的 inject_and_query 模式，注意 0x0203 遗留的 iBRS_01/VCU_VehInfo 注入不生效教训——BDU_50 同通道已验证可生效）
@@ -444,6 +446,7 @@ Tester                     Dcm/0x31                     Calibration common layer
 | 12 | 进行中再 Start 回 NRC 0x24（requestSequenceError），不回 0x22 | NRC 0x22（V1.1 方案） | 需求方评审意见（2026-12-13）：进行中属时序错误语义；且钩子实时读 `GetCalibrationStatus()` 可闭合框架 NRC_24 的 cyclic 反馈滞后窗口（§3.1）；StartCalibration BUSY 分支防御保留映射 0x24 |
 | 13 | 前提位掩码经文件静态变量 `s_caliStartPrecondStatus_u8` 在 NRC_22 钩子单点写入，fill 消费 | fill 自行重算（V1.1 方案） | 钩子单点计算缓存（诊断请求串行化，无并发覆盖；EOL/AFT 共用一个缓存变量亦安全）；fill 的 0xA0/0x90 + Byte2 与钩子短路响应同源同值 |
 | 14 | 前提不满足的 0x90 正响应由 NRC_22 钩子直接组（写 resData + 置 `E_POSITIVE_RESPONSE` 短路），请求字节校验一并前移钩子；不改 components/idia | execute 内置 E_POSITIVE_RESPONSE 返回（V1.1/V1.2）或 fill 层补偿启动或改框架 `m_excuteStart` | 框架 `m_excuteStart` 进执行段无条件置 DIA_SM=RUNNING 且请求后不复位——V1.1/V1.2 方案下 0x90/0x31 Start 会制造假 RUNNING，下一个真 Start 被 absorb 吞掉回假 0xA0（§3.1）；分发器对非 pending 码跳过 `executeRequest` 且 `processResponse` 照常发出钩子组的 resData（源码核实），钩子短路使执行段零进入、DIA_SM 零推进；本版不改 components（需求方约束 2026-12-14），fill 补偿启动属副作用进 fill 层、改框架属跨项目影响，均不取 |
+| 15 | OCR 280809（标定终态后再 Start 被框架 absorb 吞掉）不修框架，维持既有幂等语义 | 改 `m_excuteStart` FINISHED 分支为重新执行（曾实现并编译验证后按用户评审撤回）/ 回 NRC 拒绝 | 框架函数头注释明示设计意图 "allow Positive Response for multiple Start Requests but deliver the data only once"：嵌套 if（RUNNING 且支持位≠仅 START，即 01+03 例程）运行中再 Start 直接正响应+复位 INIT；仅 01 例程 0x78 pending 至 OK/ERROR 由 FINISHED 分支收尾。8510/8511 属 01+03 例程，终态后再 Start 回正响应+复位 INIT 不重启，第二条 Start 即真重跑——测试仪再发一次即达意，属既定语义（用户评审 2026-12-14 确认不改 components/idia）；台架固化断言（calib_eol_start_fail：再 Start 0xA0 + 03 读残留终态） |
 | 9 | 03 Byte2 按问卷取进度（IDLE 显式 0），失败原因码移入 2B20/2B21 记录 Byte2 | 03 Byte2 携带客户错误码（原设计） | 问卷 9.Routine ID 明确 Byte2=calibration progress 0-100%；问卷 5.DID 的 2B20/2B21 Byte2 才是失败原因位，且经确认取值以 REQ-1647/1648 客户码为准（问卷 0-16 表与需求单冲突） |
 | 10 | Z020/Z021 写入为 PDM 单次触发 fire-and-forget，不加轮询状态机 | 两阶段轮询（2E 写先例）/common 层加周期钩子 | iPdm 写路径同步 memcpy + NvM 队列自主完成（块配置 ReadWriteImmediately）；两阶段是 Dcm 响应语境需要，任务语境无响应要组；改 common 层违反本单不动状态机约束 |
 | 11 | 失败/超时记录参数字段写 0x8000（±3276.8 恰在位置量程外） | 写 0 / 写 RAM 残留值 | 需求未定义失败时参数取值；0 会被读成"完美居中"，残留旧值有误导性，显式无效标记最不易误读 |
