@@ -1,0 +1,126 @@
+# F4CMC-241 / CMC RX diagnostic batch 2: baseline-red repro for 8 code-fix tickets
+# (184/185/187/188/191/192/193/199; 185 speed cases run separately via
+# batch2_speed_cases.py, 186/190 are no-fix bench verifications).
+#
+# Expects below describe the FIXED behaviour; on baseline they FAIL (red):
+#   184  0x28 must be rejected in programming session (7F 28 7F)
+#   187  first response within 50 ms (P2) for 0x19/0x10/0x14
+#   191  F186/D119/D101/D102/D199 readable in programming session
+#   193  0x2E F15A accepted in programming session after Boot (L3) unlock
+#   199  31 01 FE00 response exactly 71 01 FE 00 (no extra byte)
+#   192  F197 right-aligned (padding first)
+#   188  functional 0x10 1002 must not be answered (no response)
+# Regression steps keep already-correct behaviour (1001/1003/3E/0x28 ext OK).
+steps:
+  # --- F4CMC-187: first-frame P2 timing (default session, bench speed=0) ---
+  - name: 187-1902 0F 首响应 <=50ms
+    request: "19020F"
+    expect: "59"
+    timeout_ms: 50
+  - name: 187-回归-1003 首响应 <=50ms
+    request: "1003"
+    expect: "5003"
+    timeout_ms: 50
+  - name: 187-14FFFFFF 首响应 <=50ms
+    request: "14FFFFFF"
+    expect: "54"
+    timeout_ms: 50
+    delay_after_ms: 3000
+  - name: 回归-默认会话
+    request: "1001"
+    expect: "5001"
+
+  # --- 进扩展会话（未解锁） ---
+  - name: 进扩展会话
+    request: "1003"
+    expect: "5003"
+
+  # --- F4CMC-191 回归: DID 读取在扩展会话可用 ---
+  - name: 回归-F186 扩展会话可读
+    request: "22F186"
+    expect: "62F186"
+  - name: 回归-D119 扩展会话可读
+    request: "22D119"
+    expect: "62D119"
+
+  # --- 进编程会话（1002） ---
+  - name: 进编程会话
+    request: "1002"
+    expect: "5002"
+
+  # --- F4CMC-184: 0x28 子功能 0x00 在编程会话须 7F287F ---
+  - name: 184-280001 编程会话拒绝 -> 7F287F
+    request: "280001"
+    expect: "7F287F"
+
+  # --- F4CMC-191: 编程会话读 DID 须肯定响应 ---
+  - name: 191-F186 编程会话可读
+    request: "22F186"
+    expect: "62F186"
+  - name: 191-D119 编程会话可读
+    request: "22D119"
+    expect: "62D119"
+  - name: 191-D101 编程会话可读
+    request: "22D101"
+    expect: "62D101"
+  - name: 191-D102 编程会话可读
+    request: "22D102"
+    expect: "62D102"
+  - name: 191-D199 编程会话可读
+    request: "22D199"
+    expect: "62D199"
+
+  # --- F4CMC-193: Boot(L3) 解锁后编程会话写 F15A 须肯定响应 ---
+  - name: 193-Boot L3 解锁
+    security_access: boot
+  - name: 193-2EF15A 编程会话写 -> 6EF15A
+    request: "2EF15A000000000000000000"
+    expect: "6EF15A"
+
+  # --- 回扩展会话（编程会话下 0x10 0x03 掩码不含 Programming，须 7F107E；
+  #     199 块随后的 1001 -> 1003 完成真实回扩展） ---
+  - name: 回归-编程会话 1003 须 7F107E
+    request: "1003"
+    expect: "7F107E"
+
+  # --- F4CMC-199: App 解锁后 31 01 FE00 响应恰 3 字节 ---
+  # （编程会话下 0x10 0x03 掩码不含 Programming，须先回默认会话再进扩展）
+  - name: 199-回默认会话
+    request: "1001"
+    expect: "5001"
+  - name: 199-进扩展会话
+    request: "1003"
+    expect: "5003"
+  - name: 199-App 解锁
+    security_access: app
+  - name: 199-3101FE00 响应恰 7101FE00
+    request: "3101FE00"
+    expect: "7101FE00"
+    expect_exact: true
+
+  # --- F4CMC-192: F197 右对齐（填充在前；DID 内容动态，只断言对齐属性） ---
+  - name: 192-回默认会话
+    request: "1001"
+    expect: "5001"
+  - name: 192-22F197 右对齐
+    request: "22F197"
+    expect: "62F19720"
+
+  # --- F4CMC-188: 功能寻址 1002 须无响应（1002 寻址=P） ---
+  - name: 188-功能寻址 1003 正响应
+    request: "1003"
+    addressing: functional
+    expect: "5003"
+  - name: 188-功能寻址 1002 无响应
+    request: "1002"
+    addressing: functional
+    expect_no_response: true
+    timeout_ms: 300
+
+  # --- F4CMC-187 补充: 0x11 首响应 <=50ms（放最后，ECU 复位不影响后续步骤） ---
+  - name: 187-1101 首响应 <=50ms
+    request: "1101"
+    expect: "5101"
+    timeout_ms: 50
+
+on_fail: continue
