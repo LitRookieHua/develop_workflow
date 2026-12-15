@@ -105,7 +105,7 @@ OPEN（开启/新建）→ IN_PROGRESS（进行中/开发中）→ RESOLVED（�
 
 > **D31GWM 项目实测（2026-12-08 D31GWM-2648）**：Problem transition id 与 IDC310GAC 一致（121 → 31 → 41），31/41 步必填字段也一致。差异：**`customfield_12305` 必须传对象数组 `[{"key":"<story单号>"}]`**（PUT body 里）——传 easy-links JSON 字符串报 `data was not an array`；**Story 两步流转的 5 步（处理中 → 已解决）必填 `customfield_12022`**（英文测试结论，同样先 PUT 再 transition）。C097FAWVW 项目 Story 5 步同样必填 `customfield_12022`（2026-12-10 C097FAWVW-94 实测），transition id 4/5 一致。
 
-> **项目工作流差异（2026-11-20 F4CMC-100/101 实测）**：IDC310GAC 项目链 Implemented 后还有「→ 已解决」流转；**F4CMC 项目 Problem 单到 Implemented 即终点**（只剩 Re-Open/Duplicated/Limitation，先例 F4CMC-99/102/103 均停在 Implemented）。F4CMC 的 31 步实测只必填 `customfield_12017` + `duedate`（fixVersions 未要求）。
+> **项目工作流差异（2026-11-20 F4CMC-100/101 实测）**：IDC310GAC 项目链 Implemented 后还有「→ 已解决」流转；**F4CMC 项目 Problem 单到 Implemented 即终点**（只剩 Re-Open/Duplicated/Limitation，先例 F4CMC-99/102/103 均停在 Implemented）。F4CMC 的 31 步实测只必填 `customfield_12017` + `duedate`（fixVersions 未要求）。**修正（2026-12-15 F4CMC-184~199 十单实测）**：fixVersions 为空时 31 步必填（报「修复版本不能为空」）——先 PUT 补 `fixVersions`（F4CMC 项目 M110 版本 id=23946，从 Story 的 fixVersions 取）再走 31；F4CMC Story 的 5 步同样必填 `customfield_12022`（先 PUT 再 transition）。
 >
 > **customfield_12305 填法限制**：不能指向单子自身（easy-links 校验 `Cannot link to the issue itself`）；Problem 单无对应实施 Story 时需先建 Story（jira-story-params.json 参数）并流转已解决再回填——先例 F4CMC-100/101 → 新建 F4CMC-114（implemented 关联 CMCRXJ6B 需求单）。该字段在流转 body 直接填即可解除 41 步必填校验，事后也可 `PUT /issue/<key>` 单独改值；仅建 implemented issuelink 不满足校验。
 
