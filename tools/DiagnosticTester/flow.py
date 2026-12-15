@@ -23,7 +23,8 @@ HEX_RE = re.compile(r"^[0-9A-Fa-f]+$")
 VAR_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 STEP_FIELDS = {"name", "request", "expect", "timeout_ms", "delay_after_ms",
                "addressing", "security_access", "while",
-               "set_var", "expect_equals_var", "expect_not_equals_var"}
+               "set_var", "expect_equals_var", "expect_not_equals_var",
+               "expect_no_response", "expect_exact"}
 WHILE_FIELDS = {"in_progress", "delay_ms", "max_cycles"}
 CAN_FIELDS = {"device", "channel", "fd", "baudrate", "data_baudrate"}
 DIAGNOSTIC_FIELDS = {"request_id", "response_id", "functional_id"}
@@ -58,6 +59,8 @@ class Step:
     set_var: str | None = None
     expect_equals_var: str | None = None
     expect_not_equals_var: str | None = None
+    expect_no_response: bool = False
+    expect_exact: bool = False
 
 
 def parse_hex_bytes(s, where: str) -> bytes:
@@ -245,9 +248,10 @@ def _parse_steps(raw_steps, cfg: dict) -> list[Step]:
                 raise ConfigError(f"{where}: security_access 步骤不支持 request/expect")
             if "while" in s:
                 raise ConfigError(f"{where}: security_access 步骤不支持 while")
-            if {"set_var", "expect_equals_var", "expect_not_equals_var"} & set(s):
+            if {"set_var", "expect_equals_var", "expect_not_equals_var",
+                "expect_no_response", "expect_exact"} & set(s):
                 raise ConfigError(f"{where}: security_access 步骤不支持 "
-                                 f"set_var/expect_*_var")
+                                 f"set_var/expect_*_var/expect_no_response/expect_exact")
             if security not in levels:
                 raise ConfigError(f"{where}.security_access: 只能是 {sorted(levels)}")
             if s.get("addressing", "physical") != "physical":
@@ -261,6 +265,14 @@ def _parse_steps(raw_steps, cfg: dict) -> list[Step]:
         request = parse_hex_bytes(s["request"], f"{where}.request")
         expect = (parse_hex_bytes(s["expect"], f"{where}.expect")
                   if s.get("expect") is not None else None)
+        expect_no_response = s.get("expect_no_response", False)
+        if not isinstance(expect_no_response, bool):
+            raise ConfigError(f"{where}.expect_no_response: 只能是 true/false")
+        expect_exact = s.get("expect_exact", False)
+        if not isinstance(expect_exact, bool):
+            raise ConfigError(f"{where}.expect_exact: 只能是 true/false")
+        if expect_exact and expect is None:
+            raise ConfigError(f"{where}: expect_exact 需要与 expect 同用")
         addressing = s.get("addressing", "physical")
         if addressing not in ("physical", "functional"):
             raise ConfigError(f"{where}.addressing: 只能是 physical 或 functional")
@@ -279,12 +291,18 @@ def _parse_steps(raw_steps, cfg: dict) -> list[Step]:
                              f"expect_not_equals_var 互斥")
         if addressing != "physical" and (set_var or expect_eq or expect_ne):
             raise ConfigError(f"{where}: set_var/expect_*_var 只支持物理寻址")
+        if expect_no_response and (expect is not None or while_rule is not None
+                                    or set_var or expect_eq or expect_ne):
+            raise ConfigError(f"{where}: expect_no_response 与 "
+                             f"expect/while/set_var/expect_*_var 互斥")
         steps.append(Step(name=str(s["name"]), request=request, expect=expect,
                           timeout_ms=s.get("timeout_ms"),
                           delay_after_ms=s.get("delay_after_ms"),
                           addressing=addressing, while_rule=while_rule,
                           set_var=set_var, expect_equals_var=expect_eq,
-                          expect_not_equals_var=expect_ne))
+                          expect_not_equals_var=expect_ne,
+                          expect_no_response=expect_no_response,
+                          expect_exact=expect_exact))
     return steps
 
 
@@ -303,12 +321,18 @@ def load_testcase(path, cfg: dict) -> dict:
 
 
 def judge(step: Step, r: UdsResult) -> str:
+    if step.expect_no_response:
+        # 无响应断言：超时=PASS（ECU 须沉默）；收到任何响应=FAIL
+        return "PASS" if (r.timeout or r.response is None) else "FAIL"
     if step.expect is None:
         return "PASS"  # 无期望即记录：只发不判，超时不算失败
     if r.timeout:
         return "TIMEOUT"
-    if r.response is not None and r.response.startswith(step.expect):
-        return "PASS"
+    if r.response is not None:
+        if step.expect_exact:
+            return "PASS" if r.response == step.expect else "FAIL"
+        if r.response.startswith(step.expect):
+            return "PASS"
     return "FAIL"
 
 
@@ -393,10 +417,13 @@ def run_flow(cfg: dict, testcase: dict, driver, run_dir, log_hook=None,
                         log(f"[{i}] {_result_text(verdict, None, result)}")
                     rec.step(i, step.name, "physical",
                              f"27{lvl.seed_sub:02X}+27{lvl.key_sub:02X}", result, verdict)
-                elif step.addressing == "functional" and step.expect is not None:
-                    # 功能寻址 + expect：临时把 tx_id 切到 functional_id 发请求，
-                    # 响应仍走 response_id（rx_id 不变）。判定路径与物理寻址一致。
-                    log(f"[{i}] {step.name} (functional addressing, expect response)")
+                elif step.addressing == "functional" and (step.expect is not None
+                                                          or step.expect_no_response):
+                    # 功能寻址 + expect / expect_no_response：临时把 tx_id 切到
+                    # functional_id 发请求，响应仍走 response_id（rx_id 不变）。
+                    # 判定路径与物理寻址一致（expect_no_response 时超时=PASS）。
+                    log(f"[{i}] {step.name} (functional addressing, expect "
+                        f"{'no ' if step.expect_no_response else ''}response)")
                     log(f"[{i}] UDS TX: {step.request.hex().upper()}")
                     saved_tx_id = transport.tx_id
                     transport.tx_id = diag["functional_id"]

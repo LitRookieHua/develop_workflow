@@ -140,6 +140,21 @@ CAN 卡已插、目标 ECU 已上电；testcase/ 不入仓库，首次使用需
         request: "2701"
         expect: "6701"
         expect_equals_var: seed1
+  另外两个判定修饰：`expect_no_response: true` 断言 ECU **不**回复
+  （超时=PASS，收到任何响应=FAIL；用于功能寻址抑制肯定响应、0x7F/0x31
+  之类「不回复」规格验证，功能寻址步骤无 expect 字段时仍是发完记 SENT）；
+  `expect_exact: true` 与 expect 同用，把前缀匹配升级为**全等匹配**
+  （用于断言响应长度无多余字节）：
+
+      - name: 功能寻址 1002 不应回复
+        request: "1002"
+        addressing: functional
+        expect_no_response: true
+        timeout_ms: 300
+      - name: RID 响应恰好 3 字节
+        request: "3101FE00"
+        expect: "7101FE00"
+        expect_exact: true
 - **on_fail** — 失败策略：`abort`（默认，首个 FAIL/TIMEOUT 即中止）或
   `continue`（跑完全部步骤）。
 - **timing**（可选）— 覆盖配置的 timing 默认值，只覆盖出现的键。
